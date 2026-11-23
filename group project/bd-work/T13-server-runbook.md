@@ -3,8 +3,7 @@
 Status: Nov 20, 2026. Assignment 8 is uploaded, so the server may be created when BD says so. Each step marked **[BD]** is done or explicitly approved by BD; the AI assistant prepares files and reads only. No secret is typed into chat, Git or the report.
 
 ## Step 0: cost guard (before anything else) [BD]
-- [ ] AWS Billing, Budgets: monthly cost budget, 50 USD, alerts at 50% and 80% to BD's email.
-- [ ] Write the date and the budget name in `evidence/` (screenshot, no account numbers visible).
+- [x] AWS Billing, Budgets: monthly cost budget, 50 USD, alerts at 50% and 80% to BD's email (set up by BD, reported Nov 22, 2026; BD decided no screenshot is needed).
 
 ## Step 1: network and instance [BD]
 | Item | Value | Note |
