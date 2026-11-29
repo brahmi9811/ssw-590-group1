@@ -1,0 +1,30 @@
+Evidence 258 (SD): ticket 79004 linked to a Gitea issue in both directions, with an acceptance criterion
+Row 4. Nov 29, 2026, 12:40 PM New York. The issue was created by SD (user sakshi) in the Gitea web UI; the ticket note by sakshi.agent.
+
+$ curl https://git.ssw590-g1.tech/api/v1/repos/group1-startup/infra/issues/9 (public API)
+number: 9
+url: https://git.ssw590-g1.tech/group1-startup/infra/issues/9
+title: Probe the support portal (Zammad ticket #79004)
+author: sakshi
+state: open
+created_at: 2026-11-29T17:40:13Z
+--- body
+**Zammad ticket:** [#79004 "Support portal showed 502 Bad Gateway"](https://support.ssw590-g1.tech/#ticket/zoom/4) (customer Casey Example, synthetic; priority 3 high; owner sakshi.agent).
+
+**Problem.** A customer saw 502 Bad Gateway on https://support.ssw590-g1.tech for about a minute and asked whether anyone notices when the portal is down. Today nothing probes the portal: the Blackbox job `https` probes only git, ci and app (Assignments 7 and 8).
+
+**Change (configuration).** Add `https://support.ssw590-g1.tech/` to the Prometheus `https` probe job (Blackbox module `http_2xx`) and show it on the Grafana dashboard, through a reviewed pull request in this repository that closes this issue.
+
+**Acceptance criterion.**
+1. Prometheus has a target `https://support.ssw590-g1.tech/` in job `https`, and `probe_success` for it is **1** while Zammad is up.
+2. In a controlled stop of `zammad-nginx` (about 90 s), `probe_success` for it goes to **0** and back to **1** after the restart, visible on the Grafana panel *Zammad HTTPS reachable*.
+3. Ticket #79004 still exists after the restart, and it is closed with the verification result and a link back to this issue.
+
+Owner of the change: BD (monitoring, Assignment 9 row 5). Ticket owner and verification: SD (row 4).
+
+Zammad ticket 79004 (internal note, article 7, by sakshi.agent at 2026-11-29T17:40:34Z):
+article 7: Agent/note INTERNAL by sakshi.agent at 2026-11-29T17:40:34Z: INTERNAL: Needs a configuration change (monitoring). Gitea issue: https://git.ssw590-g1.tech/group1-startup/infra/issues/9 (acceptance criterion there
+  full link in the note: https://git.ssw590-g1.tech/group1-startup/infra/issues/9 (a clickable link in the ticket)
+Public reply to the customer on the same ticket (article 8): an engineering task was opened; no internal URL is shown to the customer.
+
+Status: the change (Prometheus probe of https://support.ssw590-g1.tech/) is BD's row 5. The ticket is closed with the verification result after the probe and the controlled outage.

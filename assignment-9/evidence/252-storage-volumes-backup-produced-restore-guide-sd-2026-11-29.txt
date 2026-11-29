@@ -1,0 +1,65 @@
+Evidence 252 (SD): Zammad storage inventory, upstream backup service enabled and producing backups, restore guide of this release
+Row 1 (G8). Run by SD with Claude Code over SSH as ec2-user, Nov 29, 2026, about 12:44 PM New York (17:44 UTC). Backup contents were never opened or shown, only names and sizes.
+Note on time zones: the Zammad containers run in CET (UTC+1). `docker exec dos-support-zammad-backup-1 date` printed "Sun Nov 29 18:44:03 CET 2026"
+while the host printed "Sun Nov 29 17:44:03 UTC 2026". BACKUP_TIME=03:00 is therefore 02:00 UTC = 9:00 PM New York, and file names carry CET.
+
+$ docker volume ls --filter label=com.docker.compose.project=dos-support
+DRIVER    VOLUME NAME
+local     dos-support_elasticsearch-data
+local     dos-support_postgresql-data
+local     dos-support_redis-data
+local     dos-support_zammad-backup
+local     dos-support_zammad-storage
+
+$ volume -> container path, per service (docker inspect)
+zammad-postgresql:     dos-support_postgresql-data -> /var/lib/postgresql/data        (PostgreSQL 17.12: tickets, users, settings)
+zammad-elasticsearch:  dos-support_elasticsearch-data -> /usr/share/elasticsearch/data (search index, can be rebuilt from the database)
+zammad-redis:          dos-support_redis-data -> /data                               (sessions and web-socket state)
+zammad-railsserver, -scheduler, -websocket, -nginx, -init, -backup:
+                       dos-support_zammad-storage -> /opt/zammad/storage              (attachments stored on files, empty so far)
+                       dos-support_zammad-backup  -> /var/tmp/zammad                  (backups; read-only for the other services)
+zammad-memcached:      no volume (cache only)
+
+$ sudo du -sh per volume (Nov 29, 17:44 UTC)
+7.3M   dos-support_elasticsearch-data
+227M   dos-support_postgresql-data
+4.0K   dos-support_redis-data
+15M    dos-support_zammad-backup
+0      dos-support_zammad-storage
+
+$ backup settings of the zammad-backup service (upstream defaults, the service is enabled; the disable-backup-service scenario is NOT loaded)
+BACKUP_TIME=03:00
+BACKUP_DIR=/var/tmp/zammad
+BACKUP_ON_START=false
+HOLD_DAYS=10
+
+$ docker compose logs zammad-backup (scheduled run)
+zammad-backup-1  | Starting backup loop…
+zammad-backup-1  | sleeping 4433 seconds until the next backup run...
+zammad-backup-1  | 20261129030000 - backing up zammad...
+zammad-backup-1  | tar: Removing leading `/' from member names
+zammad-backup-1  | backup finished :)
+zammad-backup-1  | sleeping 86397 seconds until the next backup run...
+
+The scheduled backup ran before the tickets existed, so the release's documented one-time backup was run once more after the tickets:
+$ docker compose run --rm --env BACKUP_ONCE=true zammad-backup      (started 17:43:43 UTC, exit 0)
+Performing a single backup…
+20261129184352 - backing up zammad...
+backup finished :)
+
+$ sudo ls -la /var/lib/docker/volumes/dos-support_zammad-backup/_data/   (names and sizes only)
+-rw-r--r--. 1 root root 7337072 2026-11-29 02:00:03 UTC  20261129030000_zammad_db.psql.gz      (scheduled, 9:00 PM New York, Nov 28)
+-rw-r--r--. 1 root root     125 2026-11-29 02:00:00 UTC  20261129030000_zammad_files.tar.gz    (storage volume empty: no attachments)
+-rw-r--r--. 1 root root 7351816 2026-11-29 17:43:53 UTC  20261129184352_zammad_db.psql.gz      (one-time, after tickets 79002-79005)
+-rw-r--r--. 1 root root     125 2026-11-29 17:43:52 UTC  20261129184352_zammad_files.tar.gz
+
+Where the backup lives and its limit: the backups are in a Docker volume on the same 60 GB disk as the database, so they protect against
+mistakes and corruption inside Zammad, not against losing the instance or its disk. Keeping a copy off the server is not part of this assignment.
+
+Restore guide of this release (not tested, as the course allows):
+- zammad-docker-compose v17.6.0 README, section "Hardening an existing installation" (backup -> docker compose down WITHOUT --volumes ->
+  stage the files in /var/tmp/zammad/restore inside the backup volume -> docker compose up, the staged backup is restored before Zammad starts):
+  https://github.com/zammad/zammad-docker-compose/blob/v17.6.0/README.md
+- Zammad documentation, "Backup & Restore (Docker)": https://docs.zammad.org/en/latest/appendix/backup-and-restore/docker-compose.html
+  (default backup at 3 o'clock each night into /var/tmp/zammad of the zammad-backup container; one-time backup with BACKUP_ONCE=true).
+Never `docker compose down -v` and never prune volumes: that deletes the database and the backups together.

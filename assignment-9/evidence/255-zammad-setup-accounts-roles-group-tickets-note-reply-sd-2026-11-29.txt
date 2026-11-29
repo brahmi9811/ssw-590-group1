@@ -1,0 +1,50 @@
+Evidence 255 (SD): Zammad setup, accounts, roles, group, self-registration, the three synthetic tickets with internal note and customer-visible reply
+Row 3 (G6, G9). Nov 29, 2026, 12:30-12:45 PM New York (17:30-17:45 UTC). By SD with Claude Code.
+
+How it was set up:
+- Setup wizard over HTTPS in the browser (https://support.ssw590-g1.tech): administrator 'Zammad Admin' (role address zammad-admin@ssw590-g1.tech, no personal email); SD typed the administrator password herself; organization 'Group 1 Startup'; system URL https://support.ssw590-g1.tech; outgoing email and channels skipped (no mail server, not required).
+- Group, role and accounts created with Zammad's own Rails runner on the server (docker compose exec zammad-railsserver bundle exec rails r ...), without passwords. SD then set the passwords of sakshi.agent, ta.reviewer and casey.example@example.com herself in Manage > Users. No password was given to the assistant, and none appears here.
+- Role 'TA Agent' (least privilege): permissions ticket.agent and user_preferences only, group access 'full' (read, create, change, overview) in Startup Support only; no admin permission.
+- Self-registration switched off (user_create_account=false); the sign-in page shows no registration link.
+- Tickets: each customer's first article is created as that customer through the web channel; the agent work (owner, state, internal note, public reply) as sakshi.agent. All customer data is synthetic (example.com addresses, made-up names).
+
+$ rails r (read-only listing of the final state; passwords are not shown, only whether one is set)
+--- settings
+system_init_done=true
+fqdn="support.ssw590-g1.tech"
+http_type="https"
+organization="Group 1 Startup"
+user_create_account=false
+customer_ticket_create=true
+--- groups
+1 Users active=true
+2 Startup Support active=true
+--- roles
+Admin: permissions=admin,knowledge_base.editor,report,user_preferences groups={}
+Agent: permissions=chat.agent,cti.agent,knowledge_base.reader,ticket.agent,user_preferences groups={}
+Customer: permissions=ticket.customer,user_preferences.appearance,user_preferences.avatar,user_preferences.language,user_preferences.linked_accounts,user_preferences.password,user_preferences.two_factor_authentication groups={}
+TA Agent: permissions=ticket.agent,user_preferences groups={"Startup Support" => ["full"]}
+--- users (no passwords shown; only whether one is set)
+3 zammad-admin@ssw590-g1.tech | Zammad Admin | roles=Admin,Agent | groups={"Users" => ["full"], "Startup Support" => ["full"]} | admin=true | password_set=true | active=true
+4 sakshi.agent | Sakshi Deshpande | roles=Agent | groups={"Startup Support" => ["full"]} | admin=false | password_set=true | active=true
+5 ta.reviewer | Course TA Reviewer | roles=TA Agent | groups={} | admin=false | password_set=true | active=true
+6 casey.example@example.com | Casey Example | roles=Customer | groups={} | admin=false | password_set=true | active=true
+7 jordan.sample@example.com | Jordan Sample | roles=Customer | groups={} | admin=false | password_set=false | active=true
+--- tickets
+#79001 (id 1) | Help me! I am an example ticket 🎓 | group=Users | state=new | priority=2 normal | owner=- | customer=nicole.braun@zammad.org | created_by=nicole.braun@zammad.org | close_at=
+    article 1: Customer/phone public by nicole.braun@zammad.org at 2026-11-29T00:45:56Z: Hi, I'm Nicole Braun, I'm an example user here to show you what a ticket can look like. A ticket displays the full conversation of a request, made up 
+#79002 (id 2) | Quote request for 1,200 units | group=Startup Support | state=open | priority=1 low | owner=sakshi.agent | customer=jordan.sample@example.com | created_by=jordan.sample@example.com | close_at=
+    article 2: Customer/web public by jordan.sample@example.com at 2026-11-29T17:38:26Z: Synthetic test data. Hello, our team would like a price for 1,200 units of the pricing service. The online price check refuses quantities above 1000. 
+#79003 (id 3) | Price for 3 units changed from 30 to 36 USD | group=Startup Support | state=open | priority=2 normal | owner=sakshi.agent | customer=casey.example@example.com | created_by=casey.example@example.com | close_at=
+    article 3: Customer/web public by casey.example@example.com at 2026-11-29T17:38:27Z: Synthetic test data. Yesterday evening the price check for 3 units showed 36 USD, today it shows 30 USD again. Which price is correct for my order? Ca
+    article 5: Agent/note INTERNAL by sakshi.agent at 2026-11-29T17:38:27Z: INTERNAL: Investigating. v2 (USD 12 per unit, total 36) was in production on Nov 17 from 9:21 PM until the rollback to v1 (USD 10, total 30) at 9:23 P
+    article 6: Agent/note public by sakshi.agent at 2026-11-29T17:38:27Z: Hello Casey, thank you for the report. We briefly released a new price list and then went back to the previous one, so you may have seen both prices. 
+#79004 (id 4) | Support portal showed 502 Bad Gateway | group=Startup Support | state=open | priority=3 high | owner=sakshi.agent | customer=casey.example@example.com | created_by=casey.example@example.com | close_at=
+    article 4: Customer/web public by casey.example@example.com at 2026-11-29T17:38:27Z: Synthetic test data. When I opened the support portal earlier it showed 502 Bad Gateway for about a minute. Does anyone notice when the portal is down
+    article 7: Agent/note INTERNAL by sakshi.agent at 2026-11-29T17:40:34Z: INTERNAL: Needs a configuration change (monitoring). Gitea issue: https://git.ssw590-g1.tech/group1-startup/infra/issues/9 (acceptance criterion there
+    article 8: Agent/note public by sakshi.agent at 2026-11-29T17:40:34Z: Hello Casey, thank you. We have opened an engineering task so that the support portal is checked automatically every 30 seconds and the team is alerte
+#79005 (id 5) | TA test: confirm price for 2 units | group=Startup Support | state=closed | priority=2 normal | owner=sakshi.agent | customer=casey.example@example.com | created_by=ta.reviewer | close_at=2026-11-29 17:43:22 UTC
+    article 9: Agent/note public by ta.reviewer at 2026-11-29T17:43:22Z: Synthetic test ticket created by the TA account to test create, reply, assign and close.
+    article 10: Agent/note public by ta.reviewer at 2026-11-29T17:43:22Z: Hello Casey, 2 units cost USD 20 at the current price (v1). TA test reply.
+
+Ticket 79001 is Zammad's built-in welcome ticket in the default group Users; customers and the TA cannot see it (evidence 257).

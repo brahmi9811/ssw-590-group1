@@ -13,7 +13,7 @@ Real passwords (administrator, student agent, customer, TA, database) are typed 
 - The capacity decision and the resize (G1) before the stack starts; DNS for the hostname (G2); the Caddy route applied after the stack is healthy (G5); the external firewall test results.
 
 ## Checklist
-- [ ] baseline summary (row 1) · [ ] official checkout at a detached commit, commit hash recorded · [ ] `.env` prepared and checked (sanitized example in repo)
-- [ ] `vm.max_map_count` set · [ ] `config --quiet` passes · [ ] stack up, `zammad-init` exit 0, services healthy · [ ] storage inventory · [ ] backup produced and restore guide documented
-- [ ] Caddy block draft for BD · [ ] admin, group, agent, customer, TA agent created · [ ] three tickets · [ ] internal note and customer reply · [ ] visibility checks · [ ] TA tested in a separate session · [ ] TA checklist
-- [ ] Gitea issue, both links, resolution (row 4) · [ ] earlier services re-tested · [ ] review of BD's Hosts and Passwords tables
+- [x] baseline summary (row 1) · [x] official checkout at a detached commit, commit hash recorded · [x] `.env` prepared and checked (sanitized example in repo)
+- [x] `vm.max_map_count` set · [x] `config --quiet` passes · [x] stack up, `zammad-init` exit 0, services healthy · [x] storage inventory · [x] backup produced and restore guide documented
+- [x] Caddy block draft for BD · [x] admin, group, agent, customer, TA agent created · [x] three tickets · [x] internal note and customer reply · [x] visibility checks · [x] TA tested in a separate session · [x] TA checklist
+- [x] Gitea issue and both links (infra#9 <-> 79004) · [ ] resolution after BD's probe and outage · [ ] earlier services re-tested · [ ] review of BD's Hosts and Passwords tables

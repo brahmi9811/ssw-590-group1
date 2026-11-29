@@ -1,0 +1,33 @@
+Evidence 257 (SD): customer visibility check and TA account test, each in its own signed-in browser session
+Row 3. Nov 29, 2026, about 12:41-12:44 PM New York (17:41-17:44 UTC). SD signed in herself (typing each password) in the browser pane,
+after signing the previous user out; the assistant then ran the checks below inside that session with the web application's own REST API
+(the same calls the Zammad web client makes, with the session cookie and CSRF token), and took the screenshots 253, 254 and 256.
+
+== 1. Customer: casey.example@example.com (role Customer)
+GET /api/v1/users/me                      -> login casey.example@example.com, role_ids [3] (Customer)
+GET /api/v1/tickets                       -> 79003 "Price for 3 units changed from 30 to 36 USD" (open), 79004 "Support portal showed 502 Bad Gateway" (open)
+                                             (only her own tickets; Jordan's 79002 and the welcome ticket 79001 are not listed)
+GET /api/v1/ticket_articles/by_ticket/3   -> 200: [Customer/web public "Synthetic test data. Yesterday evening t..."],
+                                                   [Agent/note public "Hello Casey, thank you for the report. W..."]
+                                             the INTERNAL note (article 5) is not returned
+GET /api/v1/ticket_articles/by_ticket/4   -> 200: [Customer/web public ...], [Agent/note public "Hello Casey, thank you. We have opened a..."]
+                                             the INTERNAL note with the Gitea link (article 7) is not returned
+GET /api/v1/ticket_articles/by_ticket/2   -> 403 {"error":"Not authorized"}   (Jordan Sample's ticket 79002)
+Web UI: ticket 79003 shows the customer's message and the public reply only (screenshot 253);
+        https://support.ssw590-g1.tech/#ticket/zoom/2 shows "You are not authorized to open this Ticket." (screenshot 254).
+
+== 2. TA: ta.reviewer ("Course TA Reviewer", role TA Agent)
+GET /api/v1/users/me                      -> login ta.reviewer, role_ids [4] (TA Agent)
+POST /api/v1/tickets   (create)           -> 201: ticket 79005 "TA test: confirm price for 2 units", group Startup Support, customer Casey Example
+POST /api/v1/ticket_articles (reply)      -> 201: public article by the TA (sender Agent, internal false)
+PUT /api/v1/tickets/5 owner sakshi.agent  -> 200: owner_id 4 (assigned), state open
+PUT /api/v1/tickets/5 state closed        -> 200: state closed, close_at 2026-11-29T17:43:22Z
+GET /api/v1/tickets                       -> ids 2, 3, 4, 5: only Startup Support tickets (79001 in group Users is not visible)
+GET /api/v1/settings                      -> 403   (system settings are admin-only)
+GET /api/v1/tickets/1                     -> 403   (welcome ticket in group Users)
+GET /api/v1/roles, /api/v1/groups         -> 200   (read-only lists every agent needs for the ticket forms; changing them needs admin)
+Web UI: ticket 79005 as the TA: owner Sakshi Deshpande, state closed, both articles by "CT"; the left bar has no admin (gear) icon (screenshot 256).
+
+Rights of the TA, from the role (evidence 255): permissions ticket.agent and user_preferences; group Startup Support with read, create,
+change and overview ("full"); admin=false. That is view, create, assign, reply and close in that group and nothing else.
+The TA username is ta.reviewer; its password is given only in the Canvas submission text.
