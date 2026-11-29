@@ -1,0 +1,6 @@
+# Caddy block for Zammad (Assignment 9, gate G5). Drafted by SD; BD backs up, validates, applies and reloads.
+# zammad-nginx is a DNS alias of dos-support-zammad-nginx-1 on gitea_web; caddy reached http://zammad-nginx:8080/ with
+# HTTP 200 on Nov 29, 2026 00:48 UTC (evidence 251). No port is published on the host. Zammad expects https (.env).
+support.ssw590-g1.tech {
+	reverse_proxy zammad-nginx:8080
+}

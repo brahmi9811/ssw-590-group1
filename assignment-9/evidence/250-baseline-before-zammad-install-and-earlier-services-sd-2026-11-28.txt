@@ -1,0 +1,63 @@
+Evidence 250 (SD): read-only baseline right before the Zammad install, and the earlier services answering
+Rows 1 (capacity, continuity). Run by SD with Claude Code over SSH as ec2-user and curl from SD's laptop, Nov 28, 2026 07:43 PM EST. Nothing changed.
+
+$ date -u; nproc
+Sun Nov 29 00:43:44 UTC 2026
+4
+
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           15787        1220       13472           1        1094       14298
+Swap:           2047          71        1976
+
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1   60G   18G   43G  29% /
+
+$ sysctl vm.max_map_count; cat /etc/sysctl.d/99-zammad.conf
+vm.max_map_count = 262144
+vm.max_map_count=262144
+
+$ docker version --format; docker compose version
+25.0.16
+Docker Compose version v5.6.0
+
+$ docker ps (11 containers before Zammad)
+NAMES                      STATUS
+blackbox-exporter          Up 12 minutes
+caddy                      Up 12 minutes
+gitea                      Up 12 minutes (healthy)
+gitea-runner               Up 12 minutes
+grafana                    Up 12 minutes
+jenkins                    Up 12 minutes
+jenkins-agent              Up 12 minutes
+node-exporter              Up 12 minutes
+pricing-production-app-1   Up 12 minutes (healthy)
+pricing-staging-app-1      Up 12 minutes (healthy)
+prometheus                 Up 12 minutes
+
+$ docker stats --no-stream (memory)
+NAME                       MEM USAGE / LIMIT     CPU %
+blackbox-exporter          14.64MiB / 64MiB      1.33%
+caddy                      15.14MiB / 15.42GiB   0.48%
+gitea                      100.8MiB / 15.42GiB   1.73%
+gitea-runner               6.984MiB / 15.42GiB   0.03%
+grafana                    300.1MiB / 384MiB     1.27%
+jenkins                    328.6MiB / 640MiB     0.57%
+jenkins-agent              74.95MiB / 1.5GiB     0.54%
+node-exporter              9.062MiB / 64MiB      2.28%
+pricing-production-app-1   52.94MiB / 128MiB     0.01%
+pricing-staging-app-1      45.7MiB / 128MiB      0.01%
+prometheus                 45.74MiB / 256MiB     0.83%
+
+$ ls -d ~/dos-support
+ls: cannot access '/home/ec2-user/dos-support': No such file or directory
+
+== Earlier services from outside (curl, certificate verified)
+https://git.ssw590-g1.tech/              HTTP 200 ssl_verify=0
+https://ci.ssw590-g1.tech/login          HTTP 200 ssl_verify=0
+https://metrics.ssw590-g1.tech/login     HTTP 200 ssl_verify=0
+https://staging.ssw590-g1.tech/          HTTP 200 ssl_verify=0
+https://app.ssw590-g1.tech/              HTTP 200 ssl_verify=0
+https://app.ssw590-g1.tech/ body         {"commit":"975d13c0c4cd3d0fab5035dd3d1817166bed8f07","service":"Startup Pricing","version":"v1"}
+support.ssw590-g1.tech (DNS, before)     52.73.254.36

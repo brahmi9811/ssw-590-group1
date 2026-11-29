@@ -1,0 +1,94 @@
+Evidence 251 (SD): official zammad-docker-compose stack installed in ~/dos-support (Compose project dos-support), healthy, zammad-init exit 0
+Row 1 (G4, G6). Run by SD with Claude Code over SSH as ec2-user, Nov 28, 2026, 7:43-7:49 PM New York (Nov 29 00:43-00:49 UTC). Secrets were generated on the server with openssl rand -hex 24 and never printed.
+
+$ git clone https://github.com/zammad/zammad-docker-compose.git ~/dos-support; git tag --sort=-creatordate | head -3
+v17.6.0
+v17.5.10
+v17.5.9
+$ git switch --detach v17.6.0; git rev-parse HEAD; git describe --tags; git log -1 --format="%cd %s"
+234c8b2a61bcb87a64bf15a2219ca4eed8cef385
+v17.6.0
+Wed Nov 25 09:16:07 2026 +0100 Update to Zammad 7.3.0 (#650)
+$ git status --short   (the checkout is unchanged; .env is git-ignored)
+.gitignore:2:.env	.env
+
+$ ls -l .env
+-rw-------. 1 ec2-user ec2-user 10914 Nov 29 00:44 .env
+$ non-secret lines of the Group 1 block in .env
+COMPOSE_PROJECT_NAME=dos-support
+COMPOSE_FILE=docker-compose.yml:scenarios/add-external-network-to-nginx.yml
+ZAMMAD_NGINX_EXTERNAL_NETWORK=gitea_web
+ZAMMAD_FQDN=support.ssw590-g1.tech
+ZAMMAD_HTTP_TYPE=https
+NGINX_SERVER_SCHEME=https
+RAILS_TRUSTED_PROXIES=172.18.0.3
+VERSION=7.3.0-0001
+$ the three secrets are set, each 48 hex characters (values not shown)
+POSTGRES_PASS: 1
+POSTGRES_SUPERUSER_PASS: 1
+ELASTICSEARCH_PASS: 1
+
+$ docker compose config --quiet && echo CONFIG OK
+CONFIG OK
+$ published ports in the effective configuration
+0
+
+$ docker compose config --images | sort -u   (fixed versions, no latest) and the pulled digests
+elasticsearch:9.5.5  sha256:8baa90f33c54cbe3c964401d8263c696e7ce2f2a74b12143d7e9e51d5e931168
+ghcr.io/zammad/zammad:7.3.0-0001  sha256:4208261ceecd31b70ba28ce03c5c7250af75ba8dd4f04d5ba4a3958087b3bd8d
+memcached:1.6.45-alpine  sha256:084fb554292d1447bc2c68b80c2331b98834514f56c866bc21a61be3c2ee376d
+postgres:17.12-alpine  sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+redis:8.12-alpine  sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+
+$ docker compose up -d   (started 00:44:58 UTC; exit 0)
+$ docker compose ps -a   (00:48:23 UTC)
+NAME                                 IMAGE                              STATUS
+dos-support-zammad-backup-1          ghcr.io/zammad/zammad:7.3.0-0001   Up 3 minutes
+dos-support-zammad-elasticsearch-1   elasticsearch:9.5.5                Up 3 minutes
+dos-support-zammad-init-1            ghcr.io/zammad/zammad:7.3.0-0001   Exited (0) 33 seconds ago
+dos-support-zammad-memcached-1       memcached:1.6.45-alpine            Up 3 minutes (healthy)
+dos-support-zammad-nginx-1           ghcr.io/zammad/zammad:7.3.0-0001   Up About a minute
+dos-support-zammad-postgresql-1      postgres:17.12-alpine              Up 3 minutes (healthy)
+dos-support-zammad-railsserver-1     ghcr.io/zammad/zammad:7.3.0-0001   Up 3 minutes (healthy)
+dos-support-zammad-redis-1           redis:8.12-alpine                  Up 3 minutes (healthy)
+dos-support-zammad-scheduler-1       ghcr.io/zammad/zammad:7.3.0-0001   Up 3 minutes
+dos-support-zammad-websocket-1       ghcr.io/zammad/zammad:7.3.0-0001   Up 3 minutes
+zammad-init: exited exit 0, finished 2026-11-29T00:48:13.321307126Z
+
+$ zammad-nginx networks and published ports
+dos-support_default: aliases=[dos-support-zammad-nginx-1 zammad-nginx bf6d6722ff7a]
+gitea_web: aliases=[dos-support-zammad-nginx-1 zammad-nginx bf6d6722ff7a]
+published: {"8080/tcp":null}
+$ from the caddy container: wget http://zammad-nginx:8080/
+  HTTP/1.1 200 OK
+$ sudo ss -ltnp on the host for 8080 5432 9200 6379 11211
+none listening on the host
+
+$ free -m; df -h /; docker stats --no-stream (Zammad containers)
+               total        used        free      shared  buff/cache   available
+Mem:           15787        3905        7169          86        4712       11465
+Swap:           2047          69        1978
+/dev/nvme0n1p1   60G   21G   40G  35% /
+NAME                                 MEM USAGE / LIMIT     CPU %
+dos-support-zammad-nginx-1           5.48MiB / 15.42GiB    0.00%
+dos-support-zammad-websocket-1       270.4MiB / 15.42GiB   0.03%
+dos-support-zammad-backup-1          25.11MiB / 15.42GiB   0.00%
+dos-support-zammad-scheduler-1       364.1MiB / 15.42GiB   0.33%
+dos-support-zammad-railsserver-1     276.4MiB / 15.42GiB   8.96%
+dos-support-zammad-elasticsearch-1   1.469GiB / 15.42GiB   1.04%
+dos-support-zammad-redis-1           5.668MiB / 15.42GiB   0.21%
+dos-support-zammad-postgresql-1      126.8MiB / 15.42GiB   0.04%
+dos-support-zammad-memcached-1       6.055MiB / 15.42GiB   0.04%
+
+$ earlier containers still running
+blackbox-exporter Up 17 minutes
+caddy Up 17 minutes
+gitea Up 17 minutes (healthy)
+gitea-runner Up 17 minutes
+grafana Up 17 minutes
+jenkins Up 17 minutes
+jenkins-agent Up 17 minutes
+node-exporter Up 17 minutes
+pricing-production-app-1 Up 17 minutes (healthy)
+pricing-staging-app-1 Up 17 minutes (healthy)
+prometheus Up 17 minutes
