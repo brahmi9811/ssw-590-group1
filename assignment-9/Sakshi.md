@@ -16,4 +16,5 @@ Real passwords (administrator, student agent, customer, TA, database) are typed 
 - [x] baseline summary (row 1) · [x] official checkout at a detached commit, commit hash recorded · [x] `.env` prepared and checked (sanitized example in repo)
 - [x] `vm.max_map_count` set · [x] `config --quiet` passes · [x] stack up, `zammad-init` exit 0, services healthy · [x] storage inventory · [x] backup produced and restore guide documented
 - [x] Caddy block draft for BD · [x] admin, group, agent, customer, TA agent created · [x] three tickets · [x] internal note and customer reply · [x] visibility checks · [x] TA tested in a separate session · [x] TA checklist
-- [x] Gitea issue and both links (infra#9 <-> 79004) · [ ] resolution after BD's probe and outage · [ ] earlier services re-tested · [ ] review of BD's Hosts and Passwords tables
+- [x] Gitea issue and both links (infra#9 <-> 79004) · [ ] resolution after BD's probe and outage · [x] earlier services re-tested (259) · [ ] review of BD's Hosts and Passwords tables
+- [x] manual regions rows 1, 3, 4 (`sd-work/manual/`, test-built) · [x] sanitized config in Gitea (infra #10 / PR #11) · [ ] 79004 resolution after BD's outage · [ ] review BD's Hosts and Passwords tables

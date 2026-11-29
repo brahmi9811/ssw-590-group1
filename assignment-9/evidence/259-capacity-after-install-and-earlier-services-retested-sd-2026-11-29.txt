@@ -1,0 +1,65 @@
+Evidence 259 (SD): capacity after the Zammad install compared with the baseline, and the earlier services re-tested
+Row 1. Read-only, over SSH as ec2-user and with curl from SD's laptop, Nov 29, 2026 12:46 PM EST.
+
+$ date -u
+Sun Nov 29 17:46:57 UTC 2026
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           15787        4321        6705          90        4760       11046
+Swap:           2047          70        1977
+$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p1   60G   21G   40G  35% /
+$ uptime
+ 17:46:57 up 17:15,  0 users,  load average: 0.23, 0.20, 0.21
+
+$ docker stats --no-stream (all containers)
+NAME                                 MEM USAGE / LIMIT     CPU %
+blackbox-exporter                    18.11MiB / 64MiB      0.00%
+caddy                                51.86MiB / 15.42GiB   0.00%
+dos-support-zammad-backup-1          25.18MiB / 15.42GiB   0.00%
+dos-support-zammad-elasticsearch-1   1.615GiB / 15.42GiB   0.53%
+dos-support-zammad-memcached-1       17.17MiB / 15.42GiB   3.16%
+dos-support-zammad-nginx-1           8.086MiB / 15.42GiB   0.00%
+dos-support-zammad-postgresql-1      155.4MiB / 15.42GiB   0.32%
+dos-support-zammad-railsserver-1     395MiB / 15.42GiB     0.03%
+dos-support-zammad-redis-1           6.395MiB / 15.42GiB   0.32%
+dos-support-zammad-scheduler-1       378.8MiB / 15.42GiB   0.96%
+dos-support-zammad-websocket-1       293.2MiB / 15.42GiB   0.10%
+gitea                                110.9MiB / 15.42GiB   0.16%
+gitea-runner                         7.406MiB / 15.42GiB   0.12%
+grafana                              304.5MiB / 384MiB     2.22%
+jenkins                              380MiB / 640MiB       0.79%
+jenkins-agent                        81.04MiB / 1.5GiB     0.90%
+node-exporter                        10.96MiB / 64MiB      0.00%
+pricing-production-app-1             53.05MiB / 128MiB     0.01%
+pricing-staging-app-1                45.72MiB / 128MiB     0.01%
+prometheus                           49.56MiB / 256MiB     0.31%
+
+$ sum of container memory (MiB)
+Zammad (10 containers incl. exited init): 2933 MiB; earlier 11 containers: 1113 MiB
+
+$ docker ps (earlier containers)
+blackbox-exporter Up 17 hours
+caddy Up 17 hours
+gitea Up 17 hours (healthy)
+gitea-runner Up 17 hours
+grafana Up 17 hours
+jenkins Up 17 hours
+jenkins-agent Up 17 hours
+node-exporter Up 17 hours
+pricing-production-app-1 Up 17 hours (healthy)
+pricing-staging-app-1 Up 17 hours (healthy)
+prometheus Up 17 hours
+
+== Earlier services from outside (curl, certificate verified)
+https://git.ssw590-g1.tech/                HTTP 200 ssl_verify=0
+https://ci.ssw590-g1.tech/login            HTTP 200 ssl_verify=0
+https://metrics.ssw590-g1.tech/login       HTTP 200 ssl_verify=0
+https://staging.ssw590-g1.tech/health      HTTP 200 ssl_verify=0
+https://app.ssw590-g1.tech/health          HTTP 200 ssl_verify=0
+https://support.ssw590-g1.tech/            HTTP 200 ssl_verify=0
+https://app.ssw590-g1.tech/                {"commit":"975d13c0c4cd3d0fab5035dd3d1817166bed8f07","service":"Startup Pricing","version":"v1"}
+https://app.ssw590-g1.tech/price?quantity=3 {"currency":"USD","quantity":3,"total":30}
+
+Comparison (baseline evidence 250 vs now): see the summary table in the chapter.

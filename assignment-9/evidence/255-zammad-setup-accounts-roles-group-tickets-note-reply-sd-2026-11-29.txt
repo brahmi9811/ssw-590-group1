@@ -31,7 +31,7 @@ TA Agent: permissions=ticket.agent,user_preferences groups={"Startup Support" =>
 6 casey.example@example.com | Casey Example | roles=Customer | groups={} | admin=false | password_set=true | active=true
 7 jordan.sample@example.com | Jordan Sample | roles=Customer | groups={} | admin=false | password_set=false | active=true
 --- tickets
-#79001 (id 1) | Help me! I am an example ticket 🎓 | group=Users | state=new | priority=2 normal | owner=- | customer=nicole.braun@zammad.org | created_by=nicole.braun@zammad.org | close_at=
+#79001 (id 1) | Help me! I am an example ticket [graduation-cap emoji] | group=Users | state=new | priority=2 normal | owner=- | customer=nicole.braun@zammad.org | created_by=nicole.braun@zammad.org | close_at=
     article 1: Customer/phone public by nicole.braun@zammad.org at 2026-11-29T00:45:56Z: Hi, I'm Nicole Braun, I'm an example user here to show you what a ticket can look like. A ticket displays the full conversation of a request, made up 
 #79002 (id 2) | Quote request for 1,200 units | group=Startup Support | state=open | priority=1 low | owner=sakshi.agent | customer=jordan.sample@example.com | created_by=jordan.sample@example.com | close_at=
     article 2: Customer/web public by jordan.sample@example.com at 2026-11-29T17:38:26Z: Synthetic test data. Hello, our team would like a price for 1,200 units of the pricing service. The online price check refuses quantities above 1000. 

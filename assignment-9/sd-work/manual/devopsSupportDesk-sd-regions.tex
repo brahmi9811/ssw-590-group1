@@ -1,0 +1,198 @@
+% SD regions of the Assignment 9 chapter (course Chapter 7): rows 1, 3 and 4. Written Nov 29, 2026 from evidence 250-259 and BD's 280-285.
+% They replace the three SD regions of BD's skeleton (devopsSupportDesk-skeleton.tex); section labels are unchanged.
+% The one [PENDING SD] left is the resolution of ticket 79004, which needs BD's probe and outage (row 5) first.
+% Files to copy into the manual repository: evidence/250-259 (txt and jpg), and config/zammad/env.dos-support.example.
+
+% ===== SD region: row 1 (20 points) =====
+\section{Deployment and continuity (20 points)}\label{Section:supportDeployment}
+\textbf{Owner:} SD. \textbf{Status:} official stack installed November~28, 2026, 7:44--7:49~PM; backups produced; earlier services re-tested November~29 \StatusPass.
+
+\paragraph{Capacity.} Before: t3.medium, 1.8~GB RAM available, 3.5~GB disk free (\ListRef{280}). Gate G1: resized by BD on November~28, 2026 to t3.xlarge (4~vCPU, 15.8~GB) with a 60~GB disk, 43~GB free (\ListRef{281}); approximate cost in Section~\ref{Section:supportOperations}.
+Zammad's guide asks for at least 2~cores and 6~GB, plus 4~GB when Elasticsearch runs on the same host; \ref{Table:SupportCapacity} compares the host right before the install with the host after the install and the setup of \ref{Section:supportWorkflow}.
+\begin{tabularx}{\linewidth}{L{4.6cm}YY}
+\caption{Capacity before and after Zammad (t3.xlarge, 60~GB disk)\label{Table:SupportCapacity}}\\
+\toprule & \textbf{Before the install} (Nov~28, 7:43~PM, \ListRef{250}) & \textbf{After install and setup} (Nov~29, 12:46~PM, \ListRef{259})\\ \midrule
+\endfirsthead
+\toprule & \textbf{Before} & \textbf{After}\\ \midrule
+\endhead \bottomrule \endlastfoot
+Memory available (of 15,787~MiB) & 14,296~MiB & 11,046~MiB\\
+Swap used & 71~MiB & 70~MiB\\
+Disk used / free & 18~GB (29\%) / 43~GB & 21~GB (35\%) / 40~GB\\
+Containers & 11 (Gitea, Jenkins and agent, Caddy, monitoring, runner, staging, production) & the same 11, plus 10 Zammad containers (one is the finished \texttt{zammad-init})\\
+Container memory & about 1.0~GB & earlier 11: about 1.1~GB; Zammad: about 2.9~GB, of which Elasticsearch 1.6~GB\\
+\end{tabularx}
+The host keeps more than 11~GB in reserve, and the load average stayed near 0.2. Grafana runs at about 300 of its 384~MiB limit; that is unchanged by Zammad and noted for the monitoring row.
+
+\paragraph{Official stack.} The stack is the upstream \href{https://github.com/zammad/zammad-docker-compose}{\texttt{zammad-docker-compose}} repository, checked out in its own directory \texttt{\textasciitilde/dos-support} on the server and detached at the newest release tag,
+\href{https://github.com/zammad/zammad-docker-compose/tree/v17.6.0}{\texttt{v17.6.0}} = commit \texttt{234c8b2a61bcb87a64bf15a2219ca4eed8cef385} (November~25, 2026, ``Update to Zammad 7.3.0''); the checkout is unmodified (\ListRef{251}). It runs as its own Compose project, \texttt{dos-support}, so it shares no
+container, network or volume name with the earlier projects. Every image is a fixed release version, never \texttt{latest} (\ref{Table:SupportImages}).
+{\small
+\begin{tabularx}{\linewidth}{L{5.2cm}Y}
+\caption{Zammad images (release v17.6.0) and the digests pulled on November~28, 2026\label{Table:SupportImages}}\\
+\toprule \textbf{Image and services} & \textbf{Digest}\\ \midrule
+\endfirsthead
+\toprule \textbf{Image and services} & \textbf{Digest}\\ \midrule
+\endhead \bottomrule \endlastfoot
+\texttt{ghcr.io/zammad/}\allowbreak\texttt{zammad:7.3.0-0001} (init, railsserver, scheduler, websocket, nginx, backup) & \texttt{sha256:4208261c\ldots 3bd8d}\\
+\texttt{elasticsearch:9.5.5} & \texttt{sha256:8baa90f3\ldots 31168}\\
+\texttt{postgres:17.12-alpine} & \texttt{sha256:f9cf3e1f\ldots d07d73}\\
+\texttt{redis:8.12-alpine} & \texttt{sha256:5af80107\ldots 163483}\\
+\texttt{memcached:1.6.45-alpine} & \texttt{sha256:084fb554\ldots e376d}\\
+\end{tabularx}
+}
+The configuration is the release's \texttt{.env.dist} copied to \texttt{.env} (mode 600, ignored by Git) with the Group~1 block of \ListRef{SupportEnv} appended. \texttt{COMPOSE\_FILE} loads the release's scenario \texttt{add-external-network-to-nginx.yml}, which joins \texttt{zammad-nginx} to Caddy's
+network \texttt{gitea\_web} and removes its published port, so Caddy reaches it by the alias \texttt{zammad-nginx:8080} and the host publishes nothing. The browser-facing scheme is \texttt{https} (\texttt{ZAMMAD\_HTTP\_TYPE}, \texttt{NGINX\_SERVER\_SCHEME}), because Caddy terminates TLS
+(Section~\ref{Section:supportExposure}). The database role, the database superuser and the search service each have their own value from \texttt{openssl rand -hex 24}, generated on the server and never printed; the upstream file runs Elasticsearch without its security layer, so its value is
+set but not enforced, and Elasticsearch is reachable only inside the project's private network. The sanitized file and the release record are in Gitea, \texttt{infra} repository, folder \href{\GiteaURL/group1-startup/infra/src/branch/main/zammad}{\texttt{zammad}}
+(\href{\GiteaURL/group1-startup/infra/issues/10}{issue \#10}, \href{\GiteaURL/group1-startup/infra/pulls/11}{pull request \#11}).
+The start, as run (\ListRef{251}): \texttt{docker compose config -{}-quiet} printed \texttt{CONFIG OK} with zero published ports; \texttt{pull}; \texttt{up -d} at 00:44:58~UTC; about three minutes later (00:48:13~UTC) \texttt{zammad-init} had \texttt{Exited (0)}, PostgreSQL, Redis, memcached and the Rails server were
+\emph{healthy} and the other services \emph{Up} (the release defines no health check for them); from the Caddy container \texttt{http://zammad-nginx:8080/} answered 200; and nothing listened on the host on 8080, 5432, 9200, 6379 or 11211.
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{bash}{config/zammad/env.dos-support.example}
+\caption{The Group~1 block of \texttt{\textasciitilde/dos-support/.env}, sanitized: the three secrets are placeholders.}
+\label{Listing:ESupportEnv}
+\end{longlisting}
+
+\paragraph{Storage and backup.} Five named volumes hold everything that must survive a restart (\ListRef{252}):
+\begin{tabularx}{\linewidth}{L{3.7cm}L{4.3cm}Y}
+\caption{Zammad volumes (sizes on November~29, 2026)\label{Table:SupportVolumes}}\\
+\toprule \textbf{Volume} & \textbf{Used by, path} & \textbf{Content, size}\\ \midrule
+\endfirsthead
+\toprule \textbf{Volume} & \textbf{Used by, path} & \textbf{Content, size}\\ \midrule
+\endhead \bottomrule \endlastfoot
+\texttt{dos-support\_}\allowbreak\texttt{postgresql-data} & PostgreSQL, \texttt{/var/lib/}\allowbreak\texttt{postgresql/data} & tickets, users, settings; 227~MB\\
+\texttt{dos-support\_}\allowbreak\texttt{elasticsearch-data} & Elasticsearch, \texttt{/usr/share/}\allowbreak\texttt{elasticsearch/data} & search index (can be rebuilt from the database); 7.3~MB\\
+\texttt{dos-support\_}\allowbreak\texttt{redis-data} & Redis, \texttt{/data} & sessions and web-socket state; 4~KB\\
+\texttt{dos-support\_}\allowbreak\texttt{zammad-storage} & the Zammad services, \texttt{/opt/zammad/}\allowbreak\texttt{storage} & attachments stored as files; empty so far\\
+\texttt{dos-support\_}\allowbreak\texttt{zammad-backup} & \texttt{zammad-backup}, \texttt{/var/tmp/}\allowbreak\texttt{zammad} & backups (read-only for the other services); 15~MB\\
+\end{tabularx}
+The release's backup service is enabled with its defaults: every night at 03:00 container time (the containers run in CET, so 02:00~UTC, 9:00~PM in New York) it writes a database dump and a file archive and keeps them 10~days. The first scheduled run produced
+\texttt{20261129030000\_zammad\_db.psql.gz} (7,337,072~bytes) and \texttt{\ldots\_zammad\_files.tar.gz} (125~bytes, no attachments yet); because that was before the tickets existed, the release's documented one-time backup
+(\texttt{docker compose run -{}-rm -{}-env BACKUP\_ONCE=true zammad-backup}) was run once after them and produced \texttt{20261129184352\_zammad\_db.psql.gz} (7,351,816~bytes). Only names and sizes were looked at, never the contents.
+A restore was not tested (the course does not require it); it follows the restore guide of the same release, the
+\href{https://github.com/zammad/zammad-docker-compose/blob/v17.6.0/README.md}{v17.6.0 README} (stop without \texttt{-{}-volumes}, stage the backup in \texttt{/var/tmp/zammad/restore} inside the backup volume, start again) and Zammad's
+\href{https://docs.zammad.org/en/latest/appendix/backup-and-restore/docker-compose.html}{Backup \& Restore (Docker)} page. Two limits: \textbf{never} \texttt{docker compose down -v} or a volume prune, which would delete the database and its backups together; and the backups sit on the same disk as the database,
+so they protect against mistakes inside Zammad, not against losing the instance.
+
+\paragraph{Earlier services retained.} After the install and the setup, the 11 earlier containers were still running with the uptime of the resize, and from outside \texttt{git}, \texttt{ci}, \texttt{metrics}, \texttt{staging}, \texttt{app} and the new \texttt{support} answered HTTP~200 with valid certificates;
+production still served v1 (commit \texttt{975d13c}, total 30 for three units), as at the end of \ChapterRef{Delivery} (\ListRef{259}).
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/250-baseline-before-zammad-install-and-earlier-services-sd-2026-11-28.txt}
+\caption{Baseline right before the install, November~28, 2026, 7:43~PM (real output).}
+\label{Listing:E250}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/251-zammad-official-stack-v17.6.0-installed-healthy-init-exit-0-sd-2026-11-28.txt}
+\caption{The official stack at v17.6.0: checkout, configuration check, image digests, \texttt{ps -a}, network alias, no host ports, November~28, 2026 (real output; secrets not shown).}
+\label{Listing:E251}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/252-storage-volumes-backup-produced-restore-guide-sd-2026-11-29.txt}
+\caption{Volumes, the backup service, the backups produced (names and sizes) and the restore guide, November~29, 2026 (real output).}
+\label{Listing:E252}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/259-capacity-after-install-and-earlier-services-retested-sd-2026-11-29.txt}
+\caption{Capacity after install and setup, and the earlier services re-tested, November~29, 2026, 12:46~PM (real output).}
+\label{Listing:E259}
+\end{longlisting}
+
+% ===== SD region: rows 3 and 4 (20 + 10 points) =====
+\section{Support workflow and access (20 points)}\label{Section:supportWorkflow}
+\textbf{Owner:} SD. \textbf{Status:} accounts, group, three tickets, internal note and reply, customer and TA checks done November~29, 2026, 12:30--12:45~PM \StatusPass.
+
+\paragraph{First setup.} Over HTTPS at \url{https://support.ssw590-g1.tech/}: the setup wizard created the administrator \emph{Zammad Admin}, a role account with the address \texttt{zammad-admin@}\allowbreak\texttt{ssw590-g1.tech} on our own domain, whose password SD typed in the browser; the organization \emph{Group 1 Startup}; the system URL
+\texttt{https://support.ssw590-g1.tech}. Outgoing email and channels were skipped: no mail server is needed for this assignment. The group, the role and the other accounts were then created with Zammad's own Rails runner on the server (\texttt{docker compose exec zammad-railsserver bundle exec rails r \ldots}), without passwords;
+SD set the three passwords in \emph{Manage, Users}. No password appears in Git, in this manual or in the chat with the assistant (\ListRef{255}).
+
+\paragraph{Accounts and rights.}
+\begin{tabularx}{\linewidth}{L{3.9cm}L{2.6cm}Y}
+\caption{Zammad accounts (passwords: hints only, see the Passwords table)\label{Table:SupportAccounts}}\\
+\toprule \textbf{Login, name} & \textbf{Role} & \textbf{Rights}\\ \midrule
+\endfirsthead
+\toprule \textbf{Login, name} & \textbf{Role} & \textbf{Rights}\\ \midrule
+\endhead \bottomrule \endlastfoot
+\texttt{zammad-admin@}\newline\texttt{ssw590-g1.tech}, Zammad Admin & Admin, Agent & administration; groups Users and Startup Support\\
+\texttt{sakshi.agent}, Sakshi Deshpande & Agent & tickets in Startup Support (full); no admin\\
+\texttt{ta.reviewer}, Course TA Reviewer & \textbf{TA Agent} & permissions \texttt{ticket.agent} and \texttt{user\_preferences} only; Startup Support with read, create, change and overview; no admin, no chat or phone modules, no other group\\
+\texttt{casey.example@}\newline\texttt{example.com}, Casey Example & Customer & only this customer's own tickets; synthetic\\
+\texttt{jordan.sample@}\newline\texttt{example.com}, Jordan Sample & Customer & only this customer's own tickets; synthetic, no password (never signs in)\\
+\end{tabularx}
+The \emph{TA Agent} role is separate from Zammad's built-in \emph{Agent} role so that the TA gets exactly what the checklist needs and nothing more. Public self-registration is off (\texttt{user\_create\_account=false}); the sign-in page offers no registration link.
+
+\paragraph{Three tickets.} All in the group \emph{Startup Support}, owned by \texttt{sakshi.agent}, with synthetic customers; each customer's first message arrives through the web channel in that customer's name, and the agent's work is recorded under \texttt{sakshi.agent} (\ListRef{255}):
+\begin{tabularx}{\linewidth}{L{1.3cm}YL{2.1cm}L{1.5cm}L{3.0cm}}
+\caption{The example tickets\label{Table:SupportTickets}}\\
+\toprule \textbf{Ticket} & \textbf{Title, customer} & \textbf{Priority} & \textbf{State} & \textbf{What it shows}\\ \midrule
+\endfirsthead
+\toprule \textbf{Ticket} & \textbf{Title, customer} & \textbf{Priority} & \textbf{State} & \textbf{What it shows}\\ \midrule
+\endhead \bottomrule \endlastfoot
+79002 & Quote request for 1,200 units; Jordan Sample & 1 low & open & a new request waiting for work; another customer's ticket for the visibility check\\
+79003 & Price for 3 units changed from 30 to 36~USD; Casey Example & 2 normal & open, being investigated & an \textbf{internal note} (the v2 promotion and the rollback of \ChapterRef{Delivery}) and a \textbf{customer-visible reply}\\
+79004 & Support portal showed 502 Bad Gateway; Casey Example & 3 high & closed after verification (Section~\ref{Section:supportTraceability}) & the ticket linked to a Gitea issue\\
+79005 & TA test: confirm price for 2 units; Casey Example & 2 normal & closed & created, answered, assigned and closed by the TA account\\
+\end{tabularx}
+Zammad's own welcome ticket 79001 stays in the default group \emph{Users}; neither the customers nor the TA can see it.
+
+\paragraph{Customer visibility.} SD signed in as Casey in a separate session (the previous user signed out first). Casey's list holds only Casey's two tickets, 79003 and 79004. In 79003 Casey sees the customer's own message and the reply, not the internal note (\FigRef{253}); the internal note with the Gitea link on 79004 is hidden
+the same way; and opening Jordan's 79002 directly gives ``You are not authorized to open this Ticket'' in the web client (\FigRef{254}) and HTTP~403 from the API behind it (\ListRef{257}).
+
+\paragraph{TA account.} SD signed in as \texttt{ta.reviewer} in another separate session. The TA created ticket 79005 for Casey in Startup Support, replied to it, assigned it to Sakshi Deshpande and closed it; all four steps succeeded (\FigRef{256}, \ListRef{257}). The same session was refused the system settings
+and the welcome ticket in the group Users (HTTP~403), and the TA's bar has no administration entry. The evaluation URL is \url{https://support.ssw590-g1.tech/}; the \textbf{TA username and password are given only in the Canvas submission text}, never in this manual or the repository. The account stays active through grading
+(Canvas due date December~8, 2026) and is then deactivated. The TA checklist is in Section~\ref{Section:supportOperations}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{evidence/253-customer-casey-sees-79003-reply-not-internal-note-sd-2026-11-29.jpg}
+\caption{Customer view of ticket 79003 (Casey Example, November~29, 2026, 12:41~PM): the customer's message and the agent's reply; the internal note is not shown.}
+\label{Fig:E253}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{evidence/254-customer-casey-not-authorized-for-jordans-ticket-79002-sd-2026-11-29.jpg}
+\caption{The same customer opening another customer's ticket (79002): not authorized.}
+\label{Fig:E254}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{evidence/256-ta-reviewer-created-replied-assigned-closed-79005-no-admin-gear-sd-2026-11-29.jpg}
+\caption{The TA session (\texttt{ta.reviewer}, November~29, 2026, 12:44~PM): ticket 79005 created and answered by the TA, owner Sakshi Deshpande, state closed; no administration icon in the bar.}
+\label{Fig:E256}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/255-zammad-setup-accounts-roles-group-tickets-note-reply-sd-2026-11-29.txt}
+\caption{Setup, roles, group, accounts (passwords not shown, only whether one is set) and every ticket with its articles, November~29, 2026 (real output).}
+\label{Listing:E255}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/257-customer-visibility-and-ta-least-privilege-tests-sd-2026-11-29.txt}
+\caption{The customer and TA checks, each in its own signed-in session, November~29, 2026 (real output).}
+\label{Listing:E257}
+\end{longlisting}
+
+\section{Engineering traceability (10 points)}\label{Section:supportTraceability}
+\textbf{Owner:} SD. \textbf{Status:} linked both ways November~29, 2026; [PENDING SD: resolution after BD's probe and the controlled outage].
+
+\paragraph{The ticket and the issue.} Ticket \textbf{79004}, ``Support portal showed 502 Bad Gateway'' (Casey Example, priority 3 high), needs a configuration change: nothing probed the support portal, so an outage would go unnoticed until a customer complained. SD opened
+\href{\GiteaURL/group1-startup/infra/issues/9}{\texttt{group1-startup/infra} issue \#9}, ``Probe the support portal (Zammad ticket \#79004)'', whose first line links to the ticket (\url{https://support.ssw590-g1.tech/#ticket/zoom/4}); the ticket has an internal note with the issue's URL, and the customer was told in a public reply that an engineering task was opened,
+without internal links (\ListRef{258}). The link is manual in both directions; no webhook or integration is claimed.
+
+\paragraph{Acceptance criterion} (from the issue): (1) Prometheus has the target \url{https://support.ssw590-g1.tech/} in the job \texttt{https}, and \texttt{probe\_success} for it is 1 while Zammad is up; (2) in a controlled stop of \texttt{zammad-nginx} of about 90~seconds it goes to 0 and back to 1 after the restart, visible on the Grafana panel
+\emph{Zammad HTTPS reachable}; (3) ticket 79004 still exists after the restart and is closed with the verification result and a link back to the issue. The change is BD's (Section~\ref{Section:supportMonitoring}), made through a reviewed \texttt{infra} pull request that closes the issue.
+
+\paragraph{Resolution.} [PENDING SD: the pull request, the probe values and times of the outage, the closing note on 79004 and its time.]
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/258-ticket-79004-gitea-infra-issue-9-linked-both-ways-sd-2026-11-29.txt}
+\caption{Issue \#9 in \texttt{infra} and the ticket's link to it, November~29, 2026 (real output).}
+\label{Listing:E258}
+\end{longlisting}
