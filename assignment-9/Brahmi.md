@@ -19,7 +19,7 @@
 t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB used), disk 20 GB with 3.5 GB free (83 %), `vm.max_map_count` 65530, Docker 25.0.14, Compose v5.6.0, Caddy on `gitea_web`, no internal service ports published. Evidence 280.
 
 ## Checklist
-- [ ] G1 capacity and cost decided and recorded (resize, disk to 60 GB, cost table) · [ ] G2 DNS `support.ssw590-g1.tech` · [ ] G7 SG reviewed
+- [x] G1 capacity and cost decided and recorded (t3.xlarge, disk 60 GB; evidence 281) · [x] G2 DNS `support.ssw590-g1.tech` (evidence 282) · [ ] G7 SG reviewed
 - [ ] Caddy block applied, certificate trusted, redirect, scheme https (row 2) · [ ] external port tests, IPv4 and IPv6 (row 2)
 - [ ] Prometheus target added and promtool-checked · [ ] three panels with exact titles · [ ] host panels before/after (row 5)
 - [ ] controlled outage: probe 0 then 1, ticket kept (row 5) · [ ] dashboard JSON in infra repo

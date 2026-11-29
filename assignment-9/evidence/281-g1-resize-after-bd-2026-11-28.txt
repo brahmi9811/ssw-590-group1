@@ -1,0 +1,32 @@
+Evidence 281 (BD): G1 capacity change, instance resize and disk growth, Nov 28, 2026 (evening New York; AWS times UTC Nov 29)
+Real output, read by the AI assistant after BD ran the AWS commands. No secrets.
+
+Before (evidence 280, Nov 17): t3.medium, 2 vCPU, 3,835 MiB RAM, 20 GB gp3, 3.5 GB free (83 %).
+Read-only re-check Nov 28 before the change: 2 vCPU, Mem total 3835 / available 1873 MiB, / 20G size 17G used 3.1G free (85 %), vm.max_map_count = 65530.
+
+Pre-check (read-only, AWS CLI):
+  Elastic IP 52.73.254.36  eipalloc-0dee5296b5382f367  -> i-0c68ec1bc1e16a414   (address survives stop/start)
+  i-0c68ec1bc1e16a414  us-east-1c  running  t3.medium  volume vol-09454e27bee19b76c (gp3, 20 GB, 3000 IOPS)
+
+Commands run by BD (her terminal):
+  aws ec2 modify-volume --volume-id vol-09454e27bee19b76c --size 60
+      -> ModificationState modifying, OriginalSize 20, TargetSize 60, StartTime 2026-11-29T00:28:39+00:00
+  aws ec2 stop-instances ...; aws ec2 wait instance-stopped ...
+  aws ec2 modify-instance-attribute --instance-id i-0c68ec1bc1e16a414 --instance-type Value=t3.xlarge
+  aws ec2 start-instances ...; aws ec2 wait instance-running ...
+
+After (read-only):
+  aws ec2 describe-instances  -> t3.xlarge  running  52.73.254.36
+  nproc -> 4
+  free -m -> Mem: total 15787  used 1262  free 13498  buff/cache 1026  available 14257
+  lsblk  -> nvme0n1 60G disk; nvme0n1p1 60G part /   (partition and XFS grown automatically at boot; no growpart/xfs_growfs needed)
+  df -h / -> /dev/nvme0n1p1  60G  18G  43G  29% /
+
+Containers after the restart (docker ps -a, all "Up", about 50 s after boot):
+  pricing-staging-app-1 (healthy), pricing-production-app-1 (healthy), jenkins-agent, jenkins, caddy, grafana,
+  node-exporter, blackbox-exporter, prometheus, gitea (healthy), gitea-runner
+
+External checks (curl from BD's PC): 200 git /user/login, 200 ci /login, 200 metrics /login, 200 app /health, 200 staging /health
+
+Cost (approximate, us-east-1 on demand, verify in the AWS console): t3.xlarge about $0.166 per hour (about $121 per month)
+instead of t3.medium about $0.042 per hour; gp3 +40 GB about $3.2 per month. Downtime: the stop/start window only.
