@@ -1,0 +1,22 @@
+Evidence 285 (BD): external exposure tests after Zammad, Nov 28, 2026, 23:50 New York
+Real output. TCP connect from BD's PC (home network, outside AWS) to the Elastic IP, 5 s timeout per port.
+The instance has no IPv6 address (evidence 283), so IPv4 only.
+
+  22    OPEN             (SSH; security group allows the two team addresses only, this PC is one of them)
+  80    OPEN             (Caddy: redirect to HTTPS, ACME)
+  443   OPEN             (Caddy: HTTPS)
+  8080  closed/filtered  (Zammad nginx)
+  5432  closed/filtered  (PostgreSQL)
+  9200  closed/filtered  (Elasticsearch HTTP)
+  9300  closed/filtered  (Elasticsearch transport)
+  6379  closed/filtered  (Redis)
+  11211 closed/filtered  (Memcached)
+
+Server side (read-only, assistant):
+  docker compose ps (in ~/dos-support): the ports column shows only container ports, no host mapping:
+    elasticsearch [9200/tcp, 9300/tcp]  memcached [11211/tcp]  nginx [8080/tcp]  postgresql [5432/tcp]  redis [6379/tcp]
+    backup, railsserver, scheduler, websocket []
+  host listeners (ss -ltn): 0.0.0.0:22, 0.0.0.0:80, 0.0.0.0:443, [::]:22, [::]:80, [::]:443, 127.0.0.1:40927 (local only)
+
+Two controls block the internal ports: (1) Compose publishes none of them (nothing listens on the host), and
+(2) the security group sg-0415c75429368eb85 has no rule for them (evidence 283). Either alone would block them.

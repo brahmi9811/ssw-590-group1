@@ -1,0 +1,31 @@
+Evidence 284 (BD): G5 Caddy route for Zammad, certificate and redirect, Nov 28, 2026, 23:49 New York (Nov 29 04:49 UTC)
+Real output. No secrets.
+
+Before (read-only, assistant): Zammad nginx container dos-support-zammad-nginx-1 is on gitea_web (172.18.0.9) with
+aliases ["dos-support-zammad-nginx-1","zammad-nginx",...]; from the caddy container `wget http://zammad-nginx:8080/` -> HTTP/1.1 200 OK.
+
+Applied by BD on the server (backup, append keeps the bind-mounted file's inode, validate, graceful reload):
+  cp ~/gitea/Caddyfile ~/gitea/Caddyfile.bak-<date>
+  cat >> ~/gitea/Caddyfile <<'EOF'
+  # Assignment 9: Zammad support desk (official stack, project dos-support); nginx joins gitea_web as zammad-nginx
+  support.ssw590-g1.tech {
+      reverse_proxy zammad-nginx:8080
+  }
+  EOF
+  docker exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile  -> Valid configuration
+  docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+    -> "using config from file", "adapted config to JSON"; warning "Caddyfile input is not formatted" (line 47:
+       the new block is indented with spaces, the rest with tabs; cosmetic, no effect)
+
+Checks from BD's PC (assistant):
+  openssl s_client -connect support.ssw590-g1.tech:443 -servername support.ssw590-g1.tech | openssl x509 -noout ...
+    subject=CN=support.ssw590-g1.tech
+    issuer=C=US, O=Let's Encrypt, CN=YE2
+    notBefore=Nov 29 03:50:36 2026 GMT
+    notAfter=Feb 27 03:50:35 2027 GMT
+    Subject Alternative Name: DNS:support.ssw590-g1.tech
+  curl https://support.ssw590-g1.tech/   -> 200, ssl_verify_result=0 (trusted chain, no -k), 0.40 s, <title>Zammad Helpdesk</title>
+  curl http://support.ssw590-g1.tech/    -> 308 -> https://support.ssw590-g1.tech/
+  response headers: Server: nginx, Via: 1.1 Caddy, Alt-Svc: h3=":443"
+  curl https://support.ssw590-g1.tech/api/v1/getting_started -> 200 {"setup_done":false,...} (first-run setup not yet done; SD next)
+  older sites unchanged: 200 git /user/login, 200 ci /login, 200 metrics /login, 200 app /health, 200 staging /health
