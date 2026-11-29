@@ -1,0 +1,15 @@
+Evidence 283 (BD): G7 security group review before Zammad, Nov 28, 2026 (evening New York)
+Real output (AWS CLI, read-only, run by the AI assistant). The two team SSH addresses are replaced by placeholders.
+
+Instance i-0c68ec1bc1e16a414: security groups ["sg-0415c75429368eb85"]; Ipv6Address null; IPv6 addresses on the interface: []
+  -> the instance has no IPv6 address, so the external port tests are IPv4 only.
+
+aws ec2 describe-security-groups --group-ids sg-0415c75429368eb85 (inbound rules):
+  tcp 80   from 0.0.0.0/0            (HTTP: redirect to HTTPS and ACME validation)
+  tcp 443  from 0.0.0.0/0            (HTTPS: Caddy)
+  tcp 22   from <team address 1>/32, <team address 2>/32   (SSH, team only)
+  no IPv6 ranges, no other ports, no security-group references.
+
+Decision: no new rule for Zammad. Zammad is reached only through Caddy on 443; its internal ports
+(nginx 8080, PostgreSQL 5432, Elasticsearch 9200, Redis 6379, Memcached 11211) get no rule and are not
+published by Compose. The external reachability test of those ports follows once the stack is up (evidence 28x).
