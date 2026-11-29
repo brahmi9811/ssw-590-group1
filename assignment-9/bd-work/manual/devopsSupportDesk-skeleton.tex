@@ -1,0 +1,44 @@
+% Assignment 9 chapter (course Chapter 7): Support Desk (Zammad). SKELETON written Nov 28, 2026 by BD's assistant.
+% Same pattern as Assignment 8: one chapter file assembled from the owners' regions. SD owns rows 1, 3, 4; BD owns rows 2, 5, 6.
+% Nothing is marked as passed before its evidence exists; [PENDING] marks text still to be written from real runs.
+% Evidence numbers: SD 250-279, BD 280-309 (\ListRef{n} / \FigRef{n}). Times: New York (EST = UTC - 5 h).
+\chapter{Support Desk (Zammad)}
+\ChapterLabel{SupportDesk}
+\index{Zammad}\index{support desk}\index{ticket}
+
+\paragraph{In one paragraph.} [PENDING: what was installed, where, who owns which row, the evaluation URL \url{https://support.ssw590-g1.tech/}; the TA account is given only in the Canvas submission text.]
+
+% ===== SD region: row 1 (20 points) =====
+\section{Deployment and continuity (20 points)}\label{Section:supportDeployment}
+\textbf{Owner:} SD. \textbf{Status:} [PENDING]
+\paragraph{Capacity.} Before: t3.medium, 1.8~GB RAM available, 3.5~GB disk free (\ListRef{280}). Gate G1: resized by BD on November~28, 2026 to t3.xlarge (4~vCPU, 15.8~GB) with a 60~GB disk, 43~GB free (\ListRef{281}); approximate cost in Section~\ref{Section:supportOperations}.
+\paragraph{Official stack.} [PENDING SD: checkout, detached commit, image versions, \texttt{.env} (sanitized), \texttt{config --quiet}, \texttt{up -d}, \texttt{zammad-init} exit 0, \texttt{ps -a}.]
+\paragraph{Storage and backup.} [PENDING SD: volumes, backup produced, restore guide of the matching release.]
+\paragraph{Earlier services retained.} [PENDING: Gitea, Jenkins, Grafana, staging and production re-tested after the install.]
+
+% ===== BD region: row 2 (20 points) =====
+\section{HTTPS and exposure (20 points)}\label{Section:supportExposure}
+\textbf{Owner:} BD. \textbf{Status:} [PENDING]
+\paragraph{Hostname and certificate.} \texttt{support.ssw590-g1.tech} resolves to the server's Elastic IP 52.73.254.36 (\ListRef{282}). [PENDING: Caddy block appended, validated, reloaded; certificate issuer and dates; HTTP to HTTPS redirect; \texttt{NGINX\_SERVER\_SCHEME=https} and a working login.]
+\paragraph{Exposure.} The security group admits only 80 and 443 from anywhere and SSH from two team addresses; the instance has no IPv6 address (\ListRef{283}). [PENDING: external tests of 8080, 5432, 9200, 6379, 11211; resolved Compose configuration without published ports; which control blocks each port.]
+
+% ===== SD region: rows 3 and 4 (20 + 10 points) =====
+\section{Support workflow and access (20 points)}\label{Section:supportWorkflow}
+\textbf{Owner:} SD. \textbf{Status:} [PENDING SD: group, agents, customer, TA agent, three tickets, internal note, customer reply, visibility checks.]
+\section{Engineering traceability (10 points)}\label{Section:supportTraceability}
+\textbf{Owner:} SD. \textbf{Status:} [PENDING SD: ticket and Gitea issue linked both ways, acceptance criterion, resolution.]
+
+% ===== BD region: row 5 (20 points) =====
+\section{Monitoring and recovery (20 points)}\label{Section:supportMonitoring}
+\textbf{Owner:} BD. \textbf{Status:} [PENDING]
+\paragraph{Probe.} [PENDING: fourth target in the existing \texttt{https} job, promtool check, restart.]
+\paragraph{Panels.} [PENDING: \emph{Zammad HTTPS reachable (0/1)}, \emph{Zammad probe duration (seconds)}, \emph{TLS certificate remaining lifetime (days)}; host panels before and after.]
+\paragraph{Controlled outage.} [PENDING: \texttt{zammad-nginx} stopped and started, probe 1, 0, 1, \texttt{up} versus \texttt{probe\_success}, ticket kept.]
+
+% ===== BD region: row 6 (10 points) =====
+\section{Operations, runbook and access (10 points)}\label{Section:supportOperations}
+\textbf{Owner:} BD. \textbf{Status:} [PENDING]
+\paragraph{Deployment diagram.} [PENDING: adapted from the course's Figure 7.1.]
+\paragraph{Runbook.} [PENDING: numbered start, stop, recovery and backup steps.]
+\paragraph{TA checklist.} [PENDING: URL, account name and role (no password), group, example ticket numbers, steps to create, reply, assign, close.]
+\paragraph{Cost and limits.} [PENDING: t3.xlarge and 60~GB cost; what was not tested.]
