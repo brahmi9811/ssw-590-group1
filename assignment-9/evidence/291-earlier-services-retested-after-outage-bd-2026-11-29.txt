@@ -1,0 +1,74 @@
+Evidence 291 (BD): earlier services re-tested after the Zammad install and the outage test (course step 11), Nov 29, 2026, 11:38 PM New York
+Real output of a read-only script run by the assistant on the server as ec2-user. No secrets.
+
+﻿$ docker ps -a (name, status)
+blackbox-exporter	Up 28 hours
+caddy	Up 28 hours
+dos-support-zammad-backup-1	Up 28 hours
+dos-support-zammad-elasticsearch-1	Up 28 hours
+dos-support-zammad-init-1	Exited (0) 28 hours ago
+dos-support-zammad-memcached-1	Up 28 hours (healthy)
+dos-support-zammad-nginx-1	Up 14 minutes
+dos-support-zammad-postgresql-1	Up 28 hours (healthy)
+dos-support-zammad-railsserver-1	Up 28 hours (healthy)
+dos-support-zammad-redis-1	Up 28 hours (healthy)
+dos-support-zammad-scheduler-1	Up 28 hours
+dos-support-zammad-websocket-1	Up 28 hours
+gitea	Up 28 hours (healthy)
+gitea-runner	Up 28 hours
+grafana	Up 28 hours
+jenkins	Up 28 hours
+jenkins-agent	Up 28 hours
+node-exporter	Up 28 hours
+pricing-production-app-1	Up 28 hours (healthy)
+pricing-staging-app-1	Up 28 hours (healthy)
+prometheus	Up 2 hours
+$ public endpoints from the host
+   https://git.ssw590-g1.tech/user/login         200
+   https://git.ssw590-g1.tech/api/healthz        200
+   https://ci.ssw590-g1.tech/login               200
+   https://metrics.ssw590-g1.tech/login          200
+   https://staging.ssw590-g1.tech/health         200
+   https://app.ssw590-g1.tech/health             200
+   https://app.ssw590-g1.tech/                   200
+   https://support.ssw590-g1.tech/               200
+$ application versions
+   staging: {"status":"ok","version":"v1"}
+   production: {"status":"ok","version":"v1"}
+   production price for 3 units: {"currency":"USD","quantity":3,"total":30}
+$ Jenkins agent node (controller log line, last connection)
+INFO: Connected
+$ Gitea runner
+time="2026-11-29T00:31:41Z" level=info msg="Starting runner daemon"
+time="2026-11-29T00:32:01Z" level=info msg="runner: group1-runner-1, with version: v0.6.1, with labels: [manual-builder], declare successfully"
+$ host
+               total        used        free      shared  buff/cache   available
+Mem:           15787        4345        6607          90        4833       11021
+/dev/nvme0n1p1   60G   21G   40G  35% /
+ 04:38:25 up 1 day,  4:06,  0 users,  load average: 0.25, 0.27, 0.21
+blackbox-exporter 21.13MiB / 64MiB
+caddy 53.45MiB / 15.42GiB
+dos-support-zammad-backup-1 25.19MiB / 15.42GiB
+dos-support-zammad-elasticsearch-1 1.624GiB / 15.42GiB
+dos-support-zammad-memcached-1 16.53MiB / 15.42GiB
+dos-support-zammad-nginx-1 5.992MiB / 15.42GiB
+dos-support-zammad-postgresql-1 142.6MiB / 15.42GiB
+dos-support-zammad-railsserver-1 384.7MiB / 15.42GiB
+dos-support-zammad-redis-1 6.457MiB / 15.42GiB
+dos-support-zammad-scheduler-1 365.4MiB / 15.42GiB
+dos-support-zammad-websocket-1 291.8MiB / 15.42GiB
+gitea 186.4MiB / 15.42GiB
+gitea-runner 7.441MiB / 15.42GiB
+grafana 312.4MiB / 384MiB
+jenkins 427.1MiB / 640MiB
+jenkins-agent 87.13MiB / 1.5GiB
+node-exporter 10.36MiB / 64MiB
+pricing-production-app-1 53.06MiB / 128MiB
+pricing-staging-app-1 45.72MiB / 128MiB
+prometheus 51.72MiB / 256MiB
+checked 2026-11-30 04:38:28 UTC
+checked 2026-11-29 23:38:28 New York
+
+Reading: all 21 containers up (zammad-init exited 0 by design); Gitea, Jenkins, Grafana, staging, production and the support
+portal answer 200; staging and production still serve v1 (total 30 for three units), as at the end of Assignment 8;
+the Jenkins agent is connected; the runner is registered. Grafana is at 312 of its 384 MiB limit (unchanged by Zammad).
