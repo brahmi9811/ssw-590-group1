@@ -1,0 +1,36 @@
+Evidence 286 (BD): Prometheus probe of the support portal (row 5; Gitea infra issue #9, PR #12), Nov 29, 2026, 9:12-9:15 PM New York
+Real output. No secrets.
+
+Change in Git: infra PR #12 "Probe the Zammad support portal over HTTPS (Assignment 9)", branch issue-9-probe-support,
+merged by BD at 2026-11-30T02:12:03Z (merge 5a5371e); "Closes #9" closed infra issue #9 (opened by SD from Zammad ticket 79004).
+Before the push the assistant ran promtool on the changed file: SUCCESS.
+
+Applied by BD on the server (~/monitoring):
+$ cp prometheus/prometheus.yml prometheus/prometheus.yml.bak-<date>
+$ sed -i '/- https:\/\/app.ssw590-g1.tech\/health/a\          - https://support.ssw590-g1.tech/  # Assignment 9 ...' prometheus/prometheus.yml
+$ grep -n -A5 "targets:" prometheus/prometheus.yml | tail -6
+24:      - targets:
+25-          - https://git.ssw590-g1.tech/user/login
+26-          - https://ci.ssw590-g1.tech/login
+27-          - https://app.ssw590-g1.tech/health
+28-          - https://support.ssw590-g1.tech/             # Assignment 9: Zammad support desk (Zammad ticket #79004)
+29-    relabel_configs:
+$ docker run --rm --entrypoint promtool -v "$PWD/prometheus/prometheus.yml:/p.yml:ro" prom/prometheus:v3.16.0 check config /p.yml
+Checking /p.yml
+ SUCCESS: /p.yml is valid prometheus config file syntax
+$ docker compose restart prometheus        (restart, not reload: single-file bind mount)
+
+Read by the assistant (Prometheus HTTP API inside the container; no published port):
+$ query: probe_success{job="https"}
+    https://git.ssw590-g1.tech/user/login = 1
+    https://ci.ssw590-g1.tech/login = 1
+    https://app.ssw590-g1.tech/health = 1
+    https://support.ssw590-g1.tech/ = 1
+$ query: up{job="https"}
+    (all four) = 1
+$ query: probe_http_status_code{instance="https://support.ssw590-g1.tech/"}      = 200
+$ query: probe_duration_seconds{instance="https://support.ssw590-g1.tech/"}      = 0.025550941
+$ query: (probe_ssl_earliest_cert_expiry{instance="https://support.ssw590-g1.tech/"} - time()) / 86400   = 89.07 (days)
+$ targets of job https: all four "up"; support last scrape 2026-11-30T02:15:00
+First sample of the new target: 02:14:38 UTC (9:14:38 PM New York), probe_success 1.
+checked 2026-11-29 21:15:09 New York
