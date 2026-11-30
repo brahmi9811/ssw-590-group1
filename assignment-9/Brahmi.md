@@ -28,4 +28,4 @@ t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB 
 - [x] manual repo: issue #3, PR #4 (approved by SD on c3bbd69), merged; Gitea Actions run #25 (2f216a2), 311 pages, version 1.5; PDF in `assignment-9/IT-manual+build.25.2f216a2-grp1.pdf`
 - [x] SD: 79004 closed, row 4 final (evidence 260) · [x] infra PR #11 fixed, approved and merged
 - [ ] upload the PDF to Canvas #9 with the TA username and password in the submission text only
-- [ ] both read the official PDF · [ ] TA password received privately from SD (never in Git or chat)
+- [x] SD read the official PDF: "OK to upload" (Nov 30) · [ ] BD read · [ ] TA password received privately from SD (never in Git or chat)
