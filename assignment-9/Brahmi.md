@@ -21,7 +21,7 @@ t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB 
 ## Checklist
 - [x] G1 capacity and cost decided and recorded (t3.xlarge, disk 60 GB; evidence 281) · [x] G2 DNS `support.ssw590-g1.tech` (evidence 282) · [ ] G7 SG reviewed
 - [ ] Caddy block applied, certificate trusted, redirect, scheme https (row 2) · [ ] external port tests, IPv4 and IPv6 (row 2)
-- [x] Prometheus target added and promtool-checked (infra PR #12, evidence 286) · [ ] three panels with exact titles · [ ] host panels before/after (row 5)
+- [x] Prometheus target added and promtool-checked (infra PR #12, evidence 286) · [x] three panels with exact titles (evidence 287) · [ ] host panels before/after (row 5)
 - [ ] controlled outage: probe 0 then 1, ticket kept (row 5) · [ ] dashboard JSON in infra repo
 - [ ] manual chapter skeleton · [ ] diagram · [ ] runbook · [ ] Hosts table · [ ] Passwords hints table · [ ] history entry · [ ] TA checklist (row 6)
 - [ ] earlier services re-tested (Gitea, Jenkins, Grafana, Assignment 8 application) · [ ] joint PDF build and upload with TA credentials in the Canvas text only
