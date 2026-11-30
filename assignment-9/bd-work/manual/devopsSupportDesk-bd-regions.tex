@@ -1,6 +1,6 @@
 % BD regions of the Assignment 9 chapter (course Chapter 7): chapter head, rows 2, 5, 6. Written Nov 29, 2026 from evidence 280-285 and SD's 250-259.
 % Chapter = this file's HEAD block + SD's row 1 + BD row 2 + SD's rows 3, 4 + BD rows 5, 6 (labels as in the skeleton).
-% Only open item: the number of the infra pull request that versions the dashboard JSON (row 5, "Panels").
+% No open items (Nov 30, 2026).
 
 % ===== BD region: chapter head =====
 \chapter{Support Desk (Zammad)}
@@ -85,7 +85,7 @@ The change went through Gitea issue \href{https://git.ssw590-g1.tech/group1-star
 \item \emph{Zammad probe duration (seconds)}: \texttt{probe\_duration\_seconds}, normally 20 to 45~ms;
 \item \emph{TLS certificate remaining lifetime (days)}: \texttt{(probe\_ssl\_earliest\_cert\_expiry - time()) / 86400}, a stat that turns yellow below 14 and red below 0~days (89 on November~29).
 \end{itemize}
-The host panels of \ChapterRef{Sre} (CPU, available memory, root disk free) are reused unchanged: they show the larger host after the resize and Zammad's share of it (Table~\ref{Table:SupportCapacity}). The dashboard's JSON model is versioned in \texttt{infra/monitoring/grafana/} [PENDING: pull request number].
+The host panels of \ChapterRef{Sre} (CPU, available memory, root disk free) are reused unchanged: they show the larger host after the resize and Zammad's share of it (Table~\ref{Table:SupportCapacity}). The dashboard's JSON model is versioned in \texttt{infra/monitoring/grafana/} through pull request \href{https://git.ssw590-g1.tech/group1-startup/infra/pulls/13}{\texttt{infra\#13}} (merged November~30, 2026, 12:07~AM).
 
 \paragraph{Exporter \texttt{up} versus \texttt{probe\_success}.} \texttt{up} for a probe target says whether Prometheus could scrape the Blackbox Exporter for it; \texttt{probe\_success} says whether the exporter could reach the portal. During an outage of Zammad the first must stay~1 and the second must fall to~0, and that is what happened: only \texttt{probe\_success} describes the service.
 
