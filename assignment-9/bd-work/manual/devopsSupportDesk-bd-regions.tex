@@ -1,0 +1,151 @@
+% BD regions of the Assignment 9 chapter (course Chapter 7): chapter head, rows 2, 5, 6. Written Nov 29, 2026 from evidence 280-285 and SD's 250-259.
+% Chapter = this file's HEAD block + SD's row 1 + BD row 2 + SD's rows 3, 4 + BD rows 5, 6 (labels as in the skeleton).
+% [PENDING] marks text that needs the probe, the panels and the outage (row 5); nothing is marked as passed before its evidence exists.
+
+% ===== BD region: chapter head =====
+\chapter{Support Desk (Zammad)}
+\ChapterLabel{SupportDesk}
+\index{Zammad}\index{support desk}\index{ticket}
+
+\paragraph{In one paragraph.} This chapter adds a support desk to the Group~1 startup: the official Zammad Docker Compose stack (release v17.6.0, Zammad 7.3.0) runs on the same AWS server as Gitea, Jenkins, monitoring and the pricing service of \ChapterRef{Delivery},
+as its own Compose project \texttt{dos-support}, behind the existing Caddy at \href{https://support.ssw590-g1.tech/}{\texttt{https://support.ssw590-g1.tech}} \cite{DosManualV153}. The server was enlarged first (t3.xlarge, 60~GB). Customers write tickets through the web portal, agents of the group \emph{Startup Support} answer them,
+an internal note stays internal, a ticket that needs an engineering change is linked to a Gitea issue in both directions, and the existing Prometheus and Grafana watch the portal. SD owns rows 1, 3 and 4 (installation, workflow and access, traceability), BD rows 2, 5 and 6
+(HTTPS and exposure, monitoring and recovery, operations). \textbf{Grader access:} the TA account's username and password are given only in the Canvas submission text, never in this manual or the repository; Section~\ref{Section:supportOperations} holds the TA checklist.
+
+% ===== BD region: row 2 (20 points) =====
+\section{HTTPS and exposure (20 points)}\label{Section:supportExposure}
+\textbf{Owner:} BD. \textbf{Status:} trusted certificate, redirect and closed internal ports verified from outside on November~28, 2026, 11:49--11:50~PM \StatusPass.
+
+\paragraph{Hostname.} BD added the A record \texttt{support} \textrightarrow{} \texttt{52.73.254.36} (TTL 300) at Name.com; it resolves through Google's public resolver and the local one (\ListRef{282}). The address is the server's Elastic IP, so it survived the stop and start of the resize (\ListRef{281}).
+
+\paragraph{The existing proxy, reused.} No second proxy and no new public port: Zammad's \texttt{nginx} joins Caddy's network \texttt{gitea\_web} with the alias \texttt{zammad-nginx} (the release's scenario file, Section~\ref{Section:supportDeployment}), and Caddy got one more site block.
+Before the change, a request from the Caddy container to \texttt{http://zammad-nginx:8080/} answered \texttt{200 OK}. BD then backed up \texttt{\textasciitilde/gitea/Caddyfile}, appended the block with \texttt{>>} (the file is bind-mounted as a single file, so appending keeps the file the container sees; an editor would replace it),
+validated it inside the container and reloaded Caddy gracefully, so Gitea, Jenkins, Grafana and the pricing service stayed up (\ListRef{284}):
+\begin{minted}[fontsize=\small]{text}
+support.ssw590-g1.tech {
+    reverse_proxy zammad-nginx:8080
+}
+\end{minted}
+
+\paragraph{Certificate, redirect and scheme.} Caddy obtained a Let's Encrypt certificate (issuer \texttt{YE2}) whose subject and only alternative name are \texttt{support.ssw590-g1.tech}, valid from November~29, 2026 to February~27, 2027 and renewed by Caddy automatically.
+\texttt{curl} verified the chain without \texttt{-k} (\texttt{ssl\_verify\_result=0}); \texttt{http://} answers 308 with the \texttt{https://} address; the page title is ``Zammad Helpdesk'' and the response passes \texttt{Via: 1.1 Caddy} (\ListRef{284}).
+Zammad itself is told that browsers use HTTPS (\texttt{ZAMMAD\_HTTP\_TYPE=https} and \texttt{NGINX\_SERVER\_SCHEME=https}, \ListRef{SupportEnv}); the proof that this is right is that sign-in, which depends on the scheme for its CSRF check, works for the administrator, the agent, the customer and the TA over the public URL (\ListRef{255}, \ListRef{257}).
+
+\paragraph{Exposure.} The security group \texttt{sg-0415c75429368eb85} admits 80 and 443 from anywhere and SSH only from two single team addresses; it has no IPv6 range and the instance has no IPv6 address, and no rule was added for Zammad (\ListRef{283}).
+From BD's computer outside AWS, a TCP connection to the Elastic IP opened only on 22, 80 and 443; Zammad's nginx (8080), PostgreSQL (5432), Elasticsearch (9200 and 9300), Redis (6379) and memcached (11211) were all unreachable (\ListRef{285}).
+Two independent controls block them: Compose publishes none of these ports (the project's port column lists container ports only, and the host listens only on 22, 80 and 443 plus one local-only port), and the security group has no rule for them. Either alone would be enough; together they also cover a mistake in one of them.
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/280-server-baseline-before-zammad-bd-2026-11-17.txt}
+\caption{Server baseline before Zammad: t3.medium, 1.8~GB available, 3.5~GB disk free (real output).}
+\label{Listing:E280}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/281-g1-resize-after-bd-2026-11-28.txt}
+\caption{Gate G1: disk to 60~GB and instance to t3.xlarge; all earlier containers back (real output).}
+\label{Listing:E281}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/282-g2-dns-g3-max-map-count-bd-2026-11-28.txt}
+\caption{The DNS name \texttt{support} and the kernel setting for Elasticsearch (real output).}
+\label{Listing:E282}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/283-g7-security-group-review-bd-2026-11-28.txt}
+\caption{The security group before Zammad: no rule added (real output, team addresses redacted).}
+\label{Listing:E283}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/284-g5-caddy-route-https-bd-2026-11-28.txt}
+\caption{The Caddy route, the certificate and the redirect (real output).}
+\label{Listing:E284}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/285-g7-external-port-tests-bd-2026-11-28.txt}
+\caption{External port tests: only 22, 80 and 443 reachable (real output).}
+\label{Listing:E285}
+\end{longlisting}
+
+% ===== BD region: row 5 (20 points) =====
+\section{Monitoring and recovery (20 points)}\label{Section:supportMonitoring}
+\textbf{Owner:} BD. \textbf{Status:} [PENDING: probe, panels and outage.]
+
+\paragraph{Probe.} The existing Blackbox job \texttt{https} of \ChapterRef{Sre} got a fourth target, \texttt{https://}\allowbreak\texttt{support.ssw590-g1.tech/}, with the same module \texttt{http\_2xx} and the same relabeling, so Prometheus asks the Blackbox Exporter every 30~seconds to fetch the public portal through DNS, TLS and Caddy, as a customer would.
+The change went through Gitea issue \texttt{infra\#9} (opened from ticket 79004, Section~\ref{Section:supportTraceability}) and its pull request; \texttt{promtool check config} reported \texttt{SUCCESS} before Prometheus was restarted (a restart, not a reload, because the file is bind-mounted as a single file). [PENDING: PR number, time, first \texttt{probe\_success}~1.]
+
+\paragraph{Panels.} [PENDING: three panels added to the existing dashboard, with these exact titles and queries:]
+\begin{itemize}[nosep]
+\item \emph{Zammad HTTPS reachable (0/1)}:\newline \texttt{probe\_success\{job="https",}\allowbreak\texttt{ instance="https://support.ssw590-g1.tech/"\}}
+\item \emph{Zammad probe duration (seconds)}: \texttt{probe\_duration\_seconds\{\ldots\}} for the same target
+\item \emph{TLS certificate remaining lifetime (days)}: \texttt{(probe\_ssl\_earliest\_cert\_expiry\{\ldots\} - time()) / 86400}
+\end{itemize}
+The host panels of \ChapterRef{Sre} (CPU, memory, root disk) are reused unchanged to compare the host before and after Zammad (Table~\ref{Table:SupportCapacity}).
+
+\paragraph{Exporter \texttt{up} versus \texttt{probe\_success}.} \texttt{up\{job="https"\}} says whether Prometheus could talk to the Blackbox Exporter; \texttt{probe\_success} says whether the exporter could reach the portal. During an outage of Zammad the first must stay~1 and the second must fall to~0; only the second describes the service.
+
+\paragraph{Controlled outage.} [PENDING: \texttt{docker compose stop}\allowbreak\texttt{ zammad-nginx} in \texttt{\textasciitilde/dos-support}, times, probe 1, 0, 1, \texttt{up} stayed 1, ticket 79003 and its conversation present after the start.]
+
+% ===== BD region: row 6 (10 points) =====
+\section{Operations, runbook and access (10 points)}\label{Section:supportOperations}
+\textbf{Owner:} BD. \textbf{Status:} [PENDING: final read-through after row 5.]
+
+\paragraph{Deployment.} Figure~\ref{Fig:SupportDeployment} adapts the course's Figure~7.1 to our server: one public entry (Caddy on 443), Zammad's ten containers in their own project, and the existing monitoring watching the portal from outside the stack.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, box/.style={draw, rounded corners, align=center, minimum height=0.8cm, inner sep=3pt}, >=Stealth]
+\node[box] (user) {Browser\\(agent, customer, TA)};
+\node[box, right=1.6cm of user] (caddy) {Caddy 2.11.7\\:443, Let's Encrypt};
+\node[box, right=1.8cm of caddy] (nginx) {\texttt{zammad-nginx}\\:8080};
+\node[box, below=1.0cm of nginx] (rails) {railsserver, websocket,\\scheduler, init};
+\node[box, below=1.2cm of rails] (es) {Elasticsearch 9.5};
+\node[box, left=0.5cm of es] (pg) {PostgreSQL 17};
+\node[box, right=0.5cm of es] (rd) {Redis,\\memcached};
+\node[box, left=0.8cm of pg] (bk) {zammad-backup\\(daily, kept 10 days)};
+\node[box, below=1.0cm of caddy] (others) {Gitea, Jenkins, Grafana,\\staging, app (unchanged)};
+\node[box, below=1.0cm of user] (prom) {Prometheus and\\Blackbox (every 30\,s)};
+\draw[->] (user) -- node[above]{HTTPS} (caddy);
+\draw[->] (caddy) -- node[below]{\texttt{gitea\_web}} (nginx);
+\draw[->] (caddy) -- (others);
+\draw[->] (nginx) -- (rails);
+\draw[->] (rails) -- (pg); \draw[->] (rails) -- (es); \draw[->] (rails) -- (rd);
+\draw[->] (bk) -- (pg);
+\draw[->, dashed] (prom.north east) -- node[right, pos=0.35]{probe} (caddy.south west);
+\end{tikzpicture}
+\caption{Zammad on the Group~1 server (adapted from the course's Figure~7.1). Everything to the right of Caddy and below \texttt{zammad-nginx} is the Compose project \texttt{dos-support} on its private network, with no published port.}
+\label{Fig:SupportDeployment}
+\end{figure}
+
+\paragraph{Service inventory and storage.} Ten containers, of which \texttt{zammad-init} runs once and exits~0 (Section~\ref{Section:supportDeployment}). Everything that must survive a restart is in five named volumes, \texttt{dos-support\_postgresql-data}, \texttt{\_elasticsearch-data}, \texttt{\_redis-data}, \texttt{\_zammad-storage} and \texttt{\_zammad-backup}, on the instance's 60~GB disk (\ListRef{252}).
+Non-secret files: the sanitized \texttt{.env} block and the release record in \href{https://git.ssw590-g1.tech/group1-startup/infra/src/branch/main/zammad}{\texttt{infra/zammad}}, the Caddy and Prometheus changes in the same repository. The real \texttt{.env} is only on the server (mode 600).
+
+\paragraph{Runbook.} All commands run as \texttt{ec2-user} on the server; \texttt{cd \textasciitilde/dos-support} first.
+\begin{enumerate}[nosep]
+\item \textbf{Status:} \texttt{docker compose ps -a} (nine services up, \texttt{zammad-init} \texttt{Exited (0)}); from outside, \texttt{curl -sI https://support.ssw590-g1.tech/}; in Grafana, \emph{Zammad HTTPS reachable}.
+\item \textbf{Start after a host reboot:} nothing to do, every service has \texttt{restart: unless-stopped}; otherwise \texttt{docker compose up -d}.
+\item \textbf{Stop one service and start it again} (as in the outage test): \texttt{docker compose stop zammad-nginx}, then \texttt{docker compose start zammad-nginx}.
+\item \textbf{Logs of one service:} \texttt{docker compose logs -{}-tail 50 zammad-railsserver}.
+\item \textbf{Portal answers 502:} Caddy is up but cannot reach nginx: check step~1, then that \texttt{zammad-nginx} is still on \texttt{gitea\_web} (\texttt{docker network inspect gitea\_web}); \texttt{docker compose up -d} restores the scenario's network.
+\item \textbf{One-time backup:} \texttt{docker compose run -{}-rm -{}-env BACKUP\_ONCE=true zammad-backup}; list with \texttt{docker run -{}-rm -v dos-support\_zammad-backup:/b alpine ls -l /b} (names and sizes only).
+\item \textbf{Restore:} follow the restore guide of release v17.6.0 named in Section~\ref{Section:supportDeployment}; it was read, not tested.
+\item \textbf{Caddy changed:} back up \texttt{\textasciitilde/gitea/Caddyfile}, change it, \texttt{docker exec caddy caddy validate -{}-config /etc/caddy/Caddyfile -{}-adapter caddyfile}, then \texttt{caddy reload} with the same options.
+\item \textbf{Never} \texttt{docker compose down -v} or \texttt{docker volume prune}: they delete the database and the backups.
+\item \textbf{After grading:} deactivate \texttt{ta.reviewer} (Manage, Users, Active off) and discard its password; then the teardown of the whole server is BD's decision and is recorded with its cost.
+\end{enumerate}
+
+\paragraph{TA checklist.} Facts from SD's test of the account on November~29, 2026 (\ListRef{257}, \FigRef{256}).
+\begin{itemize}[nosep]
+\item \textbf{URL:} \href{https://support.ssw590-g1.tech/}{\texttt{https://support.ssw590-g1.tech}}; sign in with the username, not an email address.
+\item \textbf{Account:} \texttt{ta.reviewer} (``Course TA Reviewer''), role \emph{TA Agent}: permissions \texttt{ticket.agent} and \texttt{user\_preferences} only, full ticket access in the group \emph{Startup Support} only; no administrator rights. The password is in the Canvas submission text only.
+\item \textbf{Example tickets:} 79002 (open, low), 79003 (open, being investigated; internal note and public reply), 79004 (high; linked to \texttt{infra\#9}), 79005 (the TA test ticket, closed).
+\item \textbf{Steps:} (1) \emph{Create:} \textbf{+} at the bottom left, New Ticket, customer \emph{Casey Example}, group \emph{Startup Support}, priority and text, Create. (2) \emph{Reply:} open the ticket, write a public reply, Update. (3) \emph{Assign:} set Owner in the right panel, Update. (4) \emph{Close:} set State to \emph{closed}, Update.
+\item \textbf{Window:} active through grading (Canvas due December~8, 2026); then deactivated.
+\end{itemize}
+
+\paragraph{Cost.} Approximate on-demand prices in \texttt{us-east-1}, to be checked on the AWS bill: t3.xlarge about USD~0.166 per hour (about USD~121 per month) instead of t3.medium at about USD~0.042, and the disk 60~GB instead of 20~GB, about USD~3.2 per month more. From the resize on November~28 to December~8 that is roughly USD~40 for the instance. The resize cost one stop and start of every service (\ListRef{281}).
+
+\paragraph{Limits.} The restore was not tested; the backups are on the same disk as the database, so they protect against mistakes inside Zammad, not against losing the instance. No outgoing email or mail channel is configured, so customers use the web portal only. The ticket--issue link is manual; no integration is claimed. Monitoring has no external watcher: if the whole host stops, Prometheus stops too (\ChapterRef{Sre}).

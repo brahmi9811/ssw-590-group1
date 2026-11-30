@@ -1,0 +1,7 @@
+@manual{DosManualV153,
+  title = {{DevOpsStartup}: A Startup {DevSecOps} Assignment Manual, Version 1.53, Student Edition},
+  author = {Muresan, Darian},
+  organization = {Stevens Institute of Technology},
+  year = {2026},
+  note = {SSW 590 course manual (PDF, dosManual-V1.53.pdf); Chapter 7, Support Ticket Management with Zammad, governs the chapter Support Desk (Zammad) of this manual}
+}
