@@ -27,5 +27,9 @@ t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB 
 - [x] earlier services re-tested (evidence 291)
 - [x] manual repo: issue #3, PR #4 (approved by SD on c3bbd69), merged; Gitea Actions run #25 (2f216a2), 311 pages, version 1.5; PDF in `assignment-9/IT-manual+build.25.2f216a2-grp1.pdf`
 - [x] SD: 79004 closed, row 4 final (evidence 260) · [x] infra PR #11 fixed, approved and merged
-- [ ] upload the PDF to Canvas #9 with the TA username and password in the submission text only
-- [x] SD read the official PDF: "OK to upload" (Nov 30) · [ ] BD read · [ ] TA password received privately from SD (never in Git or chat)
+- [x] uploaded to Canvas #9 by BD on Nov 30, 2026 (IT-manual+build.25.2f216a2-grp1.pdf; TA URL, username and password in the submission text only)
+- [x] SD read the official PDF: "OK to upload" (Nov 30) · [x] TA password received privately from SD, used only in the Canvas text
+
+## After submission
+- Keep everything running until grading ends (Zammad, Gitea, Jenkins, Caddy, monitoring, staging and production). t3.xlarge costs about $4 per day.
+- After grading: deactivate `ta.reviewer` (Manage > Users > Active off); then BD decides on resizing down or teardown (BD runs it herself) and records the cost.
