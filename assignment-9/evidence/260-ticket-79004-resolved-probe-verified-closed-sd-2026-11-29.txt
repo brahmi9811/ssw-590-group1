@@ -1,0 +1,31 @@
+Evidence 260 (SD): ticket 79004 resolved through infra PR #12, verified against the acceptance criterion of infra#9, and closed
+Row 4. Read by SD with Claude Code on Nov 29, 2026, about 11:45 PM New York (Nov 30 04:44-04:46 UTC): Gitea's public API, Prometheus' API inside the prometheus container (read-only), docker inspect, curl; then the ticket closed as sakshi.agent.
+
+== Gitea
+infra PR #12: Probe the Zammad support portal over HTTPS (Assignment 9)
+  merged: True 2026-11-30T02:12:03Z merge commit 5a5371e by brahmi
+infra issue #9: Probe the support portal (Zammad ticket #79004)
+  state: closed closed_at 2026-11-30T02:12:03Z
+
+== Criterion 1: the target is in job https, probe_success now
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"probe_success","instance":"https://support.ssw590-g1.tech/","job":"https"},"value":[1796013935.873,"1"]}]}}
+
+== Criterion 2: zammad-nginx stop and start (docker inspect)
+last finished (stopped) 2026-11-30T02:34:35.991874913Z; started 2026-11-30T04:23:39.746045158Z; now running
+probe_success for https://support.ssw590-g1.tech/ from query_range, 02:33-04:26 UTC, step 30 s (changes only):
+  02:33:00 UTC = 09:33:00 PM New York  probe_success 1
+  02:35:30 UTC = 09:35:30 PM New York  probe_success 0
+  04:24:30 UTC = 11:24:30 PM New York  probe_success 1
+  steps: 227 of them 0: 218
+  (a range query evaluates on 30 s steps, so its first 0 and first 1 can lag the raw scrape by up to one step; BD read the raw samples: 0 from 02:35:00, 1 at 04:24:00 UTC, evidence 286-288)
+
+== Criterion 3: tickets kept (BD's listing after the restart is evidence 290); 79004 closed by sakshi.agent:
+  #79002 state=open articles=1 owner=sakshi.agent
+  #79003 state=open articles=3 owner=sakshi.agent
+  #79004 state=closed articles=5 owner=sakshi.agent close_at=2026-11-30T04:45:18Z
+  #79005 state=closed articles=2 owner=sakshi.agent close_at=2026-11-29T17:43:22Z
+  article 11: Agent/note INTERNAL by sakshi.agent at 2026-11-30T04:45:17Z: INTERNAL: Resolved by infra PR #12 (merged Nov 29, 9:12 PM New York, commit 5a5371e), which closed infra issue #9. Verified against the acceptance criterion: (1) https://support.ssw590-g1.tech/ is a target of the Prometheus job https and probe_success was 1 before the test; (2) controlled outage: zammad-nginx stopped 9:34:35 PM, probe_success 0 from 9:35 PM (HTTP 502), nginx started 11:23:39 PM, p
+  article 12: Agent/note public by sakshi.agent at 2026-11-30T04:45:17Z: Hello Casey, the support portal is now checked automatically every 30 seconds, and we tested that an outage is detected and that the portal and all tickets come back afterwards. We are closing this ticket; reply here if you see the error again. Sakshi, Startup Support
+
+== From SD's laptop
+https://support.ssw590-g1.tech/ HTTP 200 ssl_verify=0

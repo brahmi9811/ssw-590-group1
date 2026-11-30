@@ -191,7 +191,7 @@ and the welcome ticket in the group Users (HTTP~403), and the TA's bar has no ad
 \end{longlisting}
 
 \section{Engineering traceability (10 points)}\label{Section:supportTraceability}
-\textbf{Owner:} SD. \textbf{Status:} linked both ways November~29, 2026; [PENDING SD: resolution after BD's probe and the controlled outage].
+\textbf{Owner:} SD. \textbf{Status:} linked both ways November~29, 2026, 12:40~PM; resolved, verified and closed the same day at 11:45~PM \StatusPass.
 
 \paragraph{The ticket and the issue.} Ticket \textbf{79004}, ``Support portal showed 502 Bad Gateway'' (Casey Example, priority 3 high), needs a configuration change: nothing probed the support portal, so an outage would go unnoticed until a customer complained. SD opened
 \href{\GiteaURL/group1-startup/infra/issues/9}{\texttt{group1-startup/infra} issue \#9}, ``Probe the support portal (Zammad ticket \#79004)'', whose first line links to the ticket (\url{https://support.ssw590-g1.tech/#ticket/zoom/4}); the ticket has an internal note with the issue's URL, and the customer was told in a public reply that an engineering task was opened,
@@ -200,7 +200,17 @@ without internal links (\ListRef{258}). The link is manual in both directions; n
 \paragraph{Acceptance criterion} (from the issue): (1) Prometheus has the target \url{https://support.ssw590-g1.tech/} in the job \texttt{https}, and \texttt{probe\_success} for it is 1 while Zammad is up; (2) in a controlled stop of \texttt{zammad-nginx} of about 90~seconds it goes to 0 and back to 1 after the restart, visible on the Grafana panel
 \emph{Zammad HTTPS reachable}; (3) ticket 79004 still exists after the restart and is closed with the verification result and a link back to the issue. The change is BD's (Section~\ref{Section:supportMonitoring}), made through a reviewed \texttt{infra} pull request that closes the issue.
 
-\paragraph{Resolution.} [PENDING SD: the pull request, the probe values and times of the outage, the closing note on 79004 and its time.]
+\paragraph{Resolution and verification.} BD made the change in \href{\GiteaURL/group1-startup/infra/pulls/12}{\texttt{infra} pull request \#12}, ``Probe the Zammad support portal over HTTPS'', merged on November~29 at 9:12~PM as commit \texttt{5a5371e}; the merge closed issue \#9 (\ListRef{260}).
+SD then checked each part of the acceptance criterion directly rather than taking it from the pull request: (1) Prometheus reports \texttt{probe\_success} for \url{https://support.ssw590-g1.tech/} in the job \texttt{https}, and it was 1 before the test;
+(2) in BD's controlled outage \texttt{zammad-nginx} stopped at 9:34:35~PM (Docker's \texttt{FinishedAt}) and started again at 11:23:39~PM; the probe fell to 0 from 9:35~PM (HTTP~502 from Caddy) and returned to 1 at 11:24~PM, which SD read again from Prometheus' history (Section~\ref{Section:supportMonitoring});
+(3) tickets 79002 to 79005 and their articles were unchanged after the restart. The outage was longer than the planned 90~seconds (1~h 49~min, because the restart came late); for the criterion this changes nothing, and it shows the probe stays at 0 for as long as the portal is down.
+SD closed 79004 as \texttt{sakshi.agent} at 11:45~PM with an internal note that names the pull request, the issue and the three results, and a public reply that tells Casey the portal is now monitored. The ticket, the issue and the pull request now point at each other.
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/260-ticket-79004-resolved-probe-verified-closed-sd-2026-11-29.txt}
+\caption{Pull request \#12 and issue \#9, the probe before, during and after the outage, and ticket 79004 closed, November~29, 2026, 11:45~PM (real output).}
+\label{Listing:E260}
+\end{longlisting}
 
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/258-ticket-79004-gitea-infra-issue-9-linked-both-ways-sd-2026-11-29.txt}

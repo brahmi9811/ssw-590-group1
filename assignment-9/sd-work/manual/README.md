@@ -7,4 +7,4 @@
 - Links used: infra issue #10 / PR #11 (`zammad/` folder; the folder link works once #11 is merged), infra issue #9 (row 4).
 - Test build (Nov 29, 2026, team image, CI command): exit 0, 293 pages; the only undefined references are BD's listings 280-283
   (her region adds them); one table 6 pt wide; no other overfull box in SD's regions.
-- One `[PENDING SD]` remains on purpose: the resolution of ticket 79004 after BD's probe and outage.
+- No `[PENDING SD]` left: row 4's resolution is written from evidence 260 (Nov 29, 11:45 PM).
