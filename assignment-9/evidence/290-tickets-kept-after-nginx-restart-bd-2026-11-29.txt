@@ -1,0 +1,24 @@
+Evidence 290 (BD): tickets and conversations kept after the controlled outage (row 5), Nov 29, 2026, 11:35 PM New York
+Real output. Read-only listing with Zammad's own Rails runner on the server (as SD did in evidence 255), about 11 minutes
+after zammad-nginx was started again (04:23:39 UTC). No passwords; message bodies cut to 90 characters.
+
+$ cd ~/dos-support && docker compose exec -T zammad-railsserver bundle exec rails r '<read-only listing of tickets 79002-79005>'
+#79002 | Quote request for 1,200 units | state=open | priority=1 low | owner=sakshi.agent | updated_at=2026-11-29T17:38:27Z
+    article 2: Customer/web public by jordan.sample@example.com at 2026-11-29T17:38:26Z: Synthetic test data. Hello, our team would like a price for 1,200 units of the pricing ser
+#79003 | Price for 3 units changed from 30 to 36 USD | state=open | priority=2 normal | owner=sakshi.agent | updated_at=2026-11-29T17:38:28Z
+    article 3: Customer/web public by casey.example@example.com at 2026-11-29T17:38:27Z: Synthetic test data. Yesterday evening the price check for 3 units showed 36 USD, today it
+    article 5: Agent/note INTERNAL by sakshi.agent at 2026-11-29T17:38:27Z: INTERNAL: Investigating. v2 (USD 12 per unit, total 36) was in production on Nov 17 from 9
+    article 6: Agent/note public by sakshi.agent at 2026-11-29T17:38:27Z: Hello Casey, thank you for the report. We briefly released a new price list and then went 
+#79004 | Support portal showed 502 Bad Gateway | state=open | priority=3 high | owner=sakshi.agent | updated_at=2026-11-29T17:40:34Z
+    article 4: Customer/web public by casey.example@example.com at 2026-11-29T17:38:27Z: Synthetic test data. When I opened the support portal earlier it showed 502 Bad Gateway fo
+    article 7: Agent/note INTERNAL by sakshi.agent at 2026-11-29T17:40:34Z: INTERNAL: Needs a configuration change (monitoring). Gitea issue: https://git.ssw590-g1.te
+    article 8: Agent/note public by sakshi.agent at 2026-11-29T17:40:34Z: Hello Casey, thank you. We have opened an engineering task so that the support portal is c
+#79005 | TA test: confirm price for 2 units | state=closed | priority=2 normal | owner=sakshi.agent | updated_at=2026-11-29T17:43:22Z
+    article 9: Agent/note public by ta.reviewer at 2026-11-29T17:43:22Z: Synthetic test ticket created by the TA account to test create, reply, assign and close.
+    article 10: Agent/note public by ta.reviewer at 2026-11-29T17:43:22Z: Hello Casey, 2 units cost USD 20 at the current price (v1). TA test reply.
+Ticket.count=5 Article.count=10
+checked 2026-11-30 04:35:07 UTC
+
+Comparison with SD's listing before the outage (evidence 255): the same tickets, states, owners, articles, internal flags and
+timestamps; nothing was lost or changed by stopping and starting nginx. (Ticket 79001 is Zammad's welcome ticket in the
+default group, not listed here.) The public URL answers 200 again (evidence 288).
