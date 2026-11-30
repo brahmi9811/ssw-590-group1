@@ -25,6 +25,7 @@ t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB 
 - [x] controlled outage: probe 1, 0, 1, ticket kept (row 5; evidence 288-290; ran 1 h 49 min, stated in the chapter) · [x] dashboard JSON in infra repo (infra PR #13, merged Nov 30 12:07 AM)
 - [x] manual regions (head, rows 2, 5, 6) · [x] diagram · [x] runbook · [x] Hosts table · [x] Passwords hints table (reviewed by SD) · [x] history entry 1.5 · [x] TA checklist (row 6) · [x] AI prompt log record
 - [x] earlier services re-tested (evidence 291)
-- [ ] manual repo: issue, push branch `a9-support-desk` (local commits 9da0081, 6386a28, f0752ce), PR, SD review, merge, Gitea Actions build, read-through
+- [x] manual repo: issue #3, PR #4 (approved by SD on c3bbd69), merged; Gitea Actions run #25 (2f216a2), 311 pages, version 1.5; PDF in `assignment-9/IT-manual+build.25.2f216a2-grp1.pdf`
 - [x] SD: 79004 closed, row 4 final (evidence 260) · [x] infra PR #11 fixed, approved and merged
 - [ ] upload the PDF to Canvas #9 with the TA username and password in the submission text only
+- [ ] both read the official PDF · [ ] TA password received privately from SD (never in Git or chat)
