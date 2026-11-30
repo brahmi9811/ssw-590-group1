@@ -9,12 +9,24 @@
 - **T7 GitHub Actions workflow (owner).** `pipeline.yml` with the same stages, names and artifact as the Jenkins pipeline, on a GitHub-hosted runner, the second tool of our proposal and of the SWOT; ported from our Gitea Actions manual workflow where possible.
 - **T10 SWOT (draft for GitHub Actions), T11, T12 (both).** SWOT facts for GitHub Actions (setup, runner model, security model such as secrets and third-party actions, speed, cost, limits); the run sheet and rehearsals; the report sections on issue tracking, source control, forward documentation, testing, deployment, reverse documentation and the GitHub Actions workflow.
 
+## Status (Nov 30, 2026, ~3:30 PM New York)
+- Repository content written and committed locally in ~/Downloads/g1-devops-pipeline, branch `sd/t1-layout`, commit 3269155
+  (not pushed: GitHub answered 403 for `sakd0507`; BD must add SD as a collaborator with write access).
+- TwinTrack (src/twintrack: models, board, store, api; stdlib only), 16 unittest tests (all pass), JUnit report,
+  `scripts/version.sh` (D4 default: commit count; this commit = 1.0.3), `scripts/reverse_doc.sh` (D6: pyreverse 4.1.5 + Graphviz),
+  `docs/architecture.tex` (D3: small doc, compiles in about 1 s with the diagrams), `scripts/package.sh` (D5: ZIP with source, PDF,
+  diagrams, test report, VERSION.txt, SHA256SUMS), Dockerfile (base by digest, non-root, health check), and
+  `.github/workflows/pipeline.yml` (stages Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive;
+  actions pinned by commit SHA; read-only token; manual "Run workflow").
+- Checked locally: tests PASS, diagrams generated, PDF compiled in the team TeX image, ZIP built, image runs and /health returns the version.
+- T2 draft: `sd-work/T2-demo-issue-and-commit.md`.
+
 ## Needs from BD
 The new server and Jenkins (T6, T13), the webhook (T14), the load view (T8), the configuration walkthrough (T9), AWS and DNS changes, the repository creation (T1).
 
 ## Checklist
 - [x] roles and split confirmed · [ ] D1 to D10 read · [ ] `CANVAS.md` read
-- [ ] repository layout and `VERSION` · [ ] `docs/` compiles · [ ] issue, comment, change and commit message
-- [ ] versioning visible in both logs and the artifact name · [ ] tests pass and fail cases · [ ] pyreverse diagrams in the artifact
+- [x] repository layout and `VERSION` (local, push pending access) · [x] `docs/` compiles (locally) · [ ] issue, comment, change and commit message
+- [ ] versioning visible in both logs and the artifact name · [x] tests pass (fail branch after push) · [x] pyreverse diagrams in the artifact (local)
 - [ ] `pipeline.yml` with the same stage names · [ ] SWOT of GitHub Actions with evidence · [ ] run sheet · [ ] two rehearsals
 - [ ] report sections · [ ] joint PDF build
