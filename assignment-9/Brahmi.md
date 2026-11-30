@@ -19,9 +19,12 @@
 t3.medium, 2 vCPU, 3,835 MiB RAM (1,837 MiB available), swap 2,047 MiB (246 MiB used), disk 20 GB with 3.5 GB free (83 %), `vm.max_map_count` 65530, Docker 25.0.14, Compose v5.6.0, Caddy on `gitea_web`, no internal service ports published. Evidence 280.
 
 ## Checklist
-- [x] G1 capacity and cost decided and recorded (t3.xlarge, disk 60 GB; evidence 281) · [x] G2 DNS `support.ssw590-g1.tech` (evidence 282) · [ ] G7 SG reviewed
-- [ ] Caddy block applied, certificate trusted, redirect, scheme https (row 2) · [ ] external port tests, IPv4 and IPv6 (row 2)
-- [x] Prometheus target added and promtool-checked (infra PR #12, evidence 286) · [x] three panels with exact titles (evidence 287) · [ ] host panels before/after (row 5)
-- [x] controlled outage: probe 0 then 1, ticket kept (row 5; evidence 288-290) · [ ] dashboard JSON in infra repo
-- [ ] manual chapter skeleton · [ ] diagram · [ ] runbook · [ ] Hosts table · [ ] Passwords hints table · [ ] history entry · [ ] TA checklist (row 6)
-- [ ] earlier services re-tested (Gitea, Jenkins, Grafana, Assignment 8 application) · [ ] joint PDF build and upload with TA credentials in the Canvas text only
+- [x] G1 capacity and cost decided and recorded (t3.xlarge, disk 60 GB; evidence 281) · [x] G2 DNS `support.ssw590-g1.tech` (evidence 282) · [x] G7 SG reviewed (evidence 283)
+- [x] Caddy block applied, certificate trusted, redirect, scheme https (row 2; evidence 284) · [x] external port tests, IPv4 (no IPv6 on the instance) (row 2; evidence 285)
+- [x] Prometheus target added and promtool-checked (infra PR #12, evidence 286) · [x] three panels with exact titles (evidence 287) · [x] host panels reused (row 5)
+- [x] controlled outage: probe 1, 0, 1, ticket kept (row 5; evidence 288-290; ran 1 h 49 min, stated in the chapter) · [ ] dashboard JSON in infra repo (branch `bd/a9-zammad-panels` committed locally, BD pushes and opens the PR)
+- [x] manual regions (head, rows 2, 5, 6) · [x] diagram · [x] runbook · [x] Hosts table · [x] Passwords hints table (reviewed by SD) · [x] history entry 1.5 · [x] TA checklist (row 6) · [x] AI prompt log record
+- [x] earlier services re-tested (evidence 291)
+- [ ] manual repo: issue, push branch `a9-support-desk` (local commits 9da0081, 6386a28, f0752ce), PR, SD review, merge, Gitea Actions build, read-through
+- [ ] SD: close 79004 and fill her last PENDING paragraph · [ ] SD: fix infra PR #11 step 5, then BD approves and merges
+- [ ] upload the PDF to Canvas #9 with the TA username and password in the submission text only
