@@ -1,6 +1,6 @@
 % BD regions of the Assignment 9 chapter (course Chapter 7): chapter head, rows 2, 5, 6. Written Nov 29, 2026 from evidence 280-285 and SD's 250-259.
 % Chapter = this file's HEAD block + SD's row 1 + BD row 2 + SD's rows 3, 4 + BD rows 5, 6 (labels as in the skeleton).
-% [PENDING] marks text that needs the probe, the panels and the outage (row 5); nothing is marked as passed before its evidence exists.
+% Only open item: the number of the infra pull request that versions the dashboard JSON (row 5, "Panels").
 
 % ===== BD region: chapter head =====
 \chapter{Support Desk (Zammad)}
@@ -73,26 +73,75 @@ Two independent controls block them: Compose publishes none of these ports (the 
 
 % ===== BD region: row 5 (20 points) =====
 \section{Monitoring and recovery (20 points)}\label{Section:supportMonitoring}
-\textbf{Owner:} BD. \textbf{Status:} [PENDING: probe, panels and outage.]
+\textbf{Owner:} BD. \textbf{Status:} probe live November~29, 2026, 9:14~PM; three panels; controlled outage 9:34~PM to 11:24~PM with probe 1, 0, 1 and every ticket kept \StatusPass.
 
 \paragraph{Probe.} The existing Blackbox job \texttt{https} of \ChapterRef{Sre} got a fourth target, \texttt{https://}\allowbreak\texttt{support.ssw590-g1.tech/}, with the same module \texttt{http\_2xx} and the same relabeling, so Prometheus asks the Blackbox Exporter every 30~seconds to fetch the public portal through DNS, TLS and Caddy, as a customer would.
-The change went through Gitea issue \texttt{infra\#9} (opened from ticket 79004, Section~\ref{Section:supportTraceability}) and its pull request; \texttt{promtool check config} reported \texttt{SUCCESS} before Prometheus was restarted (a restart, not a reload, because the file is bind-mounted as a single file). [PENDING: PR number, time, first \texttt{probe\_success}~1.]
+The change went through Gitea issue \href{https://git.ssw590-g1.tech/group1-startup/infra/issues/9}{\texttt{infra\#9}}, opened by SD from ticket 79004 (Section~\ref{Section:supportTraceability}), and pull request \href{https://git.ssw590-g1.tech/group1-startup/infra/pulls/12}{\texttt{infra\#12}} (``Closes \#9'', merged 9:12~PM).
+\texttt{promtool check config} reported \texttt{SUCCESS} on the server's file before Prometheus was restarted (a restart, not a reload, because the file is bind-mounted as a single file). The first sample, at 9:14:38~PM, was \texttt{probe\_success}~1 with HTTP~200 in 0.026~s and 89~days left on the certificate; the three older targets stayed~1 (\ListRef{286}).
 
-\paragraph{Panels.} [PENDING: three panels added to the existing dashboard, with these exact titles and queries:]
+\paragraph{Panels.} Three panels were added to the existing dashboard \emph{Group 1 Startup Server (SRE)}, below its host and probe panels, all for the target \texttt{https://support.ssw590-g1.tech/} (\FigRef{287}):
 \begin{itemize}[nosep]
-\item \emph{Zammad HTTPS reachable (0/1)}:\newline \texttt{probe\_success\{job="https",}\allowbreak\texttt{ instance="https://support.ssw590-g1.tech/"\}}
-\item \emph{Zammad probe duration (seconds)}: \texttt{probe\_duration\_seconds\{\ldots\}} for the same target
-\item \emph{TLS certificate remaining lifetime (days)}: \texttt{(probe\_ssl\_earliest\_cert\_expiry\{\ldots\} - time()) / 86400}
+\item \emph{Zammad HTTPS reachable (0/1)}: \texttt{probe\_success}, a stepped line from 0 (DOWN, red) to 1 (UP, green);
+\item \emph{Zammad probe duration (seconds)}: \texttt{probe\_duration\_seconds}, normally 20 to 45~ms;
+\item \emph{TLS certificate remaining lifetime (days)}: \texttt{(probe\_ssl\_earliest\_cert\_expiry - time()) / 86400}, a stat that turns yellow below 14 and red below 0~days (89 on November~29).
 \end{itemize}
-The host panels of \ChapterRef{Sre} (CPU, memory, root disk) are reused unchanged to compare the host before and after Zammad (Table~\ref{Table:SupportCapacity}).
+The host panels of \ChapterRef{Sre} (CPU, available memory, root disk free) are reused unchanged: they show the larger host after the resize and Zammad's share of it (Table~\ref{Table:SupportCapacity}). The dashboard's JSON model is versioned in \texttt{infra/monitoring/grafana/} [PENDING: pull request number].
 
-\paragraph{Exporter \texttt{up} versus \texttt{probe\_success}.} \texttt{up\{job="https"\}} says whether Prometheus could talk to the Blackbox Exporter; \texttt{probe\_success} says whether the exporter could reach the portal. During an outage of Zammad the first must stay~1 and the second must fall to~0; only the second describes the service.
+\paragraph{Exporter \texttt{up} versus \texttt{probe\_success}.} \texttt{up} for a probe target says whether Prometheus could scrape the Blackbox Exporter for it; \texttt{probe\_success} says whether the exporter could reach the portal. During an outage of Zammad the first must stay~1 and the second must fall to~0, and that is what happened: only \texttt{probe\_success} describes the service.
 
-\paragraph{Controlled outage.} [PENDING: \texttt{docker compose stop}\allowbreak\texttt{ zammad-nginx} in \texttt{\textasciitilde/dos-support}, times, probe 1, 0, 1, \texttt{up} stayed 1, ticket 79003 and its conversation present after the start.]
+\paragraph{Controlled outage.} With SD told beforehand and no one working in Zammad, BD stopped only the web front end from the Zammad directory, \texttt{docker compose stop zammad-nginx}, at 9:34:35~PM, and started it again with \texttt{docker compose start zammad-nginx} at 11:23:39~PM (\ListRef{288}).
+The plan was about two minutes; the start was run later than planned, so the portal was down for 1~hour 49~minutes. Database, Redis, memcached and the Rails server stayed healthy throughout.
+\begin{itemize}[nosep]
+\item 9:34:30~PM: last successful probe (\texttt{probe\_success}~1).
+\item 9:34:45~PM: a direct request answers 502 (Caddy cannot reach nginx) and the container is \texttt{exited}.
+\item 9:35:00~PM: first failed probe, \texttt{probe\_success}~0, \texttt{probe\_http\_status\_code} 502, duration down from about 0.03 to 0.011~s; \texttt{up} stays~1.
+\item 9:35~PM to 11:23:30~PM: 218 consecutive failed probes (every 30~s).
+\item 11:24:00~PM: first probe after the start, \texttt{probe\_success}~1 and HTTP~200, 21~seconds after nginx started.
+\end{itemize}
+The panel shows the same picture: UP, DOWN from about 9:35~PM, UP again at about 11:24~PM, while Gitea, Jenkins and the scrape-health table stayed UP (\FigRef{289}).
+Eleven minutes after the start, a read-only listing on the server found tickets 79002 to 79005 with all ten articles, their internal flags, owners and timestamps unchanged from SD's listing before the outage (\ListRef{290}, compare \ListRef{255}); the portal answered 200. A last re-test confirmed every earlier service: all 21 containers up, Gitea, Jenkins, Grafana, staging, production and the portal answering 200, staging and production still on v1 (\ListRef{291}).
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/286-prometheus-support-probe-up-bd-2026-11-29.txt}
+\caption{The fourth probe target, promtool and the first samples (real output).}
+\label{Listing:E286}
+\end{longlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{evidence/287-grafana-three-zammad-panels-bd-2026-11-29.png}
+\caption{The three Zammad panels below the reused host and probe panels, November~29, 2026, 9:24~PM (BD's screenshot).}
+\label{Fig:E287}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/288-controlled-outage-zammad-nginx-probe-1-0-1-bd-2026-11-29.txt}
+\caption{The controlled outage: stop and start times, Prometheus samples 1, 0, 1 and the recorder log (real output).}
+\label{Listing:E288}
+\end{longlisting}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{evidence/289-grafana-zammad-outage-up-down-up-bd-2026-11-29.png}
+\caption{The outage on the dashboard, last three hours: \emph{Zammad HTTPS reachable} UP, DOWN, UP; the other probes stay UP (BD's screenshot).}
+\label{Fig:E289}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/290-tickets-kept-after-nginx-restart-bd-2026-11-29.txt}
+\caption{Tickets and conversations after the restart, unchanged (real output).}
+\label{Listing:E290}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/291-earlier-services-retested-after-outage-bd-2026-11-29.txt}
+\caption{Earlier services re-tested after the install and the outage (real output).}
+\label{Listing:E291}
+\end{longlisting}
 
 % ===== BD region: row 6 (10 points) =====
 \section{Operations, runbook and access (10 points)}\label{Section:supportOperations}
-\textbf{Owner:} BD. \textbf{Status:} [PENDING: final read-through after row 5.]
+\textbf{Owner:} BD. \textbf{Status:} diagram, inventory, runbook, TA checklist, cost and limits written from the real runs \StatusPass.
 
 \paragraph{Deployment.} Figure~\ref{Fig:SupportDeployment} adapts the course's Figure~7.1 to our server: one public entry (Caddy on 443), Zammad's ten containers in their own project, and the existing monitoring watching the portal from outside the stack.
 \begin{figure}[htbp]
@@ -148,4 +197,4 @@ Non-secret files: the sanitized \texttt{.env} block and the release record in \h
 
 \paragraph{Cost.} Approximate on-demand prices in \texttt{us-east-1}, to be checked on the AWS bill: t3.xlarge about USD~0.166 per hour (about USD~121 per month) instead of t3.medium at about USD~0.042, and the disk 60~GB instead of 20~GB, about USD~3.2 per month more. From the resize on November~28 to December~8 that is roughly USD~40 for the instance. The resize cost one stop and start of every service (\ListRef{281}).
 
-\paragraph{Limits.} The restore was not tested; the backups are on the same disk as the database, so they protect against mistakes inside Zammad, not against losing the instance. No outgoing email or mail channel is configured, so customers use the web portal only. The ticket--issue link is manual; no integration is claimed. Monitoring has no external watcher: if the whole host stops, Prometheus stops too (\ChapterRef{Sre}).
+\paragraph{Limits.} The restore was not tested; the backups are on the same disk as the database, so they protect against mistakes inside Zammad, not against losing the instance. No outgoing email or mail channel is configured, so customers use the web portal only. The ticket--issue link is manual; no integration is claimed. Monitoring has no external watcher: if the whole host stops, Prometheus stops too (\ChapterRef{Sre}). The outage test ran 1~hour 49~minutes instead of the planned two; it proves detection and recovery, not the time to recover. Grafana runs at about 312 of its 384~MiB memory limit (\ListRef{291}); it was not raised during this assignment.
