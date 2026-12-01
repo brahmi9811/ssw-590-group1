@@ -38,15 +38,19 @@ services:
   # so the load shows on this host. It mounts the Docker socket: it is the trusted agent
   # and nothing else may use its label (same rule as Assignment 8).
   jenkins-agent:
-    image: ${AGENT_IMAGE:?build in T6}
+    build: ./agent
+    image: project/build-agent:1
     container_name: jenkins-agent
     restart: unless-stopped
     environment:
       JENKINS_URL: http://jenkins:8080/
       JENKINS_WEB_SOCKET: "true"
       JENKINS_AGENT_NAME: ${AGENT_NAME:-build-agent}
-      JENKINS_SECRET_FILE: /run/secrets/agent_secret
-    secrets: [agent_secret]
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:?typed by BD into .env after creating the node}
+    group_add:
+      - "${DOCKER_GID:?host docker group id: getent group docker}"
+    mem_limit: 2g
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - agent_work:/home/jenkins/agent
@@ -104,8 +108,6 @@ networks:
   web: {}
 
 secrets:
-  agent_secret:
-    file: ./secrets/agent_secret            # created on the server only; gitignored
   grafana_admin_password:
     file: ./secrets/grafana_admin_password  # created on the server only; gitignored
 
