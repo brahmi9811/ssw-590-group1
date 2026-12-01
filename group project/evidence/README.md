@@ -16,3 +16,4 @@
 | 555 | `555-grafana-login-https-bd-2026-11-30.png` | https://load.ssw590-g1.tech: Grafana login page over HTTPS, no browser warning (certificate details in 553) | T13, T8 | Nov 30, ~10:10 PM |
 | 556 | `556-jenkins-agent-connected-bd-2026-11-30.txt` | Agent image built on the server (109 s), node secret stored only in `.env`, `build-agent` connected over WebSocket; 6 containers up | T6, T13 | Nov 30, 11:21 PM |
 | 557 | `557-jenkins-nodes-build-agent-online-bd-2026-11-30.png` | Jenkins Nodes page: `build-agent` online, disk 23.79 GiB free, swap 0 B flagged | T6, T13 | Nov 30, ~11:22 PM |
+| 558 | `558-github-actions-usage-billed-0-bd-2026-11-30.png` | GitHub billing usage (period Dec 1 to 31, 2026, UTC), repository ssw590-g1-devops-pipeline: Actions Linux 14 min at $0.006/min = $0.08 gross, storage 0.01 GB-hr, **billed $0** (public repository); Jenkins showed no plugin security warnings after setup (BD checked Manage Jenkins) | T10 | Nov 30, ~11:40 PM |

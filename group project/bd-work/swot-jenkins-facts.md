@@ -36,9 +36,9 @@ Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddy
 | Item | Amount | Source |
 |---|---|---|
 | t3.medium + 30 GB gp3 + Elastic IP | [PENDING: AWS Billing after a few days] | Billing console |
-| GitHub Actions | 0 billable minutes (public repository) | SD, evidence 507; BD's usage screenshot [PENDING] |
+| GitHub Actions | 14 Linux minutes in the billing period starting Dec 1 UTC: $0.08 gross at the list price of $0.006 per minute, **billed $0** (public repository); storage 0.01 GB-hr | SD, evidence 507; GitHub usage page, evidence 558 |
 
 ## Security facts
-- Plugin warnings shown by Jenkins after setup: [PENDING: Manage Jenkins page]
+- Plugin warnings shown by Jenkins after setup: **none** (BD checked Manage Jenkins, Nov 30, 2026, with the 7 pinned plugins and their 68 dependencies)
 - The agent mounts the host Docker socket (root-equivalent); only this repository's `main` is built, never pull requests from forks.
 - Jenkins and Grafana answer only the two team addresses; the public sees the login page and the webhook path (Caddyfile).
