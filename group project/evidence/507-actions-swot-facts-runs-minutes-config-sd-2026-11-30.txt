@@ -1,0 +1,42 @@
+GitHub Actions facts for the SWOT (SD), November 30, 2026
+Source: GitHub REST API, read without a token because the repository is public:
+  GET https://api.github.com/repos/brahmi9811/ssw590-g1-devops-pipeline/actions/runs
+  GET .../actions/runs/<id>/timing   (run_duration_ms and billable time)
+Times New York (UTC - 5).
+
+ #  event              branch              commit   result   started            duration  billable
+ 1  pull_request       sd/t1-layout        3269155  success  Nov 30  7:12 PM    101 s     0 ms
+ 2  pull_request       sd/t1-layout        0bfb1f1  success  Nov 30  7:15 PM     98 s     0 ms
+ 3  pull_request       sd/t1-layout        d436a82  success  Nov 30  7:17 PM    116 s     0 ms
+ 4  push               main                f3f9a7c  success  Nov 30  7:40 PM    102 s     0 ms
+ 5  pull_request       bd/t6-jenkinsfile   e72b730  failure  Nov 30  7:41 PM      8 s     0 ms
+ 6  pull_request       bd/t6-jenkinsfile   9692d88  success  Nov 30  7:46 PM    107 s     0 ms
+ 7  workflow_dispatch  sd/t4-failing-test  22f8eba  failure  Nov 30  7:56 PM     12 s     0 ms
+ 8  push               main                9beac87  success  Nov 30  8:32 PM    109 s     0 ms
+
+Full successful runs (6): 98 to 116 s, mean 105.5 s.
+Failures: #5 = the branch did not yet contain scripts/ (BD then merged main into it; #6 green);
+          #7 = the deliberate failing test (stops after Test, 12 s).
+Billable minutes: 0 for every run (GitHub-hosted runners are free for public repositories).
+  The usage page belongs to the repository owner's account (brahmi9811), so only BD can screenshot it.
+Time spent per run (run #8, evidence 506): about 82 of 104 s installs Graphviz, Pylint and TeX Live on the fresh runner;
+  the project's own work (build, test, diagrams, PDF, ZIP) is about 20 s.
+
+Configuration size (lines in the repository at 9beac87; "code" = without blank and comment lines)
+  .github/workflows/pipeline.yml   101 total, 83 code   (GitHub Actions)
+  Jenkinsfile                      142 total, 118 code  (Jenkins; BD's file, for comparison)
+  shared scripts used by both: version.sh 14/8, run_tests.py 66/52, reverse_doc.sh 14/9, package.sh 25/19; Dockerfile 14/11
+
+Security settings in pipeline.yml
+  permissions: contents: read     (the job token can only read; nothing is pushed back)
+  no secrets used
+  actions pinned by full commit SHA with the version as a comment:
+    actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+    actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0    # v7.1.0
+    actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  checkout of the PR head commit (not the merge commit) so the version equals Jenkins (evidence 500)
+  timeout-minutes: 20; concurrency group per ref without cancelling
+
+Setup effort (from this session's history): the workflow was written and validated locally with the rest of PR #1;
+  it ran on GitHub without any server, plugin, credential or webhook setup. Two fixes were needed after the first run
+  (merge-commit version, merge-commit id), both on Nov 30 within 10 minutes (runs #2 and #3).

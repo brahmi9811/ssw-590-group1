@@ -1,0 +1,66 @@
+GitHub Actions run #8 on main, the push of PR #2's rebase-merge (BD's screenshot of the run page: evidence 551)
+https://github.com/brahmi9811/ssw590-g1-devops-pipeline/actions/runs/46554214948   job 142325055664
+Started 2026-11-30 8:32:59 PM New York (01:32:59 UTC Dec 1), finished 8:34:48 PM; run duration 109 s (API)
+Excerpts of the raw job log, copied by SD's assistant on November 30, 2026 (log time stamps are UTC). No secrets in the log.
+
+== Version
+Building TwinTrack 1.0.7 from commit 9beac87          (local check: scripts/version.sh on 9beac87 -> 1.0.7)
+
+== Test
+Ran 16 tests in 0.002s
+TEST RESULT: PASS (16 run, 0 failed, 0 errors); report build/test-results.xml
+
+== Reverse documentation
+dot - graphviz version 2.43.0 (0)                     (Ubuntu 24.04 package)
+Analysed 5 modules with a total of 9 imports
+classes_twintrack.dot 2065, classes_twintrack.png 81513, packages_twintrack.dot 1153, packages_twintrack.png 30077 bytes
+
+== Compile LaTeX
+Output written on build/docs/architecture.pdf (2 pages, 182760 bytes).
+
+== Package   scripts/package.sh "1.0.7" "github-actions-run-8"
+-rw-r--r-- 1 runner runner 282395 Dec  1 01:34 build/dist/twintrack-1.0.7.zip
+File Name                                             Modified             Size
+twintrack-1.0.7/                               2026-12-01 01:34:42            0
+twintrack-1.0.7/LICENSE                        2026-12-01 01:34:42         1081
+twintrack-1.0.7/README.md                      2026-12-01 01:34:42         2283
+twintrack-1.0.7/SHA256SUMS                     2026-12-01 01:34:42         1265
+twintrack-1.0.7/VERSION.txt                    2026-12-01 01:34:42          138
+twintrack-1.0.7/architecture-1.0.7.pdf         2026-12-01 01:34:42       182760
+twintrack-1.0.7/diagrams/                      2026-12-01 01:34:42            0
+twintrack-1.0.7/diagrams/classes_twintrack.dot 2026-12-01 01:34:42         2065
+twintrack-1.0.7/diagrams/classes_twintrack.png 2026-12-01 01:34:42        81513
+twintrack-1.0.7/diagrams/packages_twintrack.dot 2026-12-01 01:34:42         1153
+twintrack-1.0.7/diagrams/packages_twintrack.png 2026-12-01 01:34:42        30077
+twintrack-1.0.7/src/                           2026-12-01 01:34:42            0
+twintrack-1.0.7/src/twintrack/                 2026-12-01 01:34:42            0
+twintrack-1.0.7/src/twintrack/__init__.py      2026-12-01 01:34:42          358
+twintrack-1.0.7/src/twintrack/api.py           2026-12-01 01:34:42         3183
+twintrack-1.0.7/src/twintrack/board.py         2026-12-01 01:34:42         1667
+twintrack-1.0.7/src/twintrack/models.py        2026-12-01 01:34:42         2165
+twintrack-1.0.7/src/twintrack/store.py         2026-12-01 01:34:42         1175
+twintrack-1.0.7/test-results.xml               2026-12-01 01:34:42         1878
+
+smoke test of the image twintrack:1.0.7 (docker run -d -p 8000:8000, then curl /health up to 20 times, 1 s apart):
+e9a84fff16c635281a8d495a57376cf1dca9a7764030a1b922f101fbe2245ba5      (container id)
+curl: (56) Recv failure: Connection reset by peer                    (first try, service still starting; the loop retried)
+{"status": "ok", "version": "1.0.7"}                                 (health answer = the pipeline's version; the test line passed)
+
+== Archive   actions/upload-artifact v7.0.2
+With the provided path, there will be 1 file uploaded
+SHA256 digest of uploaded artifact is 265065e83a8a32e12bfbe8a52e6921d2691e4f632f2d8861e2bb890bd3382ef4
+Artifact twintrack-1.0.7 has been successfully uploaded! Final size is 281117 bytes. Artifact ID is 15441754533
+
+== Step start times (UTC) and durations computed from them
+01:33:02  Set up job                      2.2 s
+01:33:04  Checkout (full history)         4.9 s
+01:33:09  Version                         0.6 s
+01:33:10  Set up Python                   0.5 s
+01:33:10  Build (compileall, docker build) 9.3 s
+01:33:19  Test                            1.2 s
+01:33:21  Test report                     0.0 s
+01:33:21  Reverse documentation          41.2 s   (mostly apt-get update and install graphviz, pip install pylint)
+01:34:02  Compile LaTeX                  40.8 s   (mostly apt-get install of latexmk and TeX Live packages)
+01:34:43  Package (ZIP + smoke test)      2.2 s
+01:34:45  Archive (upload)                1.4 s   (log ends 01:34:46)
+Job 1 min 44 s; run 1 min 49 s including queueing. About 82 s of 104 s is installing tools on a fresh runner.

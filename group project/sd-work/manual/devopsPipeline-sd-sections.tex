@@ -22,13 +22,13 @@ Evidence of the posted comment with its time: \StatusPending.
 % ===== SD region: section 3, source control (b) =====
 \section{Source control (b)}\label{Section:pipelineSourceControl}
 \index{Git}\index{GitHub}\index{pull request}
-\textbf{Owner:} SD. \textbf{Status:} development through reviewed pull requests done (\ListRef{500}); the demo commit \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} development through two reviewed pull requests, both merged November~30, 2026 (\ListRef{500}, \ListRef{506}) \StatusPass; the demo commit \StatusPending.
 
 \paragraph{Repository and branches.} Git, hosted on GitHub. BD created the repository and added SD as a collaborator with write access. Each piece of work was a branch and a pull request reviewed by the other member and merged with \emph{Rebase and merge}, so \texttt{main} keeps a straight history:
 \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/1}{pull request \#1} (SD, \texttt{sd/t1-layout}: the service, the tests, the scripts and the workflow) and \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/2}{pull request \#2} (BD, \texttt{bd/t6-jenkinsfile}: the Jenkins pipeline).
-While they were open, \texttt{main} required one approving review and the GitHub Actions check \texttt{pipeline}.
+While they were open, \texttt{main} required one approving review and the GitHub Actions check \texttt{pipeline}. The repository allows only \emph{Rebase and merge} and deletes a merged branch automatically; a branch is brought up to date with \texttt{git pull -{}-rebase origin main}, never with a merge, for the reason in Section~\ref{Section:pipelineDeployment}.
 
-\paragraph{Rules for the demo (decision D11).} After pull request \#2 the review and check requirement is removed, so the live demo is one direct push to \texttt{main} that starts GitHub Actions and, through the webhook, Jenkins. Force-pushes and deleting \texttt{main} stay blocked: a rewritten history would change the commit count and with it every version number (Section~\ref{Section:pipelineDeployment}).
+\paragraph{Rules for the demo (decision D11).} After pull request \#2 was merged, BD removed the review and check requirement, so the live demo is one direct push to \texttt{main} that starts GitHub Actions and, through the webhook, Jenkins. Force-pushes and deleting \texttt{main} stay blocked: a rewritten history would change the commit count and with it every version number (Section~\ref{Section:pipelineDeployment}).
 The branch \texttt{sd/t4-failing-test} is never merged (Section~\ref{Section:pipelineTesting}).
 
 \paragraph{The demo commit (demo step 2).} The change touches three files: one line in \texttt{TaskBoard.summary()} (\texttt{src/twintrack/board.py}), one test in \texttt{tests/test\_board.py} and one sentence under ``Workflow rules'' in \texttt{docs/architecture.tex}.
@@ -54,7 +54,7 @@ TeX Live is the distribution Overleaf runs, so a file that compiles here also co
 % BD: place this subsection inside section 5 (CI/CD tools), next to the Jenkins subsection; in this file it follows section 4 only for the test build.
 \subsection{GitHub Actions}\label{Section:pipelineGitHubActions}
 \index{GitHub Actions}
-\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main} (\ListRef{500}); the run of the demo push \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main}, version 1.0.7 in run~\#8 (\ListRef{500}, \ListRef{506}, \ListRef{551}) \StatusPass; the run of the demo push \StatusPending.
 
 The workflow \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/.github/workflows/pipeline.yml}{\texttt{.github/workflows/pipeline.yml}} has one job, \texttt{pipeline}, on a GitHub-hosted \texttt{ubuntu-24.04} runner. It starts on a push to \texttt{main}, on every pull request and by hand (\emph{Run workflow}).
 Its steps carry the Jenkins stage names in the same order: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; the steps \emph{Set up Python} and \emph{Test report} are GitHub-specific helpers. Each step calls the same repository script as the Jenkins stage of the same name, so the two tools differ only in where they run.
@@ -64,7 +64,8 @@ Its steps carry the Jenkins stage names in the same order: Checkout, Version, Bu
 \item \textbf{Visibility:} the Version step writes the version and the commit to the run page, and \emph{Test report} (which runs even when Test fails) adds a table with one row per test.
 \item \textbf{Output:} the ZIP is uploaded as the run's artifact \texttt{twintrack-<version>} and kept 30~days.
 \end{itemize}
-Runs on pull request \#1 took 1~min~41~s and 1~min~56~s from start to end, including the package installation (\ListRef{500}).
+\paragraph{Measured.} The first eight runs (November~30, 2026) are listed in \ListRef{507}: the six complete runs took 98 to 116~s (mean 105.5~s), the deliberate failure stopped after 12~s, and the billable time of every run is zero, because GitHub-hosted runners are free for public repositories.
+In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 101 lines (83 without comments and blank lines), the Jenkinsfile 142 (118); both call the same four scripts.
 
 % ===== SD region: section 6, testing (e) =====
 \section{Testing (e)}\label{Section:pipelineTesting}
@@ -81,7 +82,7 @@ Started by hand in GitHub Actions (run~\#7, November~30, 2026, 7:56~PM), the Tes
 % ===== SD region: section 7, deployment and artifact (f) =====
 \section{Deployment and artifact (f)}\label{Section:pipelineDeployment}
 \index{versioning}\index{artifact}\index{Docker image}
-\textbf{Owner:} SD. \textbf{Status:} versioning and both outputs work in GitHub Actions (\ListRef{500}); the ZIP contents and the health check of the version on \texttt{main} after pull request \#2 \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} version 1.0.7 on \texttt{main} built, packaged, started and archived by GitHub Actions run~\#8 (\ListRef{506}, \ListRef{551}) \StatusPass; Jenkins: BD's evidence.
 
 \paragraph{The version \texttt{major.minor.changelist}.} \texttt{major.minor} is the file \texttt{VERSION} (\texttt{1.0}), changed only by hand in a reviewed commit. The changelist is the number of commits reachable from the built commit, \texttt{git rev-list -{}-count HEAD} (decision D4).
 \texttt{scripts/version.sh} prints the result and refuses a shallow clone, where the count would be wrong. The same commit therefore has the same version in GitHub Actions, in Jenkins and on a laptop, and every new commit on \texttt{main} raises the changelist by one.
@@ -96,7 +97,10 @@ Started by hand in GitHub Actions (run~\#7, November~30, 2026, 7:56~PM), the Tes
 GitHub Actions keeps it as the run's artifact; Jenkins archives it with a fingerprint.
 \item \textbf{Container image} \texttt{twintrack:<version>}, built in the Build stage from the \texttt{Dockerfile}: the Python 3.13 slim base pinned by digest (the base reviewed in \ChapterRef{Delivery}), only the service source, a non-root user (10001) and a health check on \texttt{/health}. The service needs no package beyond the standard library.
 \end{itemize}
-After packaging, both pipelines start the image once and require \texttt{/health} to report exactly the pipeline's version; otherwise the stage fails. The ZIP listing, \texttt{VERSION.txt} and the health answer for the version on \texttt{main}: \StatusPending.
+After packaging, both pipelines start the image once and require \texttt{/health} to report exactly the pipeline's version; otherwise the stage fails.
+
+\paragraph{Version 1.0.7.} Pull request \#2 was merged as two commits on top of the five of \texttt{main}, so \texttt{main} became commit \texttt{9beac87} with seven commits: version 1.0.7, on the laptop and in run~\#8 alike. The run's ZIP \texttt{twintrack-1.0.7.zip} (282{,}395 bytes) holds the 19 entries listed in \ListRef{506}, among them \texttt{architecture-1.0.7.pdf}, the four diagram files, the test report, \texttt{VERSION.txt} and \texttt{SHA256SUMS}.
+The image \texttt{twintrack:1.0.7} answered \texttt{\{"status": "ok", "version": "1.0.7"\}}; the first of the up to 20 attempts came before the service listened and was reset, the loop retried, and the comparison passed. The artifact \texttt{twintrack-1.0.7} was uploaded with SHA-256 \texttt{265065e8\ldots 82ef4} and is kept 30~days.
 
 % ===== SD region: section 9, reverse documentation (h, bonus) =====
 \section{Reverse documentation (h, bonus)}\label{Section:pipelineReverseDoc}
@@ -144,4 +148,16 @@ Nobody draws or updates these figures: a change to the code changes them in the 
 \inputminted[fontsize=\scriptsize]{text}{evidence/503-pyreverse-reverse-documentation-local-sd-2026-11-30.txt}
 \caption{\texttt{scripts/reverse\_doc.sh} on commit \texttt{f3f9a7c}, run locally with the pinned Pylint (November~30, 2026, 8:15~PM).}
 \label{Listing:E503}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/506-actions-run8-main-1.0.7-package-health-steps-sd-2026-11-30.txt}
+\caption{GitHub Actions run \#8 on \texttt{main}, version 1.0.7: test result, diagrams, PDF, ZIP listing, health check, upload and step times (excerpts of the job log, November~30, 2026, 8:32~PM).}
+\label{Listing:E506}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/507-actions-swot-facts-runs-minutes-config-sd-2026-11-30.txt}
+\caption{GitHub Actions facts for the SWOT: the first eight runs with durations and billable time, configuration size and security settings (November~30, 2026).}
+\label{Listing:E507}
 \end{longlisting}
