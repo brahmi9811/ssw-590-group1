@@ -17,7 +17,7 @@ GitHub Actions needed no server: the workflow ran the first time it was pushed (
 1. Compose v5 needs buildx >= 0.17; the OS ships 0.12.2 (553).
 2. Windows `scp` produced world-writable folders on the server (552).
 3. No stage view in `workflow-aggregator`; Pipeline Graph View added and every plugin version pinned for Jenkins 2.580.2 (75 plugins resolved).
-4. No swap on a 4 GB instance; Jenkins flags it (557).
+4. No swap on a 4 GB instance; Jenkins flags it (557); 2 GB swap added (560). Idle, the stack uses 1.3 GB of 3.8 GB.
 5. A crawler reached the new HTTPS name within seconds of the certificate being issued (553): the server is exposed to the internet the moment it exists.
 
 ## Pipeline code size

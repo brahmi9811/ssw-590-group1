@@ -18,3 +18,4 @@
 | 557 | `557-jenkins-nodes-build-agent-online-bd-2026-11-30.png` | Jenkins Nodes page: `build-agent` online, disk 23.79 GiB free, swap 0 B flagged | T6, T13 | Nov 30, ~11:22 PM |
 | 558 | `558-github-actions-usage-billed-0-bd-2026-11-30.png` | GitHub billing usage (period Dec 1 to 31, 2026, UTC), repository ssw590-g1-devops-pipeline: Actions Linux 14 min at $0.006/min = $0.08 gross, storage 0.01 GB-hr, **billed $0** (public repository); Jenkins showed no plugin security warnings after setup (BD checked Manage Jenkins) | T10 | Nov 30, ~11:40 PM |
 | 559 | `559-jenkins-setup-time-bd-2026-11-30.txt` | Setup time: instance launch 7:20:15 PM (AWS LaunchTime) to agent connected 11:21:09 PM (agent log) = 4 h 00 min 54 s, with what is and is not included | T10 | Nov 30 |
+| 560 | `560-swap-2gb-added-bd-2026-11-30.txt` | 2 GB swap added (Jenkins flagged 0 B swap); idle memory 1.3 GB used of 3.8 GB, 2.25 GB available | T13 | Nov 30, ~11:50 PM |

@@ -1,0 +1,12 @@
+Evidence 560 (BD), November 30, 2026, ~11:50 PM New York: 2 GB swap file added on the project server (t3.medium, 3.8 GB RAM),
+after Jenkins flagged "0 B" free swap on the Nodes page (evidence 557). Insurance against the kernel killing Jenkins or a
+build when Jenkins, the agent, a Docker build, LaTeX, Grafana and Prometheus run at the same time. Run by BD with sudo.
+
+$ sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+Setting up swapspace version 1, size = 2 GiB (2147479552 bytes)
+$ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab        (kept after a reboot)
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:            3834        1299         166           0        2368        2251
+Swap:           2047           0        2047
+(before any build: 1.3 GB used by the six containers and the system, 2.25 GB available)
