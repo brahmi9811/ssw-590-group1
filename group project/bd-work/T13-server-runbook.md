@@ -6,6 +6,8 @@ Status: Nov 20, 2026. Assignment 8 is uploaded, so the server may be created whe
 - [x] AWS Billing, Budgets: monthly cost budget, 50 USD, alerts at 50% and 80% to BD's email (set up by BD, reported Nov 22, 2026; BD decided no screenshot is needed).
 
 ## Step 1: network and instance [BD]
+Done Nov 30, 2026 by BD with `bd-work/aws/create-project-server.ps1`: instance `i-08cd92f1471cd9579` (t3.medium, AMI ami-0ba6f88277b01a779), security group `sg-0698e324fdbc00154` (2 SSH rules copied), Elastic IP 35.153.84.26 (eipalloc-0a40a178b0ba06390), key `~/.ssh/g1-project.pem`.
+
 | Item | Value | Note |
 |---|---|---|
 | Region | us-east-1 | same account as the assignments, separate resources |

@@ -4,7 +4,7 @@
 - **T13 New project server (owner).** AWS Budget alert first; instance, security group, Elastic IP, DNS names, Docker, Caddy with HTTPS, Jenkins and agent, Prometheus, Grafana, Node Exporter, TeX Live image; configuration saved in `deploy/`; the stop and teardown procedure. Created after Assignment 8 is submitted. BD does or explicitly authorizes every AWS and DNS change; the AI assistant prepares commands and files and reads, nothing paid without a yes for that step. See `ENVIRONMENT.md`.
 - **T1 (repository creation).** Create the public GitHub repository `ssw590-g1-devops-pipeline` under BD's account, add SD as collaborator, protect `main`.
 - **T14 GitHub webhook to Jenkins (owner).** The receiver on the new Jenkins, the webhook with a shared secret typed by a person, a tested push that starts the job; the manual button as fallback.
-- **T6 Jenkins pipeline for the demo (owner).** Stages (SD's order) Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; draft `bd-work/pipeline/Jenkinsfile`, agent image `bd-work/deploy/agent/Dockerfile` (built locally Nov 30: 1.32 GB, Python 3.13, Graphviz 2.42, latexmk 4.86, TeX Live 2025, Docker CLI 25.0.5); same stage names as the GitHub Actions workflow; about five minutes or less; artifact archived with the version in its name.
+- **T6 Jenkins pipeline for the demo (owner).** Stages (SD's order) Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; `Jenkinsfile` in the project repository (branch `bd/t6-jenkinsfile`, commit e516298, aligned with SD's PR #1: branch's own commit, `build/version.tex`, latexmk `-output-directory=build/docs`, smoke test; dry run in the agent image Nov 30: all stages OK, 1.0.5 from d436a82, 16/16), agent image `bd-work/deploy/agent/Dockerfile` (built locally Nov 30: 1.32 GB, Python 3.13, Graphviz 2.42, latexmk 4.86, TeX Live 2025, Docker CLI 25.0.5); same stage names as the GitHub Actions workflow; about five minutes or less; artifact archived with the version in its name.
 - **T8 Cloud load view (owner).** Grafana panels for CPU, memory, disk and network with a short refresh, a terminal with `docker stats` or `htop` beside them, a rehearsed run in which the load visibly changes; the limits (30-second scrape) noted.
 - **T9 Configuration walkthrough (owner).** One short page per configuration file with what it does for the pipeline and the settings that matter; links into the repository.
 - **T10 SWOT (draft for Jenkins).** From logged facts of Assignments 4 to 8 and of the new server: setup effort, maintenance (the controller and agent changes, the Groovy escape incident), security model (credentials bound only on the trusted agent, the Docker socket), speed, cost, what failed.
@@ -18,8 +18,8 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 
 ## Checklist
 - [ ] D3, D4, D5, D6, D9 decided (defaults apply) · [ ] instructor questions asked (report format, Dec 7 versus Dec 14)
-- [ ] AWS Budget alert · [ ] new server created and secured (after Nov 24) · [ ] DNS and HTTPS for both names
-- [ ] GitHub repository and protection · [ ] Jenkins on the new server · [ ] webhook with secret, tested
+- [x] AWS Budget alert (Nov 22) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [ ] DNS and HTTPS for both names
+- [x] GitHub repository and protection (public; PR + 1 review; collaborator sakd0507; check `pipeline` to add) · [ ] Jenkins on the new server · [ ] webhook with secret, tested
 - [ ] Jenkins demo job with the stages above · [ ] artifact archived with the version in its name
 - [ ] Grafana panels and refresh · [ ] rehearsed run with a visible load change · [ ] screenshot or recording
 - [ ] configuration pages for each file · [ ] SWOT of Jenkins drafted with evidence · [ ] run sheet · [ ] two rehearsals
