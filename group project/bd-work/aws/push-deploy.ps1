@@ -15,4 +15,4 @@ $ips = aws ec2 describe-security-groups --region us-east-1 --filters Name=group-
 ($ips -split '\s+' | Where-Object { $_ }) -join ' ' | Out-File -Encoding ascii $tmp
 scp -i $Key -q $tmp "${Server}:project/deploy/.team_ips"
 Remove-Item $tmp
-ssh -i $Key $Server 'cd ~/project/deploy && find . -type f ! -path "./secrets/*" ! -name .env -exec sed -i "s/\r$//" {} + && ls -la && ls server agent jenkins'
+ssh -i $Key $Server 'cd ~/project/deploy && find . -type d ! -path "./secrets*" -exec chmod 755 {} + && find . -type f ! -path "./secrets/*" ! -name .env -exec chmod 644 {} + && find . -type f ! -path "./secrets/*" ! -name .env -exec sed -i "s/\r$//" {} + && ls -la && ls server agent jenkins'

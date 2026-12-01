@@ -1,0 +1,29 @@
+Evidence 552 (BD), November 30, 2026, about 9:18 PM New York (server clock Dec 1 02:18 UTC):
+bd-work/deploy copied to the project server with bd-work/aws/push-deploy.ps1 (run by BD on her PC).
+The team SSH addresses went over as the file .team_ips (36 bytes) and were not printed.
+
+--- BD's terminal (pasted by BD) ---
+PS E:\...\group project\bd-work\aws> powershell -ExecutionPolicy Bypass -File .\push-deploy.ps1
+total 36
+drwx---rwx. 8 ec2-user ec2-user 16384 Dec  1 02:18 .
+drwxrwxr-x. 3 ec2-user ec2-user    20 Dec  1 02:18 ..
+-rw-rw-r--. 1 ec2-user ec2-user   741 Dec  1 02:18 .env.example
+-rw-rw-r--. 1 ec2-user ec2-user    14 Dec  1 02:18 .gitignore
+-rw-rw-r--. 1 ec2-user ec2-user    36 Dec  1 02:18 .team_ips
+-rw-rw-r--. 1 ec2-user ec2-user   938 Dec  1 02:18 Caddyfile
+drwx---rwx. 2 ec2-user ec2-user     6 Dec  1 02:18 Caddyfile;C
+drwx---rwx. 2 ec2-user ec2-user    24 Dec  1 02:18 agent
+-rw-rw-r--. 1 ec2-user ec2-user  4085 Dec  1 02:18 docker-compose.yml
+drwx---rwx. 3 ec2-user ec2-user    26 Dec  1 02:18 grafana
+drwx---rwx. 2 ec2-user ec2-user    43 Dec  1 02:18 jenkins
+drwx---rwx. 2 ec2-user ec2-user    28 Dec  1 02:18 prometheus
+drwx---rwx. 2 ec2-user ec2-user    52 Dec  1 02:18 server
+agent: Dockerfile
+jenkins: Dockerfile plugins.txt
+server: install-compose.sh setup-env.sh
+
+--- Findings and fixes (AI assistant) ---
+1. The folders arrived as drwx---rwx (world-writable): Windows OpenSSH scp -r carries Windows ACLs as odd modes.
+   Fix: BD ran chmod 755 on the folders and 644 on the files on the server; push-deploy.ps1 now does this after every copy.
+2. "Caddyfile;C" was an empty folder left on BD's PC since Nov 20 (a path-conversion accident, never tracked by Git).
+   Fix: removed locally and on the server.
