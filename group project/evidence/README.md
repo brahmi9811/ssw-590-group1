@@ -14,3 +14,5 @@
 | 553 | `553-stack-up-https-bd-2026-11-30.txt` | Compose v5.7.2 + buildx v0.38.2 installed; stack up (5 containers); Let's Encrypt certificates for both names; redirects, certificate and webhook receiver checked from outside; three problems met and fixed | T13 | Nov 30, ~10:00 PM |
 | 554 | `554-jenkins-unlock-page-https-bd-2026-11-30.png` | https://pipeline.ssw590-g1.tech: the new Jenkins "Unlock Jenkins" page over HTTPS, no browser warning (certificate details in 553) | T13, T6 | Nov 30, ~10:10 PM |
 | 555 | `555-grafana-login-https-bd-2026-11-30.png` | https://load.ssw590-g1.tech: Grafana login page over HTTPS, no browser warning (certificate details in 553) | T13, T8 | Nov 30, ~10:10 PM |
+| 556 | `556-jenkins-agent-connected-bd-2026-11-30.txt` | Agent image built on the server (109 s), node secret stored only in `.env`, `build-agent` connected over WebSocket; 6 containers up | T6, T13 | Nov 30, 11:21 PM |
+| 557 | `557-jenkins-nodes-build-agent-online-bd-2026-11-30.png` | Jenkins Nodes page: `build-agent` online, disk 23.79 GiB free, swap 0 B flagged | T6, T13 | Nov 30, ~11:22 PM |
