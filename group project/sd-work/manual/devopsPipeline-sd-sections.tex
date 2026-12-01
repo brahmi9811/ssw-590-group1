@@ -125,6 +125,58 @@ Nobody draws or updates these figures: a change to the code changes them in the 
 \label{Fig:E505}
 \end{figure}
 
+% ===== SD region: section 10, SWOT of GitHub Actions (BD writes the Jenkins chart and the comparison) =====
+\subsection{Modified SWOT: GitHub Actions}\label{Section:pipelineSwotActions}
+\index{SWOT}\index{GitHub Actions}
+\textbf{Owner:} SD (draft, December~1, 2026). \textbf{Status:} measured on the first eight runs (\ListRef{506}, \ListRef{507}); the demo push and the cross-tool timing \StatusPending.
+
+The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the Assignment~1 proposal) with what was measured. As in the proposal, each quadrant is seen from a two-person team, and the last row gives the evidence behind it. A claim that was not tested here is marked as such and not counted.
+{\small
+\begin{tabularx}{\linewidth}{YY}
+\caption{Modified SWOT of GitHub Actions, revised with measured results\label{Table:PipelineSwotActions}}\\
+\toprule
+\endfirsthead
+\toprule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Strengths}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item No server, plugin, credential or webhook to set up: the workflow ran on the first push of pull request~\#1 (\ListRef{500}). BD's Jenkins took about 4~hours from instance launch to a connected agent.
+\item Built into pull requests: the job \texttt{pipeline} became the required check, and each run page shows the version and a test table.
+\item Free at our scale: 0 billable minutes in all eight runs, because the repository is public (\ListRef{507}).
+\item A fresh, clean runner every time, so no state is left over between runs.
+\item Small configuration: 101 lines, 83 without comments; the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
+\end{itemize}
+&
+\textbf{Weaknesses}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Each run reinstalls its tools: about 82 of 104~s in run~\#8 (\ListRef{506}).
+\item Defaults can surprise: a pull request builds a temporary merge commit, which raised the version by one until the checkout was changed (\ListRef{500}).
+\item The runner is GitHub's machine: its load cannot be shown in our Grafana, so the cloud-load part of the demo uses Jenkins on our server.
+\item Free minutes apply to public repositories; a private repository would pay per minute (not measured here).
+\item The runner's packages are older than a developer's: Graphviz 2.43 on Ubuntu~24.04 against 14.1 locally (\ListRef{503}, \ListRef{506}); the diagrams matched, but the versions are not pinned.
+\end{itemize}
+\\ \midrule
+\textbf{Opportunities}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Cut the 82~s of tool installation with a cache or a prepared container image (not tried).
+\item Reusable workflows and matrix builds, as in the proposal (not needed for one Python version; not tried).
+\item CodeQL and Dependabot are built in (not enabled in this project).
+\item A self-hosted runner on our server would make the load visible in Grafana (not tried; it would add the hosting work Jenkins has).
+\end{itemize}
+&
+\textbf{Threats}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Supply chain of third-party actions: mitigated by pinning all three by full commit SHA and a read-only token (\ListRef{507}); a pinned action still needs manual updates.
+\item Outages and limit or price changes are outside the team's control (none met during the project).
+\item The hosted runner image changes over time, so a package version can change between runs without a commit.
+\end{itemize}
+\\ \midrule
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Minutes used: 0 billable. Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
+\end{tabularx}
+}
+
 % ===== SD region: evidence listings (500-503) =====
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
