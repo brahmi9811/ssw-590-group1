@@ -31,8 +31,10 @@ Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddy
 | Build | Commit | Version | Duration | Trigger | Source |
 |---|---|---|---|---|---|
 | #1 | 9beac87 | 1.0.7 | 1 min 19 s total; stages 17 s (11:59:15 to 11:59:32); 63 s waiting for the agent's executor before the first step (cause being checked) | Build Now | evidence 562, 564 |
-| #2 | 9beac87 | 1.0.7 | [PENDING: Build Time Trend] | Build Now | evidence 565 |
-| #3 | 9beac87 | 1.0.7 | [PENDING: Build Time Trend] | Build Now | evidence 565 |
+| #2 | 9beac87 | 1.0.7 | 1 min 1 s | Build Now | evidence 565, 566 |
+| #3 | 9beac87 | 1.0.7 | 41 s | Build Now | evidence 565, 566 |
+
+Average of the three: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507). Build #1 contains 63 s of waiting for the executor; the stage work itself was 17 s (562). The wait shrank from build to build; its cause is checked in the next builds.
 
 First comparison for the same commit: GitHub Actions runs took 98 to 116 s, of which about 82 s install tools (507); the Jenkins stages took 17 s because the agent image already holds every tool. The price is the 4-hour setup (559) and a server that runs all the time.
 

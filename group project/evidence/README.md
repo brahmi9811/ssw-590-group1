@@ -24,3 +24,4 @@
 | 563 | `563-jenkins-build1-stages-graph-bd-2026-11-30.png` | Pipeline Graph View of build #1: Checkout, Version, Build, Test, Reverse documentation and the rest, all green; description "commit 9beac87" | T6 | Nov 30, ~midnight |
 | 564 | `564-jenkins-build1-page-artifact-tests-bd-2026-11-30.png` | Build #1 page: `twintrack-1.0.7.zip` (275.18 KiB), revision 9beac87, Tests (no failures), took 1 min 19 s | T6 | Nov 30, ~midnight |
 | 565 | `565-jenkins-builds-1-3-same-commit-bd-2026-11-30.png` | Job page: builds #1, #2, #3, all 1.0.7, commit 9beac87, green | T6, T10 | Nov 30, ~midnight |
+| 566 | `566-jenkins-build-time-trend-1-3-bd-2026-12-01.png` | Build Time Trend: #1 1 min 19 s, #2 1 min 1 s, #3 41 s, all 1.0.7 (commit 9beac87), all started at 11:58 PM | T10 | Dec 1, 12:13 AM |
