@@ -18,7 +18,7 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 
 ## Checklist
 - [ ] D3, D4, D5, D6, D9 decided (defaults apply) · [ ] instructor questions asked (report format, Dec 7 versus Dec 14)
-- [x] AWS Budget alert (Nov 22) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [ ] DNS and HTTPS for both names
+- [x] AWS Budget alert (Nov 22) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [x] DNS for both names (Nov 30, 35.153.84.26) · [ ] HTTPS for both names
 - [x] GitHub repository and protection (public; PR + 1 review; collaborator sakd0507; check `pipeline` to add) · [ ] Jenkins on the new server · [ ] webhook with secret, tested
 - [ ] Jenkins demo job with the stages above · [ ] artifact archived with the version in its name
 - [ ] Grafana panels and refresh · [ ] rehearsed run with a visible load change · [ ] screenshot or recording

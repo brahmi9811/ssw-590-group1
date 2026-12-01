@@ -44,7 +44,7 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 
 ## Approach
 - **New repository on GitHub** (public recommended: unlimited Actions minutes and easy grading, holding only synthetic code; name proposal `ssw590-g1-devops-pipeline`): `src/` (a small Python service with a few classes so the diagrams mean something), `tests/`, `docs/` (a small LaTeX architecture document), `report/` (the final report, built by the pipeline), `.github/workflows/pipeline.yml`, `Jenkinsfile`, `Dockerfile`, `VERSION`, `scripts/`, `deploy/` (the new server's non-secret configuration: Compose, Caddyfile, `prometheus.yml`, Grafana dashboard).
-- **One set of stages** in both tools, with identical names: Checkout, Compile LaTeX, Build, Reverse documentation, Test, Package, Version and archive.
+- **One set of stages** in both tools, with identical names, in SD's order of Nov 30: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive.
 - **Version** `major.minor` from `VERSION` plus a changelist from the commit being built, for example `1.0.245` (rule decided later; recommendation in D4).
 - **New AWS server** (`ENVIRONMENT.md`): Docker, Caddy (HTTPS), Jenkins with an agent, Prometheus, Grafana, Node Exporter, a TeX Live image; built after Assignment 8 is submitted; budget alert first; stopped or destroyed after grading.
 
