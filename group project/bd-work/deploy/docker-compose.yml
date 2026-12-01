@@ -37,7 +37,10 @@ services:
   # Inbound agent over WebSocket (no extra port). It runs the demo pipeline's build work,
   # so the load shows on this host. It mounts the Docker socket: it is the trusted agent
   # and nothing else may use its label (same rule as Assignment 8).
+  # Profile "agent": started only after BD created the node in Jenkins and typed its secret into .env
+  # (setup-env.sh adds COMPOSE_PROFILES=agent then), so the rest of the stack starts without it.
   jenkins-agent:
+    profiles: [agent]
     build: ./agent
     image: project/build-agent:1
     container_name: jenkins-agent
@@ -47,7 +50,7 @@ services:
       JENKINS_WEB_SOCKET: "true"
       JENKINS_AGENT_NAME: ${AGENT_NAME:-build-agent}
       JENKINS_AGENT_WORKDIR: /home/jenkins/agent
-      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:?typed by BD into .env after creating the node}
+      JENKINS_SECRET: ${JENKINS_AGENT_SECRET:-}
     group_add:
       - "${DOCKER_GID:?host docker group id: getent group docker}"
     mem_limit: 2g
