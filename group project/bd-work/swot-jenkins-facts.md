@@ -9,7 +9,7 @@ Every number comes from a log, an API or a file; nothing is estimated unless mar
 | Files copied to the server | 9:18 PM | evidence 552 (server clock 02:18 UTC) |
 | Stack up, both certificates | ~10:00 PM | evidence 553 (certificate notBefore 03:01 UTC) |
 | Agent connected | 11:21 PM | evidence 556 (agent log 4:21 AM UTC) |
-| **Instance to working agent** | **about 4 h 01 min** | the two timestamps above; includes three problems met and fixed (553) and breaks; not counting the files prepared on Nov 20 and Nov 30 (Compose, Caddyfile, agent image, Jenkinsfile) |
+| **Instance to working agent** | **4 h 00 min 54 s** | evidence 559 (the two timestamps above); includes three problems met and fixed (553) and breaks; not counting the files prepared on Nov 20 and Nov 30 (Compose, Caddyfile, agent image, Jenkinsfile) |
 
 GitHub Actions needed no server: the workflow ran the first time it was pushed (SD, evidence 500).
 

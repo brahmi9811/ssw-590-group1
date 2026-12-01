@@ -1,0 +1,22 @@
+Evidence 559 (BD), November 30, 2026: time from launching the project server to a connected Jenkins build agent.
+Wall clock, New York time; each end point is a recorded timestamp, not an estimate.
+
+Start: instance launched
+$ aws ec2 describe-instances --instance-ids i-08cd92f1471cd9579 --query "Reservations[0].Instances[0].LaunchTime" --output text
+2026-12-01T00:20:15+00:00            = Nov 30, 2026, 7:20:15 PM New York
+(read-only AWS CLI query by the AI assistant, Nov 30, 2026)
+
+Intermediate points
+- deploy/ copied to the server: server clock Dec 1 02:18 UTC = 9:18 PM (evidence 552)
+- both Let's Encrypt certificates issued: notBefore Dec 1 03:01:49 GMT = 10:01 PM (evidence 553)
+
+End: agent connected
+jenkins-agent  | Dec 01, 2026 4:21:09 AM hudson.remoting.Launcher$CuiListener status
+jenkins-agent  | INFO: Connected       = Nov 30, 2026, 11:21:09 PM New York (evidence 556)
+
+Elapsed: 7:20:15 PM to 11:21:09 PM = 4 h 00 min 54 s ("about 4 hours").
+Included: three problems met and fixed (buildx too old, world-writable folders after the Windows copy, a dropped SSH
+session; evidence 552, 553), the setup wizard, the node, and pauses between steps.
+Not included: preparing the configuration files before the launch (Compose file, Caddyfile, agent and controller images,
+Jenkinsfile, scripts; Nov 20 and Nov 30) and the stage-view plugin fix, which was found in a review before the stack started.
+GitHub Actions needed no setup of this kind: the workflow ran on its first push (SD, evidence 500).
