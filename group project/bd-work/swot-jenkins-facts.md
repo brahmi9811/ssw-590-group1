@@ -39,6 +39,7 @@ Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddy
 | GitHub Actions | 14 Linux minutes in the billing period starting Dec 1 UTC: $0.08 gross at the list price of $0.006 per minute, **billed $0** (public repository); storage 0.01 GB-hr | SD, evidence 507; GitHub usage page, evidence 558 |
 
 ## Security facts
+- Update notice right after setup: Jenkins 2.580.3 LTS (released Nov 25, 2026) available while 2.580.2 runs. Its changelog lists only dependency updates (asm, Node.js, Spring Framework and Spring Security BOMs, Guava), no security fix, so we stay on 2.580.2 for the demo (no change during the freeze). Keeping a self-hosted server current is our job: GitHub updates its runners itself.
 - Plugin warnings shown by Jenkins after setup: **none** (BD checked Manage Jenkins, Nov 30, 2026, with the 7 pinned plugins and their 68 dependencies)
 - The agent mounts the host Docker socket (root-equivalent); only this repository's `main` is built, never pull requests from forks.
 - Jenkins and Grafana answer only the two team addresses; the public sees the login page and the webhook path (Caddyfile).
