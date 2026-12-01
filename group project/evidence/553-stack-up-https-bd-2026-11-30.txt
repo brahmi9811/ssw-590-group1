@@ -1,0 +1,64 @@
+Evidence 553 (BD), November 30, 2026, about 10:00 PM New York (server clock Dec 1 ~03:00 UTC):
+the project stack installed and started on g1-project (35.153.84.26), HTTPS checked from outside.
+Commands run by BD over SSH; output pasted by BD. Secrets: the Grafana admin password was typed at a silent
+prompt into secrets/grafana_admin_password (mode 600) and never shown; .env is mode 600.
+
+--- Problems met and fixed ---
+1. Pasting several lines at once fed the next command into the silent password prompt; the script refused
+   ("empty or not the same; nothing written"); BD ran the step alone.
+2. "compose build requires buildx 0.17.0 or later": Amazon Linux 2023 ships buildx 0.12.2. install-compose.sh now also
+   installs buildx v0.38.2 (checksum verified) into /usr/local/lib/docker/cli-plugins.
+3. An SSH session dropped while idle ("client_loop: send disconnect: Connection reset"); reconnect with -o ServerAliveInterval=30.
+
+--- Permissions after the copy (fixed from drwx---rwx) ---
+drwxr-xr-x  .   -rw-r--r--  .env.example .gitignore Caddyfile docker-compose.yml   drwxr-xr-x  agent grafana jenkins prometheus server
+-rw-------  .env          -rw-------  secrets/grafana_admin_password
+
+--- sudo bash server/install-compose.sh ---
+/tmp/docker-compose: OK
+/tmp/docker-buildx: OK
+Docker Compose version v5.7.2
+github.com/docker/buildx v0.38.2 3c4cbd35852fc1a476923627a780a7836c28b654
+
+--- bash server/setup-env.sh base ---
+.env ready: DOCKER_GID=993, TEAM_IPS has 2 address(es) (not printed)
+
+--- docker compose up -d --build (tail) ---
+ => [2/3] COPY plugins.txt /usr/s  1.5s
+ => [3/3] RUN jenkins-plugin-cli   8.4s
+ => exporting to image             0.5s
+[+] up 12/12
+ ✔ Image project/jenkin... Built   20.0s
+ ✔ Volume deploy_grafan... Created / deploy_promet... / deploy_jenkin... / deploy_caddy_... (2)
+ ✔ Network deploy_web      Created
+ ✔ Container prometheus    Started  0.4s
+ ✔ Container jenkins       Started  1.5s
+ ✔ Container grafana       Started  1.1s
+ ✔ Container caddy         Started  0.8s
+ ✔ Container node-exporte  Started  2.0s
+
+--- docker compose ps ---
+NAME           IMAGE                                      STATUS          PORTS
+caddy          caddy:2.11.9                               Up 23 seconds   0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp
+grafana        grafana/grafana:13.3.1                     Up 22 seconds   3000/tcp
+jenkins        project/jenkins:2.580.2-project            Up 22 seconds   8080/tcp, 50000/tcp
+node-exporte   quay.io/prometheus/node-exporter:v1.12.1   Up 21 seconds   9100/tcp
+prometheus     prom/prometheus:v3.16.0                    Up 23 seconds   9090/tcp
+(Only Caddy publishes ports; Jenkins, Grafana and Prometheus are reachable only through Caddy or the internal network.)
+
+--- docker compose logs caddy | grep -iE "certificate obtained|error" ---
+tls.obtain  certificate obtained successfully  identifier pipeline.ssw590-g1.tech  issuer acme-v02.api.letsencrypt.org-directory
+tls.obtain  certificate obtained successfully  identifier load.ssw590-g1.tech      issuer acme-v02.api.letsencrypt.org-directory
+http.log.error  dial tcp 172.18.0.4:3000: connection refused  GET load.ssw590-g1.tech/favicon.ico  status 502
+  (an internet crawler, "ForestEngine/1.0", 5 seconds after the certificate was issued and before Grafana had started:
+   new certificates are public in Certificate Transparency logs and are scanned within seconds; harmless, the
+   favicon path is one of the few public paths)
+
+--- Checks from outside by the AI assistant (from a team address), Nov 30, 2026 ---
+http://pipeline.ssw590-g1.tech/   -> 308 to https://pipeline.ssw590-g1.tech/
+https://pipeline.ssw590-g1.tech/login  200, certificate verified (ssl_verify_result=0)
+http://load.ssw590-g1.tech/       -> 308 to https://load.ssw590-g1.tech/
+https://load.ssw590-g1.tech/login      200, certificate verified
+certificate: subject CN=pipeline.ssw590-g1.tech, issuer Let's Encrypt YE1, valid Dec 1 2026 03:01 GMT to Mar 1 2027
+https://load.ssw590-g1.tech/api/health -> {"database":"ok","version":"13.3.1"}
+https://pipeline.ssw590-g1.tech/github-webhook/ (GET) -> 405: the GitHub plugin's receiver is reachable and expects POST

@@ -11,3 +11,4 @@
 | 550 | `550-project-server-created-bd-2026-11-30.txt` | Project server created by BD's script (t3.medium, `g1-project-sg` with 2 SSH rules, Elastic IP 35.153.84.26); read-only checks of the instance, Docker and DNS | T13 | Nov 30, evening |
 | 551 | `551-actions-run8-main-1.0.7-bd-2026-11-30.png` | GitHub Actions run #8 on `main` after PR #2 (rebase merge): TwinTrack 1.0.7, commit 9beac87, 16 tests pass, 1m 49s, 1 artifact | T6, T7, T3 | Nov 30, evening |
 | 552 | `552-deploy-copied-to-server-bd-2026-11-30.txt` | `deploy/` copied to the server; world-writable folder modes and a stray empty folder found and fixed | T13 | Nov 30, 9:18 PM |
+| 553 | `553-stack-up-https-bd-2026-11-30.txt` | Compose v5.7.2 + buildx v0.38.2 installed; stack up (5 containers); Let's Encrypt certificates for both names; redirects, certificate and webhook receiver checked from outside; three problems met and fixed | T13 | Nov 30, ~10:00 PM |
