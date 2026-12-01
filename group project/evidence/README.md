@@ -12,3 +12,5 @@
 | 551 | `551-actions-run8-main-1.0.7-bd-2026-11-30.png` | GitHub Actions run #8 on `main` after PR #2 (rebase merge): TwinTrack 1.0.7, commit 9beac87, 16 tests pass, 1m 49s, 1 artifact | T6, T7, T3 | Nov 30, evening |
 | 552 | `552-deploy-copied-to-server-bd-2026-11-30.txt` | `deploy/` copied to the server; world-writable folder modes and a stray empty folder found and fixed | T13 | Nov 30, 9:18 PM |
 | 553 | `553-stack-up-https-bd-2026-11-30.txt` | Compose v5.7.2 + buildx v0.38.2 installed; stack up (5 containers); Let's Encrypt certificates for both names; redirects, certificate and webhook receiver checked from outside; three problems met and fixed | T13 | Nov 30, ~10:00 PM |
+| 554 | `554-jenkins-unlock-page-https-bd-2026-11-30.png` | https://pipeline.ssw590-g1.tech: the new Jenkins "Unlock Jenkins" page over HTTPS, no browser warning (certificate details in 553) | T13, T6 | Nov 30, ~10:10 PM |
+| 555 | `555-grafana-login-https-bd-2026-11-30.png` | https://load.ssw590-g1.tech: Grafana login page over HTTPS, no browser warning (certificate details in 553) | T13, T8 | Nov 30, ~10:10 PM |
