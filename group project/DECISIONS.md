@@ -35,3 +35,4 @@
 | 2026-11-18 | D3, D4, D5, D6, D9 decided later | BD | Defaults apply. |
 | 2026-11-30 | D10: the report is **a new chapter in our existing manual** (professor's answer) | professor, reported by BD | Built by the manual's Gitea Actions workflow; the assignments server (Gitea) must keep running until Dec 17. |
 | 2026-11-30 | D11: branch protection on the project `main` **removed after PR #2**, for a one-push demo | BD | PR #1 and #2 were reviewed; the change is recorded in the report. |
+| 2026-11-30 | Target: the whole project (server, both pipelines, load view, SWOT, configuration walkthrough, manual chapter, two rehearsals) **complete by Dec 5** | BD | Schedule in `README.md`; Dec 6 to 13 only fixes. |

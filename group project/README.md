@@ -49,15 +49,14 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 - **Version** `major.minor` from `VERSION` plus a changelist from the commit being built, for example `1.0.245` (rule decided later; recommendation in D4).
 - **New AWS server** (`ENVIRONMENT.md`): Docker, Caddy (HTTPS), Jenkins with an agent, Prometheus, Grafana, Node Exporter, a TeX Live image; built after Assignment 8 is submitted; budget alert first; stopped or destroyed after grading.
 
-## Schedule (New York time; Assignment 8 first)
-- **Nov 18 to 24:** Assignment 8 (due Nov 24). For the project: decisions and plan files only; no new server and no AWS spend yet.
-- **Nov 25 to 29:** budget alert; new server and DNS; the GitHub repository and layout; the Jenkins and Caddy installation; first end-to-end run (T13, T1, T14).
-- **Nov 30 to Dec 3:** both pipelines complete with all stages, versioning, reverse documentation, tests; load view rehearsed (T3 to T8).
-- **Dec 4 to 6:** SWOT, configuration walkthrough, run sheet, two full rehearsals with a stopwatch; freeze on Dec 6 (T9 to T11).
-- **Dec 7:** internal deadline and the Canvas due date of the demo item: everything works and is recorded.
-- **Dec 8:** Assignment 9 is due (its work is on the assignments server and in parallel).
-- **Dec 9 to 13:** final rehearsal, fixes only. **Dec 14:** the live demonstration (confirm the slot).
-- **Dec 9 to 17:** write and build the report (T12); submit by **Dec 17, 11:59 pm**.
+## Schedule (New York time; revised Nov 30, 2026: everything finished by **Dec 5**, BD's proposal)
+- **Done by Nov 30:** repository and code (PR #1), GitHub Actions workflow, versioning, tests and the failing-test branch, reverse documentation, the Jenkinsfile (PR #2), budget alert, project server, DNS.
+- **Dec 1:** server software and HTTPS; Jenkins with the build agent and the job; GitHub webhook with its secret; first Jenkins run on `main`; branch protection removed (T13, T14, T6).
+- **Dec 2:** Grafana load view and the scrape-interval decision (D9); `deploy/` moved into the project repository; one end-to-end demo push seen in both tools (T8).
+- **Dec 3:** SWOT of Jenkins and GitHub Actions with measured facts; configuration walkthrough (T10, T9).
+- **Dec 4:** the manual chapter *Configuring and Running the DevOps Pipeline* drafted and built by Gitea Actions; run sheet; first timed rehearsal (T12, T11).
+- **Dec 5:** second rehearsal, fixes, both authors read the built chapter: **project complete and frozen**.
+- **Dec 6 to 13:** no new features; only fixes if a rehearsal finds something. The T2 issue is created a few days before the demo. **Dec 14:** live demonstration. **Dec 17:** last day to submit the report PDF (we aim to submit it after Dec 5 once checked).
 
 ## Working agreement
 - The new GitHub repository is the source of truth for the project; the planning files in this folder are kept in the assignments repository (GitHub `group project/`). Pull before push; edit only your own files; review each other's changes through pull requests on the new repository.
