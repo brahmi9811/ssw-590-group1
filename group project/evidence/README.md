@@ -8,3 +8,5 @@
 | 503 | `503-pyreverse-reverse-documentation-local-sd-2026-11-30.txt` | Local: `scripts/reverse_doc.sh` with pinned Pylint on f3f9a7c, 7 classes, module imports | T5 | Nov 30, 8:15 PM |
 | 504 | `504-pyreverse-class-diagram-f3f9a7c-sd-2026-11-30.png` | Class diagram from 503 | T5 | Nov 30, 8:15 PM |
 | 505 | `505-pyreverse-package-diagram-f3f9a7c-sd-2026-11-30.png` | Package diagram from 503 | T5 | Nov 30, 8:15 PM |
+| 550 | `550-project-server-created-bd-2026-11-30.txt` | Project server created by BD's script (t3.medium, `g1-project-sg` with 2 SSH rules, Elastic IP 35.153.84.26); read-only checks of the instance, Docker and DNS | T13 | Nov 30, evening |
+| 551 | `551-actions-run8-main-1.0.7-bd-2026-11-30.png` | GitHub Actions run #8 on `main` after PR #2 (rebase merge): TwinTrack 1.0.7, commit 9beac87, 16 tests pass, 1m 49s, 1 artifact | T6, T7, T3 | Nov 30, evening |

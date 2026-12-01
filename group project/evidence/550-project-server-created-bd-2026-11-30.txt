@@ -1,0 +1,40 @@
+Evidence 550 (BD), November 30, 2026, evening (New York): the final-project server created by BD with
+group project/bd-work/aws/create-project-server.ps1 (AWS CLI on BD's PC, us-east-1), and the checks that followed.
+Team SSH addresses are not shown (the script copies them from the assignments security group and prints only the count).
+
+--- BD's terminal (pasted by BD) ---
+PS E:\git-repos\ssw590\ssw-590-group1\group project\bd-work\aws> powershell -ExecutionPolicy Bypass -File .\create-project-server.ps1
+key saved: C:\Users\BRAHMI\.ssh\g1-project.pem
+security group: sg-0698e324fdbc00154 (SSH rules copied: 2)
+instance: i-08cd92f1471cd9579 (waiting until running)
+-------------------------
+|   DescribeInstances   |
++-----------------------+
+|  i-08cd92f1471cd9579  |
+|  t3.medium            |
+|  running              |
+|  35.153.84.26         |
++-----------------------+
+
+--- Read-only checks by the AI assistant (AWS CLI and SSH) ---
+$ aws ec2 describe-addresses --filters Name=tag:project,Values=ssw590-final --query "Addresses[].[PublicIp,AllocationId,InstanceId]"
+35.153.84.26    eipalloc-0a40a178b0ba06390    i-08cd92f1471cd9579
+
+$ ssh -i g1-project.pem ec2-user@35.153.84.26 "hostname; os-release; nproc; free -m; df -h /; docker --version; cloud-init status; groups"
+g1-project
+PRETTY_NAME="Amazon Linux 2023.12.20261127"
+2
+Mem:            3834         237        2760           0         835        3351
+/dev/nvme0n1p1   30G  2.3G   28G   8% /
+Docker version 25.0.14, build 0bab007
+status: done
+groups: ec2-user adm wheel systemd-journal docker (docker group id 993)
+docker compose: not installed yet (installed in the next step); docker buildx 0.12.2
+
+--- DNS (added by BD at Name.com), checked against 8.8.8.8 ---
+pipeline.ssw590-g1.tech -> 35.153.84.26
+load.ssw590-g1.tech     -> 35.153.84.26
+
+Configuration: t3.medium, AMI ami-0ba6f88277b01a779 (al2023-ami-2023.12.20261127.0-kernel-6.12-x86_64), 30 GB gp3 encrypted,
+IMDSv2 required, security group g1-project-sg (80 and 443 from anywhere, 22 from the two team addresses only), one Elastic IP,
+every resource tagged project=ssw590-final for the teardown.
