@@ -1,0 +1,147 @@
+% Chapter "Configuring and Running the DevOps Pipeline" -- SD's sections (first draft, November 30, 2026).
+% Sections 2, 3, 4, 6, 7 and 9 of report/OUTLINE.md, plus SD's GitHub Actions part of section 5.
+% BD assembles the chapter (head, sections 1, 5 Jenkins, 8, 10 to 13) around these regions.
+% Evidence files (SD 500-549) are in "group project/evidence/" and are copied to the manual's evidence/ folder with the same names.
+% \StatusPending marks every claim whose evidence does not exist yet; nothing is called PASS without a listing.
+% Repository of the project: https://github.com/brahmi9811/ssw590-g1-devops-pipeline (public).
+
+% ===== SD region: section 2, issue tracking (a) =====
+\section{Issue tracking (a)}\label{Section:pipelineIssues}
+\index{GitHub Issues}\index{issue tracking}
+\textbf{Owner:} SD. \textbf{Status:} the demo issue is drafted and is created on GitHub a few days before the demo, so that it is an existing issue on December~14 \StatusPending.
+
+\paragraph{Tool.} The project's issues live in GitHub Issues of the public repository \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}, next to the code they describe, so a commit message can close an issue with \texttt{closes \#<n>} and the issue page lists the commit.
+The earlier assignments track infrastructure work in Gitea issues (\ChapterRef{Gitea}); the project uses GitHub because the demo repository and both pipelines start from GitHub (decision D2).
+
+\paragraph{The demo issue.} Title: \emph{The task summary should show how many high-priority tasks are still open}. Body: the \texttt{/tasks} summary counts tasks by status only, and the team wants to see at a glance how many \texttt{HIGH} tasks are not done yet.
+Acceptance: \texttt{/tasks} returns \texttt{summary.open\_high}, a unit test covers it, and the architecture document mentions it. Issue number and link: \StatusPending.
+
+\paragraph{The comment posted live (demo step 1).} ``Starting this now: I'm adding \texttt{open\_high} (HIGH tasks not done) to \texttt{TaskBoard.summary()} and the API, a unit test for it, and one line in the architecture document. The pipeline will build, test and package it as the next version.''
+Evidence of the posted comment with its time: \StatusPending.
+
+% ===== SD region: section 3, source control (b) =====
+\section{Source control (b)}\label{Section:pipelineSourceControl}
+\index{Git}\index{GitHub}\index{pull request}
+\textbf{Owner:} SD. \textbf{Status:} development through reviewed pull requests done (\ListRef{500}); the demo commit \StatusPending.
+
+\paragraph{Repository and branches.} Git, hosted on GitHub. BD created the repository and added SD as a collaborator with write access. Each piece of work was a branch and a pull request reviewed by the other member and merged with \emph{Rebase and merge}, so \texttt{main} keeps a straight history:
+\href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/1}{pull request \#1} (SD, \texttt{sd/t1-layout}: the service, the tests, the scripts and the workflow) and \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/2}{pull request \#2} (BD, \texttt{bd/t6-jenkinsfile}: the Jenkins pipeline).
+While they were open, \texttt{main} required one approving review and the GitHub Actions check \texttt{pipeline}.
+
+\paragraph{Rules for the demo (decision D11).} After pull request \#2 the review and check requirement is removed, so the live demo is one direct push to \texttt{main} that starts GitHub Actions and, through the webhook, Jenkins. Force-pushes and deleting \texttt{main} stay blocked: a rewritten history would change the commit count and with it every version number (Section~\ref{Section:pipelineDeployment}).
+The branch \texttt{sd/t4-failing-test} is never merged (Section~\ref{Section:pipelineTesting}).
+
+\paragraph{The demo commit (demo step 2).} The change touches three files: one line in \texttt{TaskBoard.summary()} (\texttt{src/twintrack/board.py}), one test in \texttt{tests/test\_board.py} and one sentence under ``Workflow rules'' in \texttt{docs/architecture.tex}.
+Commit message: \texttt{Show open high-priority tasks in the summary (closes \#<issue>)}. The commit, its push and the closed issue: \StatusPending.
+
+% ===== SD region: section 4, forward documentation (c) =====
+\section{Architecture forward documentation (c)}\label{Section:pipelineForwardDoc}
+\index{LaTeX}\index{forward documentation}
+\textbf{Owner:} SD. \textbf{Status:} the document compiles in every GitHub Actions run (\ListRef{500}) \StatusPass; on Jenkins it is BD's evidence in the CI/CD section.
+
+\paragraph{What is compiled live.} The pipelines compile a short architecture document, \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/docs/architecture.tex}{\texttt{docs/architecture.tex}}, not this manual: it takes seconds instead of minutes, so the stage fits into a live run (decision D3).
+It describes the purpose, the four modules (\texttt{models}, \texttt{board}, \texttt{store}, \texttt{api}), the workflow rules and the HTTP interface, and it includes the two diagrams of Section~\ref{Section:pipelineReverseDoc}, which the pipeline draws just before.
+
+\paragraph{Version on the title page.} The document defines \texttt{\textbackslash TTversion}, \texttt{\textbackslash TTcommit} and \texttt{\textbackslash TTbuilder} with local defaults and then reads \texttt{build/version.tex} if it exists. Both pipelines write that file with three \texttt{\textbackslash renewcommand} lines, so the PDF's title page says, for example,
+``version 1.0.5 \ldots{} Built from commit \texttt{d436a82} by GitHub Actions run 3''. Both pipelines run the same command from the repository root:
+\begin{center}\texttt{latexmk -pdf -interaction=nonstopmode -halt-on-error -output-directory=build/docs docs/architecture.tex}\end{center}
+The PDF goes into the ZIP as \texttt{architecture-<version>.pdf} (Section~\ref{Section:pipelineDeployment}).
+
+\paragraph{TeX distributions.} GitHub Actions installs \texttt{latexmk}, \texttt{texlive-latex-recommended} and \texttt{texlive-latex-extra} from Ubuntu~24.04 on each run; the Jenkins agent image has the same packages. This manual itself is built as before by the manual repository's Gitea Actions workflow in the team's TeX Live image \texttt{group1/texlive-node:2026.09} (\ChapterRef{AutomatedBuild}).
+TeX Live is the distribution Overleaf runs, so a file that compiles here also compiles there.
+
+% ===== SD region: section 5, GitHub Actions part of the CI/CD tools (d) =====
+% BD: place this subsection inside section 5 (CI/CD tools), next to the Jenkins subsection; in this file it follows section 4 only for the test build.
+\subsection{GitHub Actions}\label{Section:pipelineGitHubActions}
+\index{GitHub Actions}
+\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main} (\ListRef{500}); the run of the demo push \StatusPending.
+
+The workflow \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/.github/workflows/pipeline.yml}{\texttt{.github/workflows/pipeline.yml}} has one job, \texttt{pipeline}, on a GitHub-hosted \texttt{ubuntu-24.04} runner. It starts on a push to \texttt{main}, on every pull request and by hand (\emph{Run workflow}).
+Its steps carry the Jenkins stage names in the same order: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; the steps \emph{Set up Python} and \emph{Test report} are GitHub-specific helpers. Each step calls the same repository script as the Jenkins stage of the same name, so the two tools differ only in where they run.
+\begin{itemize}[nosep]
+\item \textbf{Security:} the job's token may only read the repository, and no secret is used (\texttt{contents: read} is the only permission); the three actions are pinned by commit SHA (\texttt{actions/checkout} v7.0.1, \texttt{actions/setup-python} v7.1.0, \texttt{actions/upload-artifact} v7.0.2).
+\item \textbf{Checkout:} the full history (\texttt{fetch-depth: 0}), because the changelist is the commit count. On a pull request it checks out the branch's own commit rather than GitHub's temporary merge commit; the first run had built the merge commit and called version 1.0.3 ``1.0.4'', and the fix is shown in \ListRef{500}.
+\item \textbf{Visibility:} the Version step writes the version and the commit to the run page, and \emph{Test report} (which runs even when Test fails) adds a table with one row per test.
+\item \textbf{Output:} the ZIP is uploaded as the run's artifact \texttt{twintrack-<version>} and kept 30~days.
+\end{itemize}
+Runs on pull request \#1 took 1~min~41~s and 1~min~56~s from start to end, including the package installation (\ListRef{500}).
+
+% ===== SD region: section 6, testing (e) =====
+\section{Testing (e)}\label{Section:pipelineTesting}
+\index{unit test}\index{unittest}\index{JUnit report}
+\textbf{Owner:} SD. \textbf{Status:} 16 tests pass on \texttt{main}; the failing branch fails the Test stage and stops the pipeline (\ListRef{501}, \ListRef{502}) \StatusPass.
+
+\paragraph{Tests.} Sixteen \texttt{unittest} tests in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
+The runner \texttt{scripts/run\_tests.py} prints each test, a final line \texttt{TEST RESULT: PASS} or \texttt{FAIL} with the counts, writes a JUnit XML report to \texttt{build/test-results.xml} and exits with status~1 on any failure, which fails the stage in both tools.
+Jenkins shows the report with its \texttt{junit} step; GitHub Actions turns it into the table on the run page.
+
+\paragraph{Pass and fail.} On \texttt{main} (commit \texttt{f3f9a7c}, version 1.0.5) all 16 pass (\ListRef{502}). The branch \texttt{sd/t4-failing-test} changes one expected value, \texttt{"todo": 2} to \texttt{"todo": 3}, and is kept for the questions after the demo.
+Started by hand in GitHub Actions (run~\#7, November~30, 2026, 7:56~PM), the Test step failed with 1 of 16 failing; \emph{Test report} still ran; Reverse documentation, Compile LaTeX, Package and Archive were skipped, so no artifact exists for a failing commit (\ListRef{501}). The same branch gives the same failure locally (\ListRef{502}).
+
+% ===== SD region: section 7, deployment and artifact (f) =====
+\section{Deployment and artifact (f)}\label{Section:pipelineDeployment}
+\index{versioning}\index{artifact}\index{Docker image}
+\textbf{Owner:} SD. \textbf{Status:} versioning and both outputs work in GitHub Actions (\ListRef{500}); the ZIP contents and the health check of the version on \texttt{main} after pull request \#2 \StatusPending.
+
+\paragraph{The version \texttt{major.minor.changelist}.} \texttt{major.minor} is the file \texttt{VERSION} (\texttt{1.0}), changed only by hand in a reviewed commit. The changelist is the number of commits reachable from the built commit, \texttt{git rev-list -{}-count HEAD} (decision D4).
+\texttt{scripts/version.sh} prints the result and refuses a shallow clone, where the count would be wrong. The same commit therefore has the same version in GitHub Actions, in Jenkins and on a laptop, and every new commit on \texttt{main} raises the changelist by one.
+\begin{itemize}[nosep]
+\item Every rewrite of history changes the count; for that reason \texttt{main} blocks force-pushes, and the pull requests were merged with \emph{Rebase and merge}, which adds no merge commit.
+\item A pipeline must build the branch's own commit: GitHub's temporary merge commit for a pull request is one commit more and gave 1.0.4 for a commit that is 1.0.3 (\ListRef{500}). Jenkins builds only \texttt{main}, so it never sees such a commit.
+\end{itemize}
+
+\paragraph{The two outputs.} Both carry the same version (decision D5):
+\begin{itemize}[nosep]
+\item \textbf{ZIP} \texttt{twintrack-<version>.zip}, made by \texttt{scripts/package.sh}: the service source, \texttt{README.md} and \texttt{LICENSE}, \texttt{architecture-<version>.pdf}, the four diagram files, \texttt{test-results.xml}, \texttt{VERSION.txt} (version, full commit, build time, builder) and \texttt{SHA256SUMS} of all files.
+GitHub Actions keeps it as the run's artifact; Jenkins archives it with a fingerprint.
+\item \textbf{Container image} \texttt{twintrack:<version>}, built in the Build stage from the \texttt{Dockerfile}: the Python 3.13 slim base pinned by digest (the base reviewed in \ChapterRef{Delivery}), only the service source, a non-root user (10001) and a health check on \texttt{/health}. The service needs no package beyond the standard library.
+\end{itemize}
+After packaging, both pipelines start the image once and require \texttt{/health} to report exactly the pipeline's version; otherwise the stage fails. The ZIP listing, \texttt{VERSION.txt} and the health answer for the version on \texttt{main}: \StatusPending.
+
+% ===== SD region: section 9, reverse documentation (h, bonus) =====
+\section{Reverse documentation (h, bonus)}\label{Section:pipelineReverseDoc}
+\index{pyreverse}\index{Graphviz}\index{reverse documentation}
+\textbf{Owner:} SD. \textbf{Status:} diagrams drawn from the code in every run and included in the PDF and the ZIP (\ListRef{500}, \ListRef{503}) \StatusPass.
+
+\paragraph{Tool and configuration.} \texttt{pyreverse}, part of Pylint, reads \texttt{src/twintrack} and writes a class diagram and a package diagram; Graphviz's \texttt{dot} renders them (decision D6). The versions are pinned in \texttt{requirements-dev.txt} (Pylint 4.1.5, astroid 4.3.4); Graphviz comes from the runner or the agent image.
+\texttt{scripts/reverse\_doc.sh} runs \texttt{pyreverse -o png -p twintrack -A -S -d build/diagrams src/twintrack} and the same with \texttt{-o dot}, so each run keeps both the pictures and the textual graphs. \texttt{-A} and \texttt{-S} show all ancestors and associated classes.
+The stage runs before Compile LaTeX because the PDF includes the diagrams.
+
+\paragraph{Result.} On commit \texttt{f3f9a7c}, pyreverse analysed the five modules and drew seven classes (\ListRef{503}). The class diagram (\FigRef{504}) shows that \texttt{Task} uses \texttt{Priority} and \texttt{Status}, which the code declares only through type annotations; the package diagram (\FigRef{505}) shows that \texttt{api} depends on \texttt{board} and \texttt{models} and that nothing depends on \texttt{api}.
+Nobody draws or updates these figures: a change to the code changes them in the next run, as the demo commit will show \StatusPending.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/504-pyreverse-class-diagram-f3f9a7c-sd-2026-11-30.png}
+\caption{Class diagram generated by pyreverse from commit \texttt{f3f9a7c} (version 1.0.5).}
+\label{Fig:E504}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.6\linewidth]{evidence/505-pyreverse-package-diagram-f3f9a7c-sd-2026-11-30.png}
+\caption{Package diagram generated by pyreverse from commit \texttt{f3f9a7c}.}
+\label{Fig:E505}
+\end{figure}
+
+% ===== SD region: evidence listings (500-503) =====
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
+\caption{GitHub Actions runs \#1 and \#3 on pull request \#1: the merge-commit version and its fix (copied from the run pages, November~30, 2026).}
+\label{Listing:E500}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/501-actions-run7-failing-test-branch-sd-2026-11-30.txt}
+\caption{GitHub Actions run \#7 on \texttt{sd/t4-failing-test}: Test fails, later stages are skipped (November~30, 2026, 7:56~PM).}
+\label{Listing:E501}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/502-tests-pass-on-main-fail-on-t4-branch-local-sd-2026-11-30.txt}
+\caption{The tests on \texttt{main} (pass) and on \texttt{sd/t4-failing-test} (fail), run locally (November~30, 2026, 8:15~PM).}
+\label{Listing:E502}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/503-pyreverse-reverse-documentation-local-sd-2026-11-30.txt}
+\caption{\texttt{scripts/reverse\_doc.sh} on commit \texttt{f3f9a7c}, run locally with the pinned Pylint (November~30, 2026, 8:15~PM).}
+\label{Listing:E503}
+\end{longlisting}

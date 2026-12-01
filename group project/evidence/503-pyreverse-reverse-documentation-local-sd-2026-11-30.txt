@@ -1,0 +1,52 @@
+Local run on SD's Mac, November 30, 2026, 8:15 PM New York, commit f3f9a7c (main)
+pylint/pyreverse and astroid from requirements-dev.txt in a virtual environment; Graphviz 14.1.5
+
+$ cat requirements-dev.txt
+# Tools used only by the pipeline (not by the TwinTrack service, which uses the standard library only).
+# pyreverse is part of pylint; Graphviz (dot) comes from the operating system.
+pylint==4.1.5
+astroid==4.3.4
+$ cat scripts/reverse_doc.sh
+#!/usr/bin/env bash
+# Reverse architecture documentation (bonus): pyreverse (part of pylint) reads the source code in src/twintrack
+# and writes a class diagram and a package diagram; Graphviz renders them. The files go to build/diagrams/
+# and are used by the LaTeX document (docs/) and copied into the release ZIP.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=build/diagrams
+mkdir -p "$out"
+pyreverse --version | head -1
+dot -V 2>&1
+# -o png: render with Graphviz; -p: project name used in the file names; -A -S: show ancestors and associated classes
+pyreverse -o png -p twintrack -A -S -d "$out" src/twintrack
+pyreverse -o dot -p twintrack -A -S -d "$out" src/twintrack   # the textual graph, kept for review
+ls -l "$out"
+$ PATH=venv/bin:$PATH scripts/reverse_doc.sh
+pyreverse is included in pylint:
+dot - graphviz version 14.1.5 (20260411.2331)
+Format png is not supported natively. Pyreverse will try to generate it using Graphviz...
+Analysed 5 modules with a total of 9 imports
+Analysed 5 modules with a total of 9 imports
+total 200
+-rw-r--r--@ 1 sd wheel   2065 Nov 30 20:15 classes_twintrack.dot
+-rw-r--r--@ 1 sd wheel  64343 Nov 30 20:15 classes_twintrack.png
+-rw-r--r--@ 1 sd wheel   1153 Nov 30 20:15 packages_twintrack.dot
+-rw-r--r--@ 1 sd wheel  27350 Nov 30 20:15 packages_twintrack.png
+exit status 0
+$ ls -l build/diagrams
+2065 classes_twintrack.dot
+64343 classes_twintrack.png
+1153 packages_twintrack.dot
+27350 packages_twintrack.png
+$ classes drawn in build/diagrams/classes_twintrack.dot
+JsonStore Member Priority Status Task TaskBoard TransitionError 
+$ arrows in build/diagrams/packages_twintrack.dot (module imports)
+twintrack -> twintrack.api 
+twintrack -> twintrack.board 
+twintrack -> twintrack.models 
+twintrack -> twintrack.store 
+twintrack.api -> twintrack.board 
+twintrack.api -> twintrack.models 
+twintrack.board -> twintrack.models 
+twintrack.store -> twintrack.board 
+twintrack.store -> twintrack.models 

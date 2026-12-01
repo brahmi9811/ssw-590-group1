@@ -1,0 +1,26 @@
+GitHub Actions, workflow "TwinTrack pipeline" (.github/workflows/pipeline.yml), job "pipeline"
+Repository brahmi9811/ssw590-g1-devops-pipeline, pull request #1 (branch sd/t1-layout)
+Copied from the run pages on November 30, 2026 (times New York, from the pages' datetime attributes)
+
+Run #1  https://github.com/brahmi9811/ssw590-g1-devops-pipeline/actions/runs/46543194457
+  Triggered via pull request (opened)   2026-11-30 7:12 PM
+  Status Success   Total duration 1m 41s
+  Summary: TwinTrack 1.0.4 (commit 664105d)
+  Tests: PASS, 16 run, 0 failed, 0 errors
+  Artifact: twintrack-1.0.4
+  Steps: Set up job, Checkout, Version, Set up Python, Build, Test, Test report,
+         Reverse documentation, Compile LaTeX, Package, Archive -- all success
+  Branch head was 3269155 (local: scripts/version.sh = 1.0.3).
+  664105d is GitHub's temporary merge commit of the PR into main (one extra commit -> 1.0.4).
+
+Fix 1 (commit 0bfb1f1): actions/checkout gets  ref: ${{ github.event.pull_request.head.sha || github.sha }}
+Fix 2 (commit d436a82): the summary and the PDF take the commit from  git rev-parse --short=7 HEAD  instead of GITHUB_SHA
+
+Run #3  https://github.com/brahmi9811/ssw590-g1-devops-pipeline/actions/runs/46543967644
+  Triggered via pull request (synchronize)   2026-11-30 7:17 PM
+  Status Success   Total duration 1m 56s
+  Summary: TwinTrack 1.0.5 (commit d436a82)
+  Tests: PASS, 16 run, 0 failed, 0 errors
+  Artifact: twintrack-1.0.5 (275 KB)
+  Steps: all success (same list as run #1)
+  Local check on the same commit:  scripts/version.sh -> 1.0.5,  git rev-parse --short=7 HEAD -> d436a82

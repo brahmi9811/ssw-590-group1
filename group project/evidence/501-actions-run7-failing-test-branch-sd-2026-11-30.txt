@@ -1,0 +1,31 @@
+GitHub Actions, workflow "TwinTrack pipeline", job "pipeline", started with "Run workflow" (workflow_dispatch)
+on branch sd/t4-failing-test (one deliberately wrong assertion; never merged)
+Copied from the run page on November 30, 2026 (time New York)
+
+Run #7  https://github.com/brahmi9811/ssw590-g1-devops-pipeline/actions/runs/46549336820
+  Triggered via workflow_dispatch   2026-11-30 7:56 PM
+  Status Failure   Total duration 12s
+  Summary: TwinTrack 1.0.6 (commit 22f8eba)
+  Tests: FAIL, 16 run, 1 failed, 0 errors
+  Failed test: TaskBoardTests.test_summary_counts_each_status
+  Artifacts: none
+
+  Step                    Conclusion
+  Set up job              success
+  Checkout                success
+  Version                 success
+  Set up Python           success
+  Build                   success
+  Test                    failure
+  Test report             success   (if: always(), writes the table to the run page)
+  Reverse documentation   skipped
+  Compile LaTeX           skipped
+  Package                 skipped
+  Archive                 skipped
+  Post Set up Python      skipped
+  Post Checkout           success
+  Complete job            success
+
+The change on the branch (commit 22f8eba, tests/test_board.py line 23):
+-        self.assertEqual(self.board.summary(), {"todo": 2, "in_progress": 1, "done": 0})
++        self.assertEqual(self.board.summary(), {"todo": 3, "in_progress": 1, "done": 0})  # deliberately wrong (T4 demo): there are only 2 open tasks

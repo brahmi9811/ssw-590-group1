@@ -1,0 +1,77 @@
+Local run on SD's Mac, November 30, 2026, 8:15 PM New York; Python 3.13.7
+
+$ git log -1 --format='%h %s'   (branch main)
+f3f9a7c Show the checked-out commit in the summary and the PDF, not the merge commit
+$ scripts/version.sh
+1.0.5
+$ python3 scripts/run_tests.py build/test-results.xml
+test_bad_input_gives_400_and_unknown_task_404 (tests.test_api.ApiTests.test_bad_input_gives_400_and_unknown_task_404) ... ok
+test_create_assign_and_move_a_task (tests.test_api.ApiTests.test_create_assign_and_move_a_task) ... ok
+test_health_reports_the_version (tests.test_api.ApiTests.test_health_reports_the_version) ... ok
+test_unknown_route_is_404 (tests.test_api.ApiTests.test_unknown_route_is_404) ... ok
+test_ids_are_sequential (tests.test_board.TaskBoardTests.test_ids_are_sequential) ... ok
+test_summary_counts_each_status (tests.test_board.TaskBoardTests.test_summary_counts_each_status) ... ok
+test_tasks_are_listed_by_priority (tests.test_board.TaskBoardTests.test_tasks_are_listed_by_priority) ... ok
+test_unknown_task_raises_key_error (tests.test_board.TaskBoardTests.test_unknown_task_raises_key_error) ... ok
+test_empty_title_is_rejected (tests.test_models.TaskWorkflowTests.test_empty_title_is_rejected) ... ok
+test_full_workflow_is_recorded (tests.test_models.TaskWorkflowTests.test_full_workflow_is_recorded) ... ok
+test_member_email_is_checked (tests.test_models.TaskWorkflowTests.test_member_email_is_checked) ... ok
+test_new_task_starts_in_todo (tests.test_models.TaskWorkflowTests.test_new_task_starts_in_todo) ... ok
+test_task_needs_an_assignee_to_start (tests.test_models.TaskWorkflowTests.test_task_needs_an_assignee_to_start) ... ok
+test_todo_cannot_jump_to_done (tests.test_models.TaskWorkflowTests.test_todo_cannot_jump_to_done) ... ok
+test_missing_file_gives_an_empty_board (tests.test_store.JsonStoreTests.test_missing_file_gives_an_empty_board) ... ok
+test_round_trip_keeps_tasks_and_next_id (tests.test_store.JsonStoreTests.test_round_trip_keeps_tasks_and_next_id) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.001s
+
+OK
+TEST RESULT: PASS (16 run, 0 failed, 0 errors); report build/test-results.xml
+exit status 0
+$ head -c 300 build/test-results.xml
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="twintrack" tests="16" failures="0" errors="0" skipped="0"><testcase classname="tests.test_api.ApiTests" name="test_bad_input_gives_400_and_unknown_task_404" time="0.0002" /><testcase classname="tests.test_api.ApiTests" name="test_create_assign_
+
+$ git checkout sd/t4-failing-test && git log -1 --format='%h %s'
+22f8eba Deliberately wrong assertion to show a failing Test stage (T4 demo branch, never merge)
+$ scripts/version.sh
+1.0.6
+$ python3 scripts/run_tests.py build/test-results.xml
+test_bad_input_gives_400_and_unknown_task_404 (tests.test_api.ApiTests.test_bad_input_gives_400_and_unknown_task_404) ... ok
+test_create_assign_and_move_a_task (tests.test_api.ApiTests.test_create_assign_and_move_a_task) ... ok
+test_health_reports_the_version (tests.test_api.ApiTests.test_health_reports_the_version) ... ok
+test_unknown_route_is_404 (tests.test_api.ApiTests.test_unknown_route_is_404) ... ok
+test_ids_are_sequential (tests.test_board.TaskBoardTests.test_ids_are_sequential) ... ok
+test_summary_counts_each_status (tests.test_board.TaskBoardTests.test_summary_counts_each_status) ... FAIL
+test_tasks_are_listed_by_priority (tests.test_board.TaskBoardTests.test_tasks_are_listed_by_priority) ... ok
+test_unknown_task_raises_key_error (tests.test_board.TaskBoardTests.test_unknown_task_raises_key_error) ... ok
+test_empty_title_is_rejected (tests.test_models.TaskWorkflowTests.test_empty_title_is_rejected) ... ok
+test_full_workflow_is_recorded (tests.test_models.TaskWorkflowTests.test_full_workflow_is_recorded) ... ok
+test_member_email_is_checked (tests.test_models.TaskWorkflowTests.test_member_email_is_checked) ... ok
+test_new_task_starts_in_todo (tests.test_models.TaskWorkflowTests.test_new_task_starts_in_todo) ... ok
+test_task_needs_an_assignee_to_start (tests.test_models.TaskWorkflowTests.test_task_needs_an_assignee_to_start) ... ok
+test_todo_cannot_jump_to_done (tests.test_models.TaskWorkflowTests.test_todo_cannot_jump_to_done) ... ok
+test_missing_file_gives_an_empty_board (tests.test_store.JsonStoreTests.test_missing_file_gives_an_empty_board) ... ok
+test_round_trip_keeps_tasks_and_next_id (tests.test_store.JsonStoreTests.test_round_trip_keeps_tasks_and_next_id) ... ok
+
+======================================================================
+FAIL: test_summary_counts_each_status (tests.test_board.TaskBoardTests.test_summary_counts_each_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/test_board.py", line 23, in test_summary_counts_each_status
+    self.assertEqual(self.board.summary(), {"todo": 3, "in_progress": 1, "done": 0})  # deliberately wrong (T4 demo): there are only 2 open tasks
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'todo': 2, 'in_progress': 1, 'done': 0} != {'todo': 3, 'in_progress': 1, 'done': 0}
+- {'done': 0, 'in_progress': 1, 'todo': 2}
+?                                       ^
+
++ {'done': 0, 'in_progress': 1, 'todo': 3}
+?                                       ^
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.002s
+
+FAILED (failures=1)
+TEST RESULT: FAIL (16 run, 1 failed, 0 errors); report build/test-results.xml
+exit status 1
