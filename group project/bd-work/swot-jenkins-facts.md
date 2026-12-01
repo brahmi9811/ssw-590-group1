@@ -1,0 +1,44 @@
+# Jenkins facts for the SWOT (BD), measured the same way as SD's GitHub Actions facts (evidence 507)
+
+Every number comes from a log, an API or a file; nothing is estimated unless marked. Times in New York.
+
+## Setup time (wall clock, Nov 30, 2026)
+| Step | Time | Source |
+|---|---|---|
+| Instance launched | 7:20 PM (00:20:15 UTC Dec 1) | AWS `LaunchTime` of i-08cd92f1471cd9579 |
+| Files copied to the server | 9:18 PM | evidence 552 (server clock 02:18 UTC) |
+| Stack up, both certificates | ~10:00 PM | evidence 553 (certificate notBefore 03:01 UTC) |
+| Agent connected | 11:21 PM | evidence 556 (agent log 4:21 AM UTC) |
+| **Instance to working agent** | **about 4 h 01 min** | the two timestamps above; includes three problems met and fixed (553) and breaks; not counting the files prepared on Nov 20 and Nov 30 (Compose, Caddyfile, agent image, Jenkinsfile) |
+
+GitHub Actions needed no server: the workflow ran the first time it was pushed (SD, evidence 500).
+
+## Problems met only because we host Jenkins (maintenance cost)
+1. Compose v5 needs buildx >= 0.17; the OS ships 0.12.2 (553).
+2. Windows `scp` produced world-writable folders on the server (552).
+3. No stage view in `workflow-aggregator`; Pipeline Graph View added and every plugin version pinned for Jenkins 2.580.2 (75 plugins resolved).
+4. No swap on a 4 GB instance; Jenkins flags it (557).
+5. A crawler reached the new HTTPS name within seconds of the certificate being issued (553): the server is exposed to the internet the moment it exists.
+
+## Pipeline code size
+| File | Lines | Non-blank, non-comment | Source |
+|---|---|---|---|
+| `Jenkinsfile` | 142 | 118 | SD's count in evidence 507 |
+| `.github/workflows/pipeline.yml` | 101 | 83 | evidence 507 |
+Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddyfile`, `jenkins/Dockerfile`, `plugins.txt`, `agent/Dockerfile`, the setup scripts (counted when `deploy/` moves into the project repository).
+
+## Run times
+| Build | Commit | Version | Duration | Trigger | Source |
+|---|---|---|---|---|---|
+| [PENDING first build] | | | | | |
+
+## Cost
+| Item | Amount | Source |
+|---|---|---|
+| t3.medium + 30 GB gp3 + Elastic IP | [PENDING: AWS Billing after a few days] | Billing console |
+| GitHub Actions | 0 billable minutes (public repository) | SD, evidence 507; BD's usage screenshot [PENDING] |
+
+## Security facts
+- Plugin warnings shown by Jenkins after setup: [PENDING: Manage Jenkins page]
+- The agent mounts the host Docker socket (root-equivalent); only this repository's `main` is built, never pull requests from forks.
+- Jenkins and Grafana answer only the two team addresses; the public sees the login page and the webhook path (Caddyfile).
