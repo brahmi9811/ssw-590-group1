@@ -1,4 +1,4 @@
-# Decisions (D1 to D10) and the decision log
+# Decisions (D1 to D11) and the decision log
 
 "Decided" means BD and SD decided it (the split and roles were checked together; the tool pair and the other items on Nov 17 and 18); "later" means we leave it open on purpose and the default applies if nothing else is said. Nothing is built on an open decision that blocks it.
 
@@ -13,10 +13,11 @@
 | D7 | **The two tools for the SWOT** | Jenkins and GitHub Actions; Jenkins and Gitea Actions | **Decided: Jenkins and GitHub Actions**, as in the submitted proposal. An earlier draft recommended Gitea Actions; that was a drift and is withdrawn. Gitea Actions is cited only as a close relative. | both |
 | D8 | **Where the pipeline runs and where the load is shown** | the assignments server; a new server | **Decided: a new, separate AWS server** for the project (`ENVIRONMENT.md`). Assignments 6 to 9 keep their own infrastructure. | BD |
 | D9 | **Cloud load demonstration** | Grafana panels with a short refresh; `htop` or `docker stats` beside it; both | **Later;** default: both, rehearsed to see the real picture before changing any scrape interval (Prometheus samples every 30 s). | BD |
-| D10 | **The final report** | a chapter in the assignments manual; a separate document that follows the manual | **Open until the instructor answers.** Preference: a separate document following the manual's structure and template, with the required chapter title *Configuring and Running the DevOps Pipeline*, built by the pipeline from `report/`. BD will record the answer here after confirming with the professor. | both |
+| D10 | **The final report** | a chapter in the assignments manual; a separate document that follows the manual | **Decided (Nov 30, professor's answer, reported by BD): a new chapter in our existing IT manual** (`group1-manual` on Gitea), titled *Configuring and Running the DevOps Pipeline*, built by the manual's Gitea Actions workflow like Assignments 5 to 9, with a new Document History row. No separate report document and no `report/` folder in the project repository. | both |
+| D11 | **Branch protection on `main` of the project repository** | keep the PR + 1 review + `pipeline` check; remove it | **Decided (Nov 30, BD): remove it after PR #2 is merged**, so the live demo is one direct push to `main` that starts GitHub Actions and, by webhook, Jenkins (D1; Canvas step 2 "push the change to source control"). Development until then used reviewed pull requests (#1, #2); the report states both. Pushes stay normal (no force-push); each of us still asks the other to look at a change before pushing outside the demo. | BD |
 
 ## Open questions for the instructor
-1. The Canvas text says "Add a chapter describing your DevOps project". Does a separate final-project document, built with the manual's template and containing that chapter, satisfy it, or must it be added to our existing manual?
+1. ~~Separate document or a chapter in our manual?~~ **Answered Nov 30: a new chapter in the existing manual** (D10).
 2. The demo is on Dec 14 while Canvas shows Dec 7 as the due date: what must be submitted by Dec 7, if anything?
 3. The report rubric lists nine rows of 10 points (90) but the text says 100 points plus 10 bonus. Which is right?
 4. Are Gitea (our assignments) and a new GitHub repository for the demo both fine, with GitHub as the demo's source control?
@@ -32,3 +33,5 @@
 | 2026-11-18 | D10: preference for a separate report document following the manual; **decision pending the professor's answer** (BD will tell us) | BD | Open question 1 for the instructor. |
 | 2026-11-18 | Demo planning date: Dec 7 (internal deadline); the live demo is Dec 14 | BD | Report due Dec 17. |
 | 2026-11-18 | D3, D4, D5, D6, D9 decided later | BD | Defaults apply. |
+| 2026-11-30 | D10: the report is **a new chapter in our existing manual** (professor's answer) | professor, reported by BD | Built by the manual's Gitea Actions workflow; the assignments server (Gitea) must keep running until Dec 17. |
+| 2026-11-30 | D11: branch protection on the project `main` **removed after PR #2**, for a one-push demo | BD | PR #1 and #2 were reviewed; the change is recorded in the report. |

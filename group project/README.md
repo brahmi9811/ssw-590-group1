@@ -15,7 +15,8 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 - The two tools for the SWOT are **Jenkins and GitHub Actions**, as in the proposal.
 - The demo lives in a **small new GitHub repository**, separate from the assignments repository. The issue, the commit and the push happen on GitHub; **GitHub Actions** starts there and **Jenkins** on our own AWS server starts from the same push through a GitHub webhook.
 - The project gets its **own new AWS server**, separate from the assignments server (Assignments 6 to 9 stay untouched). See `ENVIRONMENT.md`.
-- The final report: the preference is a **separate document** that follows the manual's structure and template, not a chapter of the assignments manual (the chapter keeps the required title). **Pending the professor's answer;** BD will tell us (open question 1 in `DECISIONS.md`).
+- The final report: **a new chapter in our existing manual** (professor's answer, Nov 30; D10), built by the manual's Gitea Actions workflow.
+- Branch protection on the project `main` is removed after PR #2 so the demo is one push (D11, Nov 30).
 - Roles are revised from the proposal (it was a baseline): the split in `TASKS.md`, checked together and agreed.
 - Smaller choices (changelist rule, artifact format, LaTeX document size, bonus scope) are decided later; defaults are in `DECISIONS.md`.
 
@@ -43,7 +44,7 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 | **Not built yet** | | the GitHub repository, the GitHub Actions workflow, the GitHub webhook to Jenkins, the new server, the reverse-documentation step, the `major.minor.changelist` scheme, a rehearsed load view, the SWOT of Jenkins and GitHub Actions, the report |
 
 ## Approach
-- **New repository on GitHub** (public recommended: unlimited Actions minutes and easy grading, holding only synthetic code; name proposal `ssw590-g1-devops-pipeline`): `src/` (a small Python service with a few classes so the diagrams mean something), `tests/`, `docs/` (a small LaTeX architecture document), `report/` (the final report, built by the pipeline), `.github/workflows/pipeline.yml`, `Jenkinsfile`, `Dockerfile`, `VERSION`, `scripts/`, `deploy/` (the new server's non-secret configuration: Compose, Caddyfile, `prometheus.yml`, Grafana dashboard).
+- **New repository on GitHub** (public recommended: unlimited Actions minutes and easy grading, holding only synthetic code; name proposal `ssw590-g1-devops-pipeline`): `src/` (a small Python service with a few classes so the diagrams mean something), `tests/`, `docs/` (a small LaTeX architecture document), `.github/workflows/pipeline.yml`, `Jenkinsfile`, `Dockerfile`, `VERSION`, `scripts/`, `deploy/` (the new server's non-secret configuration: Compose, Caddyfile, `prometheus.yml`, Grafana dashboard).
 - **One set of stages** in both tools, with identical names, in SD's order of Nov 30: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive.
 - **Version** `major.minor` from `VERSION` plus a changelist from the commit being built, for example `1.0.245` (rule decided later; recommendation in D4).
 - **New AWS server** (`ENVIRONMENT.md`): Docker, Caddy (HTTPS), Jenkins with an agent, Prometheus, Grafana, Node Exporter, a TeX Live image; built after Assignment 8 is submitted; budget alert first; stopped or destroyed after grading.
@@ -66,4 +67,4 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 - Evidence numbering: **SD 500-549, BD 550-599**, index in `evidence/README.md`.
 
 ## Files in this folder
-`README.md` · `TASKS.md` (tasks T1 to T14) · `DECISIONS.md` (D1 to D10 and the decision log) · `ENVIRONMENT.md` (the new server and repositories) · `Brahmi.md`, `Sakshi.md` · `report/OUTLINE.md` · `evidence/README.md` · `CANVAS.md` · `devopsAssignment-1.pdf`.
+`README.md` · `TASKS.md` (tasks T1 to T14) · `DECISIONS.md` (D1 to D11 and the decision log) · `ENVIRONMENT.md` (the new server and repositories) · `Brahmi.md`, `Sakshi.md` · `report/OUTLINE.md` · `evidence/README.md` · `CANVAS.md` · `devopsAssignment-1.pdf`.

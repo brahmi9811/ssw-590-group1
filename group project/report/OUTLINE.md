@@ -1,6 +1,6 @@
 # Final report: Configuring and Running the DevOps Pipeline (due Thu Dec 17, 2026)
 
-Preferably a **separate document** (decision D10, pending the professor's answer) that follows the structure and template of our manual (the course DevOpsTemplate: one chapter file per chapter, glossary, index, document history, citations) and lives in `report/` of the new GitHub repository, so the pipeline builds it (docs as code). It contains the chapter titled exactly **Configuring and Running the DevOps Pipeline**; whether a separate PDF satisfies the Canvas wording "Add a chapter" is open question 1 for the instructor.
+**Decided Nov 30 (D10, the professor's answer): a new chapter in our existing IT manual** (`group1-manual` on Gitea), titled exactly **Configuring and Running the DevOps Pipeline**, written in the manual's conventions (chapter file, `\ChapterRef`, `\ListRef`/`\FigRef` evidence, glossary, index, citations), with a new Document History row and an AI prompt log record, built by the manual's Gitea Actions workflow into the official PDF that is submitted. The sections below become sections of that chapter; front matter, bibliography and glossary are the manual's own.
 Placeholders are marked `[PENDING]` until the run exists, and nothing is called PASS without evidence. The update history and clickable links are part of the rubric (row R9).
 
 | Section | Content | Rubric | Writer |

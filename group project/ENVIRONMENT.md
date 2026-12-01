@@ -24,7 +24,7 @@ The assignments server runs Gitea, Jenkins, Caddy, monitoring and the Assignment
 |---|---|
 | Name | `ssw590-g1-devops-pipeline` (to confirm) under BD's account, with SD as collaborator; public so Actions minutes are unlimited and the instructor can open it without an invitation |
 | Contents | no secrets, only synthetic code and configuration; the demo issue, commits and workflow runs are the demonstration |
-| Layout | `src/` (a small Python service with a few classes), `tests/`, `docs/` (a small LaTeX architecture document), `report/` (the final report), `.github/workflows/pipeline.yml`, `Jenkinsfile`, `Dockerfile`, `VERSION`, `scripts/` (`version.sh`, `package.sh`), `deploy/` |
+| Layout | `src/` (a small Python service with a few classes), `tests/`, `docs/` (a small LaTeX architecture document), `.github/workflows/pipeline.yml`, `Jenkinsfile`, `Dockerfile`, `VERSION`, `scripts/` (`version.sh`, `package.sh`), `deploy/` |
 | Branch rule | `main` protected, changes by pull request with the other person's review, as in our assignments |
 | Secrets in GitHub | only what the workflow needs (none for the ZIP build; a registry token only if an image is pushed); never in the repository |
 
