@@ -78,8 +78,9 @@ Finished: SUCCESS
 Notes (AI assistant):
 - Same version as GitHub Actions run #8 for the same commit: 1.0.7 from 9beac87 (evidence 551).
 - The build was queued at 11:58:12 PM and its first step ran at 11:59:15 PM; the stages themselves took 17 s
-  (11:59:15 to 11:59:32). Jenkins reports 1 min 19 s for the whole build, which includes that wait: the three builds were
-  started within the same minute and the job allows one build at a time (disableConcurrentBuilds) on one executor.
+  (11:59:15 to 11:59:32). Jenkins reports 1 min 19 s for the whole build, which includes a 63 s wait ("Waiting for next
+  available executor on 'build-agent'"). Build #1 had no build ahead of it, so this wait is not queueing behind #2 or #3;
+  its cause is not yet known and is checked against the times of builds #2 and #3.
 - Unlike GitHub Actions (about 82 of 104 s installing tools, evidence 507), the Jenkins agent has every tool in its image,
   so no stage installs anything except Pylint into a venv (2 s).
 - The ZIP's checksum differs from the Actions artifact by design: VERSION.txt records the build time and the builder.

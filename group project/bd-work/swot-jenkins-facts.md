@@ -30,7 +30,7 @@ Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddy
 ## Run times
 | Build | Commit | Version | Duration | Trigger | Source |
 |---|---|---|---|---|---|
-| #1 | 9beac87 | 1.0.7 | 1 min 19 s total; stages 17 s (11:59:15 to 11:59:32), the rest queued behind the agent's single executor | Build Now | evidence 562, 564 |
+| #1 | 9beac87 | 1.0.7 | 1 min 19 s total; stages 17 s (11:59:15 to 11:59:32); 63 s waiting for the agent's executor before the first step (cause being checked) | Build Now | evidence 562, 564 |
 | #2 | 9beac87 | 1.0.7 | [PENDING: Build Time Trend] | Build Now | evidence 565 |
 | #3 | 9beac87 | 1.0.7 | [PENDING: Build Time Trend] | Build Now | evidence 565 |
 

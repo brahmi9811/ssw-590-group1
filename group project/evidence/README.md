@@ -20,7 +20,7 @@
 | 559 | `559-jenkins-setup-time-bd-2026-11-30.txt` | Setup time: instance launch 7:20:15 PM (AWS LaunchTime) to agent connected 11:21:09 PM (agent log) = 4 h 00 min 54 s, with what is and is not included | T10 | Nov 30 |
 | 560 | `560-swap-2gb-added-bd-2026-11-30.txt` | 2 GB swap added (Jenkins flagged 0 B swap); idle memory 1.3 GB used of 3.8 GB, 2.25 GB available | T13 | Nov 30, ~11:50 PM |
 | 561 | `561-jenkins-nodes-swap-2gib-bd-2026-11-30.png` | Nodes page after the swap: `build-agent` and Built-In Node show 2.00 GiB free swap, no warning; 21.79 GiB free disk | T13 | Nov 30, ~11:55 PM |
-| 562 | `562-jenkins-build1-console-bd-2026-11-30.txt` | Jenkins build #1 console: 1.0.7 from 9beac87 (same as Actions run #8), 16 tests pass, diagrams, PDF, ZIP, health check 1.0.7, artifact archived; stages 17 s, queue wait explained | T6, T3 | Nov 30, 11:58 PM |
+| 562 | `562-jenkins-build1-console-bd-2026-11-30.txt` | Jenkins build #1 console: 1.0.7 from 9beac87 (same as Actions run #8), 16 tests pass, diagrams, PDF, ZIP, health check 1.0.7, artifact archived; stages 17 s, a 63 s wait for the executor before the first step (cause being checked) | T6, T3 | Nov 30, 11:58 PM |
 | 563 | `563-jenkins-build1-stages-graph-bd-2026-11-30.png` | Pipeline Graph View of build #1: Checkout, Version, Build, Test, Reverse documentation and the rest, all green; description "commit 9beac87" | T6 | Nov 30, ~midnight |
 | 564 | `564-jenkins-build1-page-artifact-tests-bd-2026-11-30.png` | Build #1 page: `twintrack-1.0.7.zip` (275.18 KiB), revision 9beac87, Tests (no failures), took 1 min 19 s | T6 | Nov 30, ~midnight |
 | 565 | `565-jenkins-builds-1-3-same-commit-bd-2026-11-30.png` | Job page: builds #1, #2, #3, all 1.0.7, commit 9beac87, green | T6, T10 | Nov 30, ~midnight |
