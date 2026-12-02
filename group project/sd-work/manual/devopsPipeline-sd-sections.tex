@@ -82,7 +82,7 @@ Started by hand in GitHub Actions (run~\#7, November~30, 2026, 7:56~PM), the Tes
 % ===== SD region: section 7, deployment and artifact (f) =====
 \section{Deployment and artifact (f)}\label{Section:pipelineDeployment}
 \index{versioning}\index{artifact}\index{Docker image}
-\textbf{Owner:} SD. \textbf{Status:} version 1.0.7 on \texttt{main} built, packaged, started and archived by GitHub Actions run~\#8 (\ListRef{506}, \ListRef{551}) \StatusPass; Jenkins: BD's evidence.
+\textbf{Owner:} SD. \textbf{Status:} version 1.0.7 on \texttt{main} built, packaged, started and archived by GitHub Actions run~\#8 (\ListRef{506}, \ListRef{551}) and by Jenkins builds \#1 to \#3 from the same commit (\ListRef{562}, \ListRef{565}) \StatusPass.
 
 \paragraph{The version \texttt{major.minor.changelist}.} \texttt{major.minor} is the file \texttt{VERSION} (\texttt{1.0}), changed only by hand in a reviewed commit. The changelist is the number of commits reachable from the built commit, \texttt{git rev-list -{}-count HEAD} (decision D4).
 \texttt{scripts/version.sh} prints the result and refuses a shallow clone, where the count would be wrong. The same commit therefore has the same version in GitHub Actions, in Jenkins and on a laptop, and every new commit on \texttt{main} raises the changelist by one.
@@ -101,6 +101,7 @@ After packaging, both pipelines start the image once and require \texttt{/health
 
 \paragraph{Version 1.0.7.} Pull request \#2 was merged as two commits on top of the five of \texttt{main}, so \texttt{main} became commit \texttt{9beac87} with seven commits: version 1.0.7, on the laptop and in run~\#8 alike. The run's ZIP \texttt{twintrack-1.0.7.zip} (282{,}395 bytes) holds the 19 entries listed in \ListRef{506}, among them \texttt{architecture-1.0.7.pdf}, the four diagram files, the test report, \texttt{VERSION.txt} and \texttt{SHA256SUMS}.
 The image \texttt{twintrack:1.0.7} answered \texttt{\{"status": "ok", "version": "1.0.7"\}}; the first of the up to 20 attempts came before the service listened and was reset, the loop retried, and the comparison passed. The artifact \texttt{twintrack-1.0.7} was uploaded with SHA-256 \texttt{265065e8\ldots 82ef4} and is kept 30~days.
+Jenkins built the same commit three times, each as 1.0.7 with the health check passing, and archived \texttt{twintrack-1.0.7.zip} (\ListRef{562}, \ListRef{565}). The ZIPs of the two tools share the name, the version and the file list but not the checksum, by design: \texttt{VERSION.txt} records the build time and the builder (for example \texttt{github-actions-run-8} or \texttt{jenkins-build-1}), so \texttt{SHA256SUMS} and the archive differ between tools and between runs, while the source inside comes from the same commit.
 
 % ===== SD region: section 9, reverse documentation (h, bonus) =====
 \section{Reverse documentation (h, bonus)}\label{Section:pipelineReverseDoc}
@@ -142,16 +143,17 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \endlastfoot
 \textbf{Strengths}\par
 \begin{itemize}[nosep,leftmargin=*]
-\item No server, plugin, credential or webhook to set up: the workflow ran on the first push of pull request~\#1 (\ListRef{500}). BD's Jenkins took about 4~hours from instance launch to a connected agent.
+\item No server, plugin, credential or webhook to set up: the workflow ran on the first push of pull request~\#1 (\ListRef{500}). Jenkins needed 4~h~01~min from instance launch to a connected agent (\ListRef{559}).
 \item Built into pull requests: the job \texttt{pipeline} became the required check, and each run page shows the version and a test table.
-\item Free at our scale: 0 billable minutes in all eight runs, because the repository is public (\ListRef{507}).
+\item Free at our scale: 14 Linux minutes used, \$0.08 at list price, billed \$0 because the repository is public (\ListRef{558}); the API reports zero billable time for every run (\ListRef{507}). Jenkins needs an always-on server.
+\item Patching is GitHub's job: the runners and the service are updated without team time, while Jenkins 2.580.2 and its plugins are ours to keep current.
 \item A fresh, clean runner every time, so no state is left over between runs.
 \item Small configuration: 101 lines, 83 without comments; the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
 \end{itemize}
 &
 \textbf{Weaknesses}\par
 \begin{itemize}[nosep,leftmargin=*]
-\item Each run reinstalls its tools: about 82 of 104~s in run~\#8 (\ListRef{506}).
+\item Slower on the same commit: each run reinstalls its tools, about 82 of 104~s in run~\#8 (\ListRef{506}). Jenkins built commit \texttt{9beac87} in 79, 61 and 41~s (mean 60.3~s) against a mean of 105.5~s here, because its agent image already holds the tools; its stages took 17~s in build~\#1 (\ListRef{562}, \ListRef{566}).
 \item Defaults can surprise: a pull request builds a temporary merge commit, which raised the version by one until the checkout was changed (\ListRef{500}).
 \item The runner is GitHub's machine: its load cannot be shown in our Grafana, so the cloud-load part of the demo uses Jenkins on our server.
 \item Free minutes apply to public repositories; a private repository would pay per minute (not measured here).
@@ -173,7 +175,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \item The hosted runner image changes over time, so a package version can change between runs without a commit.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Minutes used: 0 billable. Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\ListRef{566}). Minutes used: 14, billed \$0 (\ListRef{558}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
 \end{tabularx}
 }
 
