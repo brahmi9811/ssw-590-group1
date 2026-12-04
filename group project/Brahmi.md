@@ -21,6 +21,6 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 - [x] AWS Budget alert (Nov 22) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [x] DNS for both names (Nov 30, 35.153.84.26) · [x] HTTPS for both names (Nov 30, Let's Encrypt, evidence 553)
 - [x] GitHub repository and protection (public; collaborator sakd0507; protection relaxed for the demo, D11) · [x] Jenkins on the new server (Nov 30, 553-561) · [x] webhook with secret, tested (Dec 3: push 7a84e3f started Jenkins build #4 and Actions run #9, both 1.0.8, evidence 567-574)
 - [x] Jenkins demo job with the stages above (builds #1-#4) · [x] artifact archived with the version in its name (`twintrack-1.0.8.zip`, 570)
-- [ ] Grafana panels and refresh · [ ] rehearsed run with a visible load change · [ ] screenshot or recording
+- [x] Grafana panels and refresh (Dec 3, 575) · [ ] rehearsed run with a visible load change (first view: build #5, 578) · [ ] screenshot or recording
 - [ ] configuration pages for each file · [ ] SWOT of Jenkins drafted with evidence · [ ] run sheet · [ ] two rehearsals
 - [ ] report sections · [ ] joint PDF build · [ ] stop or teardown after grading, costs recorded

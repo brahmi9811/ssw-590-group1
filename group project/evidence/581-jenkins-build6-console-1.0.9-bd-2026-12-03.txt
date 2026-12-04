@@ -1,0 +1,60 @@
+Evidence 581 (BD), December 3, 2026, 9:31 PM New York: Jenkins job "twintrack", build #6, started by the GitHub webhook
+after BD merged SD's PR #3 with Rebase and merge. Console Output pasted by BD; reproduced with the "[Pipeline]" lines, the
+git plumbing, the Docker build steps 2-9, the test names, the LaTeX package-loading lines and the second pdflatex run
+shortened to "[...]". Times are Jenkins' timestamps (New York).
+
+Started by GitHub push by brahmi9811
+Started by GitHub push by brahmi9811
+Obtained Jenkinsfile from git https://github.com/brahmi9811/ssw590-g1-devops-pipeline.git
+Running on build-agent-2 in /home/jenkins/agent/workspace/twintrack
+21:31:27  Timeout set to expire in 20 min
+[Checkout]
+21:31:29  Checking out Revision 2e40906eb76d90ead50072850257e30136decd4a (refs/remotes/origin/main)
+21:31:33  Commit message: "Wrap the components table to the text width (fixes a 5 pt overfull line)"
+21:31:33   > git rev-list --no-walk 7a84e3f6593e89ed1a1937c8af036103b6121276   (the previous build's commit)
+21:31:33  + git rev-parse --is-shallow-repository   -> false   (full clone)
+21:31:33  commit 2e40906eb76d90ead50072850257e30136decd4a  author Sakshi Deshpande  date 2026-12-03T21:31:16-05:00
+[Version]
+21:31:34  Building TwinTrack 1.0.9 from commit 2e40906
+[Build]
+21:31:34  + docker build --build-arg APP_VERSION=1.0.9 -t twintrack:1.0.9 .
+          [...] Step 10/10 : CMD ["python", "-m", "twintrack.api"]
+21:31:35  Successfully tagged twintrack:1.0.9
+[Test]
+21:31:35  Ran 16 tests in 0.003s
+21:31:35  OK
+21:31:35  TEST RESULT: PASS (16 run, 0 failed, 0 errors); report build/test-results.xml
+[Reverse documentation]
+21:31:37  + python3 -m venv /home/jenkins/agent/workspace/twintrack/.venv
+21:31:46  classes_twintrack.dot 2065, classes_twintrack.png 81513, packages_twintrack.dot 1153, packages_twintrack.png 30077
+[Compile LaTeX]
+21:31:47  \renewcommand{\TTversion}{1.0.9}
+21:31:47  \renewcommand{\TTcommit}{2e40906}
+21:31:47  \renewcommand{\TTbuilder}{Jenkins build 6}
+21:31:47  + latexmk -pdf -interaction=nonstopmode -halt-on-error -output-directory=build/docs docs/architecture.tex
+21:31:47  (/usr/share/texlive/texmf-dist/tex/latex/tools/tabularx.sty (/usr/share/texlive/texmf-dist/tex/latex/tools/array.sty))
+          [...]   (no "Overfull \hbox" line in either pdflatex run)
+21:31:48  Output written on build/docs/architecture.pdf (2 pages, 182252 bytes).
+[Package]
+21:31:48  + scripts/package.sh 1.0.9 jenkins-build-6
+21:31:48  -rw-r--r--. 1 jenkins jenkins 282164 Dec  4 02:31 build/dist/twintrack-1.0.9.zip
+21:31:51  health reports version 1.0.9
+21:31:51  + test 1.0.9 = 1.0.9
+[Archive]
+21:31:51  Archiving artifacts
+21:31:52  fb4dab590c5ae71774187b1547e3bbeb6ccf0c22031296ef706172e6e670002b  twintrack-1.0.9.zip
+[Declarative: Post Actions]
+21:31:52  twintrack-1.0.9.zip archived (commit 2e40906)
+Finished: SUCCESS
+
+Notes (AI assistant):
+- Second push seen by both tools: merge commit 2e40906 (committed 9:31:16 PM) started Jenkins build #6 at 9:31:26 PM and
+  GitHub Actions run #11 at 9:31:20 PM (green, 1 min 48 s, read from the GitHub API). Both report 1.0.9.
+- Rebase and merge gave main a new commit id (2e40906) for SD's PR commit b0eb862, because GitHub rewrites the commit
+  when it applies it; the commit count, and so the version, stays 9 (her PR run also showed 1.0.9).
+- First build on the renamed agent build-agent-2 (secret rotated on Dec 3 after it appeared in a process listing; the old
+  node build-agent is deleted, evidence 579). The label "build" is unchanged, so the Jenkinsfile needed no change.
+- "Started by GitHub push" twice: two push events arrived close together (most likely SD deleting her old PR branch right
+  after the merge); Jenkins merged them into one queued build.
+- SD's fix works: tabularx is loaded and the 5 pt overfull warning of builds #1 to #5 is gone.
+- Stages 21:31:27 to 21:31:52 (25 s); Jenkins reports "Took 26 sec". The checkout took 5 s this time (git fetch).
