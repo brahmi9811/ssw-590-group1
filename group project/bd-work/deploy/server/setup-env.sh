@@ -4,7 +4,7 @@
 #   bash server/setup-env.sh grafana   asks for the Grafana admin password at a silent prompt -> secrets/grafana_admin_password
 #   bash server/setup-env.sh agent     asks for the Jenkins node secret at a silent prompt -> .env, and enables the agent profile
 # Secrets are read with `read -s` and written with the shell's builtin printf: never echoed, never in a process list or history.
-# .env and secrets/ are mode 600 and gitignored.
+# .env is mode 600; secrets/ is a 700 folder; both are gitignored.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
@@ -31,8 +31,10 @@ case "${1:-}" in
     read -r -s -p "Grafana admin password (not shown): " p1; echo
     read -r -s -p "Again: " p2; echo
     [ -n "$p1" ] && [ "$p1" = "$p2" ] || { echo "empty or not the same; nothing written" >&2; exit 1; }
-    printf '%s' "$p1" > secrets/grafana_admin_password; chmod 600 secrets/grafana_admin_password
-    unset p1 p2; echo "secrets/grafana_admin_password written (mode 600)"
+    # 644, not 600: Compose mounts the file with its host mode and Grafana runs as uid 472, so 600 made it unreadable
+    # (found Dec 3). The folder secrets/ stays 700, so on the host only ec2-user can reach the file.
+    printf '%s' "$p1" > secrets/grafana_admin_password; chmod 644 secrets/grafana_admin_password
+    unset p1 p2; echo "secrets/grafana_admin_password written (mode 644 in a 700 folder)"
     ;;
   agent)
     read -r -s -p "Jenkins node secret for build-agent (not shown): " s; echo
