@@ -33,8 +33,11 @@ Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddy
 | #1 | 9beac87 | 1.0.7 | 1 min 19 s total; stages 17 s (11:59:15 to 11:59:32); 63 s waiting for the agent's executor before the first step (cause being checked) | Build Now | evidence 562, 564 |
 | #2 | 9beac87 | 1.0.7 | 1 min 1 s | Build Now | evidence 565, 566 |
 | #3 | 9beac87 | 1.0.7 | 41 s | Build Now | evidence 565, 566 |
+| #4 | 7a84e3f | 1.0.8 | 19 s; first step 10 s after the push (about 5 s of it the default quiet period); stages 17 s; no executor wait | **GitHub webhook** (push 7:37:07 PM, build 7:37:16 PM) | evidence 570, 571, 574 |
 
-Average of the three: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507). Build #1 contains 63 s of waiting for the executor; the stage work itself was 17 s (562). The wait shrank from build to build; its cause is checked in the next builds.
+Average of #1 to #3: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507). Build #1 contains 63 s of waiting for the executor; the stage work itself was 17 s (562). The wait shrank from build to build and was gone in build #4 (571), so it was a first-builds effect on the newly connected agent, not something every build pays. The stage work is a steady 17 s.
+
+**Same push, both tools (Dec 3, commit 7a84e3f, 1.0.8):** Jenkins finished at 7:37:35 PM, 28 s after the push. GitHub Actions run #9 started at 7:39:58 PM (about 3 min waiting for a hosted runner) and took 1 min 50 s, finishing at 7:41:48 PM, about 4 min 41 s after the push (572; times from the GitHub API). Both report 1.0.8.
 
 First comparison for the same commit: GitHub Actions runs took 98 to 116 s, of which about 82 s install tools (507); the Jenkins stages took 17 s because the agent image already holds every tool. The price is the 4-hour setup (559) and a server that runs all the time.
 

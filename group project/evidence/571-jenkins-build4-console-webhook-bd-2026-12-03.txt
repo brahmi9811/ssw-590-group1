@@ -1,0 +1,88 @@
+Evidence 571 (BD), December 3, 2026, 7:37 PM New York: Jenkins job "twintrack", build #4, started by the GitHub webhook.
+Console Output pasted by BD; reproduced with the "[Pipeline]" lines, the git plumbing, the Docker build steps 2-9, the test
+names, the LaTeX package-loading lines and the second (identical) pdflatex run shortened to "[...]".
+Times are Jenkins' timestamps (New York).
+
+Started by GitHub push by brahmi9811
+Obtained Jenkinsfile from git https://github.com/brahmi9811/ssw590-g1-devops-pipeline.git
+Running on build-agent in /home/jenkins/agent/workspace/twintrack
+19:37:17  Timeout set to expire in 20 min
+[Checkout]
+19:37:18  No credentials specified
+19:37:18  Fetching changes from the remote Git repository
+19:37:18  Cleaning workspace
+19:37:18  Checking out Revision 7a84e3f6593e89ed1a1937c8af036103b6121276 (refs/remotes/origin/main)
+19:37:18  Commit message: "README: how the pipeline runs (push to main starts GitHub Actions and, by webhook, Jenkins)"
+19:37:18   > git rev-list --no-walk 9beac879646d3596951f747e6194e8cac30f4b89   (the previous build's commit)
+19:37:18  + git rev-parse --is-shallow-repository   -> false   (full clone)
+19:37:18  commit 7a84e3f6593e89ed1a1937c8af036103b6121276  author brahmi9811
+[Version]
+19:37:19  + scripts/version.sh
+19:37:19  + git rev-parse --short=7 HEAD
+19:37:19  Building TwinTrack 1.0.8 from commit 7a84e3f
+[Build]
+19:37:19  + python3 -m compileall -q src
+19:37:19  + docker build --build-arg APP_VERSION=1.0.8 -t twintrack:1.0.8 .
+19:37:19  DEPRECATED: The legacy builder is deprecated ... Install the buildx component ...
+19:37:19  Step 1/10 : FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+          [...] Step 10/10 : CMD ["python", "-m", "twintrack.api"]
+19:37:20  Successfully tagged twintrack:1.0.8
+19:37:20  twintrack    1.0.8     f4ffeaa4ca2a   Less than a second ago   118MB
+[Test]
+19:37:20  + python3 scripts/run_tests.py build/test-results.xml
+          16 tests listed, each "... ok" (ApiTests 4, TaskBoardTests 4, TaskWorkflowTests 6, JsonStoreTests 2)
+19:37:20  Ran 16 tests in 0.002s
+19:37:20  OK
+19:37:20  TEST RESULT: PASS (16 run, 0 failed, 0 errors); report build/test-results.xml
+19:37:20  Recording test results
+[Reverse documentation]
+19:37:21  + python3 -m venv /home/jenkins/agent/workspace/twintrack/.venv
+19:37:23  + .venv/bin/pip install -q --disable-pip-version-check -r requirements-dev.txt
+19:37:25  + scripts/reverse_doc.sh
+19:37:26  dot - graphviz version 2.42.4 (0)
+19:37:29  Analysed 5 modules with a total of 9 imports
+19:37:29  classes_twintrack.dot 2065, classes_twintrack.png 81513, packages_twintrack.dot 1153, packages_twintrack.png 30077
+[Compile LaTeX]
+19:37:30  + cat build/version.tex
+19:37:30  \renewcommand{\TTversion}{1.0.8}
+19:37:30  \renewcommand{\TTcommit}{7a84e3f}
+19:37:30  \renewcommand{\TTbuilder}{Jenkins build 4}
+19:37:30  + latexmk -pdf -interaction=nonstopmode -halt-on-error -output-directory=build/docs docs/architecture.tex
+          [...]
+19:37:30  Overfull \hbox (5.08453pt too wide) in paragraph at lines 25--34
+19:37:30  Output written on build/docs/architecture.pdf (2 pages, 182089 bytes).
+          [run 2 of pdflatex for the outlines, same messages]
+19:37:31  Output written on build/docs/architecture.pdf (2 pages, 182358 bytes).
+19:37:31  Latexmk: All targets (build/docs/architecture.pdf) are up-to-date
+[Package]
+19:37:31  + scripts/package.sh 1.0.8 jenkins-build-4
+19:37:31  -rw-r--r--. 1 jenkins jenkins 282277 Dec  4 00:37 build/dist/twintrack-1.0.8.zip
+          twintrack-1.0.8/ LICENSE, README.md (3055), SHA256SUMS, VERSION.txt, architecture-1.0.8.pdf (182358),
+          diagrams/classes_twintrack.dot|png, diagrams/packages_twintrack.dot|png, src/twintrack/*.py (5 files), test-results.xml
+19:37:31  + docker run -d --name tt-smoke-4 twintrack:1.0.8
+19:37:34  + got=1.0.8
+19:37:34  health reports version 1.0.8
+19:37:34  + test 1.0.8 = 1.0.8
+[Archive]
+19:37:34  Archiving artifacts
+19:37:34  Recording fingerprints
+19:37:34  0f698806b66cf8041f556087c8ac6147b845d75b1a22b6b4a708ced14755d4ba  twintrack-1.0.8.zip
+[Declarative: Post Actions]
+19:37:35  + docker rm -f tt-smoke-4
+19:37:35  + docker image rm twintrack:1.0.8
+19:37:35  twintrack-1.0.8.zip archived (commit 7a84e3f)
+Finished: SUCCESS
+
+Notes (AI assistant):
+- End-to-end webhook test. Commit 7a84e3f was pushed to main at 7:37:07 PM. GitHub delivered the signed push event at
+  7:37:07 PM (Response 200 in 0.06 s, evidence 574). Jenkins started build #4 at 7:37:16 PM ("Started by GitHub push by
+  brahmi9811", evidence 570), with no one pressing "Build Now".
+- Same version as GitHub Actions run #9 for the same commit: 1.0.8 from 7a84e3f (evidence 572). The changelist rose by one
+  (1.0.7 -> 1.0.8) because the push added one commit to main.
+- Push to first step: 10 s (7:37:07 to 7:37:17), about 5 s of which is Jenkins' default quiet period. Stages: 17 s
+  (7:37:18 to 7:37:35); Jenkins reports "Took 19 sec". There is no "Waiting for next available executor" line: the 63 s
+  wait of build #1 (evidence 562) did not come back.
+- GitHub Actions run #9 for the same push started at 7:39:58 PM, about 3 min after the push (waiting for a hosted
+  runner), and took 1 min 50 s (evidence 572).
+- Same warnings as build #1: the agent's Docker CLI uses the legacy builder, and the 5 pt overfull line in
+  docs/architecture.tex (SD's fix on sd/fix-architecture-overfull comes next as 1.0.9).
