@@ -1,0 +1,26 @@
+Evidence 513 (SD) - GitHub Actions run #12 on PR #4 (step timeout on the apt steps), version 1.0.10
+Source: GitHub public API (runs/47257632180, job 144788852143) and the job log. Times New York (UTC-5).
+Screenshot: 512-actions-run12-pr4-1.0.10-sd-2026-12-03.png
+
+PR #4: sd/apt-step-timeout -> main, one commit 6bcd47b on main 2e40906 (count 10 -> 1.0.10)
+  .github/workflows/pipeline.yml:
+    Reverse documentation:  timeout-minutes: 8;  apt-get update -q && apt-get install -y -q graphviz
+    Compile LaTeX:          timeout-minutes: 8;  apt-get install -y -q --no-install-recommends latexmk texlive-...
+    (before: -qq ... > /dev/null, no step timeout; only the 20-minute job limit)
+  Jenkinsfile: unchanged (the agent image already has Graphviz and TeX)
+
+Run #12, attempt 1: SUCCESS, started 10:14:10 PM Dec 3, job 88 s, run 1 min 31 s (no queueing this time)
+  Building TwinTrack 1.0.10 from commit 6bcd47b
+  Reverse documentation: apt output now in the log, e.g.
+    10:14:27 PM  Reading package lists...
+    10:14:30 PM  Setting up graphviz (2.42.2-9ubuntu0.1) ...
+  Compile LaTeX: apt output now in the log, e.g.
+    10:14:49 PM  Setting up latexmk (1:4.83-1) ...
+    10:14:49 PM  Setting up texlive-latex-extra (2023.20240207-1) ...
+    Output written on build/docs/architecture.pdf (2 pages, 182,162 bytes); 0 Overfull lines
+  Package: health {"status": "ok", "version": "1.0.10"}
+  Archive: twintrack-1.0.10, SHA-256 9f87acfcbab179d26abaa9108c3d0512eed7dd913b58eb986ad4cc5b595488ec
+  The log grew to 945 lines (the apt progress); both apt steps finished far below 8 minutes.
+
+Compare run #10 attempt 1 (509-511): the same install hung for 18 min 35 s with an empty log
+and was cancelled only at the 20-minute job limit.

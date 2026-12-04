@@ -50,7 +50,7 @@ The PDF goes into the ZIP as \texttt{architecture-<version>.pdf} (Section~\ref{S
 \paragraph{TeX distributions.} GitHub Actions installs \texttt{latexmk}, \texttt{texlive-latex-recommended} and \texttt{texlive-latex-extra} from Ubuntu~24.04 on each run; the Jenkins agent image has the same packages. This manual itself is built as before by the manual repository's Gitea Actions workflow in the team's TeX Live image \texttt{group1/texlive-node:2026.09} (\ChapterRef{AutomatedBuild}).
 TeX Live is the distribution Overleaf runs, so a file that compiles here also compiles there.
 
-\paragraph{A layout fix through the pipeline.} The components table of \texttt{architecture.tex} ran 5~pt into the margin. SD made it a \texttt{tabularx} at the text width on a branch and opened pull request~\#3; its run~\#10 built version 1.0.9 from commit \texttt{b0eb862} with no overfull line in the log (\FigRef{508}, \ListRef{509}). Merged to \texttt{main} with Rebase and merge and built as 1.0.9 by both tools \StatusPending.
+\paragraph{A layout fix through the pipeline.} The components table of \texttt{architecture.tex} ran 5~pt into the margin. SD made it a \texttt{tabularx} at the text width on a branch and opened pull request~\#3; its run~\#10 built version 1.0.9 from commit \texttt{b0eb862} with no overfull line in the log (\FigRef{508}, \ListRef{509}). BD merged it with Rebase and merge as commit \texttt{2e40906}: Rebase and merge writes a new commit, but the count and so the version stay 1.0.9. That push started Jenkins build~\#6 on the new agent \texttt{build-agent-2} (26~s) and GitHub Actions run~\#11, both 1.0.9 with the warning gone (\FigRef{580}, \ListRef{581}) \StatusPass.
 
 % ===== SD region: section 5, GitHub Actions part of the CI/CD tools (d) =====
 % BD: place this subsection inside section 5 (CI/CD tools), next to the Jenkins subsection; in this file it follows section 4 only for the test build.
@@ -165,7 +165,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \textbf{Opportunities}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Cut the 82~s of tool installation with a cache or a prepared container image (not tried).
-\item Fail fast instead of waiting: a step timeout of 8~minutes on the package installs, with their output kept in the log, so a hung mirror shows where it stopped (agreed after run~\#10; separate pull request \StatusPending).
+\item Fail fast instead of waiting: a step timeout of 8~minutes on the package installs, with their output kept in the log, so a hung mirror shows where it stopped (agreed after run~\#10; pull request~\#4 built 1.0.10 in run~\#12 with the apt progress in the log, \FigRef{512}, \ListRef{513}; merged \StatusPending).
 \item Reusable workflows and matrix builds, as in the proposal (not needed for one Python version; not tried).
 \item CodeQL and Dependabot are built in (not enabled in this project).
 \item A self-hosted runner on our server would make the load visible in Grafana (not tried; it would add the hosting work Jenkins has).
@@ -183,7 +183,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \end{tabularx}
 }
 
-% ===== SD region: evidence listings (500-511) =====
+% ===== SD region: evidence listings (500-513) =====
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
 \caption{GitHub Actions runs \#1 and \#3 on pull request \#1: the merge-commit version and its fix (copied from the run pages, November~30, 2026).}
@@ -243,3 +243,15 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \caption{Run~\#10, attempt~1: the tests had passed; the job was stopped at its maximum execution time of 20 minutes.}
 \label{Fig:E511}
 \end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/512-actions-run12-pr4-1.0.10-sd-2026-12-03.png}
+\caption{GitHub Actions run~\#12 on pull request~\#4 (step timeout on the package installs): success, TwinTrack 1.0.10 from commit \texttt{6bcd47b}, 16 tests passed, 1~min~31~s (December~3, 2026).}
+\label{Fig:E512}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/513-actions-run12-pr4-step-timeout-apt-log-sd-2026-12-03.txt}
+\caption{Pull request~\#4 and its run~\#12: an 8-minute timeout and visible output on both package-install steps, compared with the hung install of run~\#10.}
+\label{Listing:E513}
+\end{longlisting}
