@@ -50,6 +50,8 @@ The PDF goes into the ZIP as \texttt{architecture-<version>.pdf} (Section~\ref{S
 \paragraph{TeX distributions.} GitHub Actions installs \texttt{latexmk}, \texttt{texlive-latex-recommended} and \texttt{texlive-latex-extra} from Ubuntu~24.04 on each run; the Jenkins agent image has the same packages. This manual itself is built as before by the manual repository's Gitea Actions workflow in the team's TeX Live image \texttt{group1/texlive-node:2026.09} (\ChapterRef{AutomatedBuild}).
 TeX Live is the distribution Overleaf runs, so a file that compiles here also compiles there.
 
+\paragraph{A layout fix through the pipeline.} The components table of \texttt{architecture.tex} ran 5~pt into the margin. SD made it a \texttt{tabularx} at the text width on a branch and opened pull request~\#3; its run~\#10 built version 1.0.9 from commit \texttt{b0eb862} with no overfull line in the log (\FigRef{508}, \ListRef{509}). Merged to \texttt{main} with Rebase and merge and built as 1.0.9 by both tools \StatusPending.
+
 % ===== SD region: section 5, GitHub Actions part of the CI/CD tools (d) =====
 % BD: place this subsection inside section 5 (CI/CD tools), next to the Jenkins subsection; in this file it follows section 4 only for the test build.
 \subsection{GitHub Actions}\label{Section:pipelineGitHubActions}
@@ -163,6 +165,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \textbf{Opportunities}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Cut the 82~s of tool installation with a cache or a prepared container image (not tried).
+\item Fail fast instead of waiting: a step timeout of 8~minutes on the package installs, with their output kept in the log, so a hung mirror shows where it stopped (agreed after run~\#10; separate pull request \StatusPending).
 \item Reusable workflows and matrix builds, as in the proposal (not needed for one Python version; not tried).
 \item CodeQL and Dependabot are built in (not enabled in this project).
 \item A self-hosted runner on our server would make the load visible in Grafana (not tried; it would add the hosting work Jenkins has).
@@ -171,15 +174,16 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \textbf{Threats}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Supply chain of third-party actions: mitigated by pinning all three by full commit SHA and a read-only token (\ListRef{507}); a pinned action still needs manual updates.
-\item Outages and limit or price changes are outside the team's control (none met during the project).
+\item Every run depends on Ubuntu's package mirrors: in the first attempt of run~\#10 the \texttt{apt-get install} of the TeX packages hung for 18~min~35~s with no output, and the job was cancelled at its 20-minute limit; the same commit passed in 3~min~23~s on a re-run (\FigRef{510}, \FigRef{511}, \ListRef{509}). The Jenkins agent has these tools in its image, so it does not have this dependency at build time.
+\item Outages, queueing and limit or price changes are outside the team's control: the same run waited about 10~minutes for a runner (\ListRef{509}).
 \item The hosted runner image changes over time, so a package version can change between runs without a commit.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Hung package install: cancelled after 20~min, passed on re-run (\ListRef{509}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
 \end{tabularx}
 }
 
-% ===== SD region: evidence listings (500-503) =====
+% ===== SD region: evidence listings (500-511) =====
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
 \caption{GitHub Actions runs \#1 and \#3 on pull request \#1: the merge-commit version and its fix (copied from the run pages, November~30, 2026).}
@@ -215,3 +219,27 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \caption{GitHub Actions facts for the SWOT: the first eight runs with durations and billable time, configuration size and security settings (November~30, 2026).}
 \label{Listing:E507}
 \end{longlisting}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/508-actions-run10-pr3-1.0.9-sd-2026-12-03.png}
+\caption{GitHub Actions run~\#10 on pull request~\#3, attempt~2: success, TwinTrack 1.0.9 from commit \texttt{b0eb862}, 16 tests passed, one artifact (December~3, 2026).}
+\label{Fig:E508}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/509-actions-run10-pr3-1.0.9-timeout-and-rerun-sd-2026-12-03.txt}
+\caption{Run~\#10 on pull request~\#3, both attempts: the hung package install and 20-minute timeout, then the green re-run with no overfull line, health 1.0.9 and the archived ZIP.}
+\label{Listing:E509}
+\end{longlisting}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/510-actions-run10-attempt1-compile-latex-empty-log-sd-2026-12-03.png}
+\caption{Run~\#10, attempt~1: Compile LaTeX ran 18~min~35~s with only the \texttt{apt-get install} line in its log before it was cancelled.}
+\label{Fig:E510}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/511-actions-run10-attempt1-timeout-20min-sd-2026-12-03.png}
+\caption{Run~\#10, attempt~1: the tests had passed; the job was stopped at its maximum execution time of 20 minutes.}
+\label{Fig:E511}
+\end{figure}

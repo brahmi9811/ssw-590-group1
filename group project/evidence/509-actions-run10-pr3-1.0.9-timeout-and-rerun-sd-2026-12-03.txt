@@ -1,6 +1,6 @@
 Evidence 509 (SD) - GitHub Actions run #10 on PR #3 (overfull fix), version 1.0.9, two attempts
 Source: GitHub public API (runs/47239808552, jobs) and the job logs. Times in New York (UTC-5).
-Screenshot of attempt 2: 508-actions-run10-pr3-1.0.9-sd-2026-12-03.png
+Screenshots: attempt 2 = 508; attempt 1 = 510 (empty Compile LaTeX log) and 511 (20-minute timeout annotation)
 
 PR #3: sd/fix-architecture-overfull-v2 -> main, one commit b0eb862
   (336e6ea cherry-picked onto main 7a84e3f, so rev-list count = 9 -> version 1.0.9)
