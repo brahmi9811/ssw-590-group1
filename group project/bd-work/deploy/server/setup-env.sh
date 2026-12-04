@@ -37,7 +37,7 @@ case "${1:-}" in
     unset p1 p2; echo "secrets/grafana_admin_password written (mode 644 in a 700 folder)"
     ;;
   agent)
-    read -r -s -p "Jenkins node secret for build-agent (not shown): " s; echo
+    read -r -s -p "Jenkins node secret for the agent (not shown): " s; echo
     [[ "$s" =~ ^[0-9a-f]{64}$ ]] || { echo "expected 64 hex characters; nothing written" >&2; exit 1; }
     set_key JENKINS_AGENT_SECRET "$s"; unset s
     set_key COMPOSE_PROFILES agent
