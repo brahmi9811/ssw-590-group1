@@ -25,3 +25,6 @@
 | 564 | `564-jenkins-build1-page-artifact-tests-bd-2026-11-30.png` | Build #1 page: `twintrack-1.0.7.zip` (275.18 KiB), revision 9beac87, Tests (no failures), took 1 min 19 s | T6 | Nov 30, ~midnight |
 | 565 | `565-jenkins-builds-1-3-same-commit-bd-2026-11-30.png` | Job page: builds #1, #2, #3, all 1.0.7, commit 9beac87, green | T6, T10 | Nov 30, ~midnight |
 | 566 | `566-jenkins-build-time-trend-1-3-bd-2026-12-01.png` | Build Time Trend: #1 1 min 19 s, #2 1 min 1 s, #3 41 s, all 1.0.7 (commit 9beac87), all started at 11:58 PM | T10 | Dec 1, 12:13 AM |
+| 567 | `567-jenkins-credential-webhook-secret-bd-2026-12-03.png` | Jenkins Global credentials: Secret text `github-webhook-secret` ("GitHub webhook shared secret (TwinTrack)"); the value is never shown | T13 | Dec 3, ~7:30 PM |
+| 568 | `568-jenkins-github-shared-secret-bd-2026-12-03.png` | Manage Jenkins → System → GitHub → Advanced: Shared secret = that credential, signature algorithm SHA-256; no GitHub server or token configured | T13 | Dec 3, ~7:30 PM |
+| 569 | `569-github-webhook-ping-200-bd-2026-12-03.png` | GitHub webhook (hook 720343255) to `https://pipeline.ssw590-g1.tech/github-webhook/`, `application/json`, signed (`X-Hub-Signature-256`): ping delivered, Response 200 in 0.67 s | T13 | Dec 3, 7:35 PM |
