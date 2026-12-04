@@ -1,0 +1,30 @@
+Evidence 509 (SD) - GitHub Actions run #10 on PR #3 (overfull fix), version 1.0.9, two attempts
+Source: GitHub public API (runs/47239808552, jobs) and the job logs. Times in New York (UTC-5).
+Screenshot of attempt 2: 508-actions-run10-pr3-1.0.9-sd-2026-12-03.png
+
+PR #3: sd/fix-architecture-overfull-v2 -> main, one commit b0eb862
+  (336e6ea cherry-picked onto main 7a84e3f, so rev-list count = 9 -> version 1.0.9)
+  Change: docs/architecture.tex components table -> tabularx at \linewidth (@{}lX@{})
+
+Attempt 1 (job 144728178618) - CANCELLED by the 20-minute job timeout
+  Queued about 10 min before a runner picked it up; started 7:58:49 PM.
+  Summary already showed: TwinTrack 1.0.9 (commit b0eb862); Tests: PASS, 16 run, 0 failed
+  Steps Checkout .. Reverse documentation: success (Reverse documentation 90 s, usually ~10 s)
+  Compile LaTeX: started 8:00:27 PM, no output until cancel at 8:19:02 PM
+    -> the step's "sudo apt-get install ... texlive-* > /dev/null" hung; latexmk never started
+  Annotation: "The job has exceeded the maximum execution time of 20m0s"
+  Package, Archive: skipped (no artifact)
+  Cause: hosted-runner / apt mirror, not the change (the same commit passed in attempt 2)
+
+Attempt 2 (job 144760963068) - SUCCESS, "Re-run all jobs", 9:09:44 to 9:12:58 PM, job 198 s (run 3 min 23 s)
+  Building TwinTrack 1.0.9 from commit b0eb862
+  docker image twintrack:1.0.9 (118MB); tests 16 run, 0 failed
+  Reverse documentation: apt-get graphviz 108 s (still a slow mirror)
+  Compile LaTeX: apt 71 s, then latexmk: build/docs/architecture.pdf, 2 pages, 182,641 bytes
+    Overfull/Underfull lines in the whole log: 0   (the 5 pt overfull line is gone)
+  Package: build/dist/twintrack-1.0.9.zip 282,600 bytes; health {"status": "ok", "version": "1.0.9"}
+  Archive: artifact twintrack-1.0.9, 281,317 bytes,
+    SHA-256 ed79fffbe6d61e660bff3dcadbf99cea9faa3326c4b223d9bd0e6cb1cc9d5ce1
+
+SWOT note (Actions weakness/threat): each run depends on apt mirrors; the install step has
+no own timeout and hides its output, so a hang costs the full 20 min with an empty log.

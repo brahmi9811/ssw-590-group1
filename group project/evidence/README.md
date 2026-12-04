@@ -8,6 +8,10 @@
 | 503 | `503-pyreverse-reverse-documentation-local-sd-2026-11-30.txt` | Local: `scripts/reverse_doc.sh` with pinned Pylint on f3f9a7c, 7 classes, module imports | T5 | Nov 30, 8:15 PM |
 | 504 | `504-pyreverse-class-diagram-f3f9a7c-sd-2026-11-30.png` | Class diagram from 503 | T5 | Nov 30, 8:15 PM |
 | 505 | `505-pyreverse-package-diagram-f3f9a7c-sd-2026-11-30.png` | Package diagram from 503 | T5 | Nov 30, 8:15 PM |
+| 506 | `506-actions-run8-main-1.0.7-package-health-steps-sd-2026-11-30.txt` | Run #8 on `main` (9beac87, 1.0.7): ZIP listing (19 entries, 282,395 bytes), health 1.0.7, artifact SHA-256, per-step times | T7 | Nov 30, 8:35 PM (log of the 8:33 PM run) |
+| 507 | `507-actions-swot-facts-runs-minutes-config-sd-2026-11-30.txt` | SWOT facts: runs #1-#8 (98-116 s, mean 105.5 s), 0 billable ms, config line counts, security settings | T10 | Nov 30, 9:19 PM |
+| 508 | `508-actions-run10-pr3-1.0.9-sd-2026-12-03.png` | Actions run #10 on PR #3 (overfull fix), attempt 2: Success, TwinTrack 1.0.9 (commit b0eb862), 16 tests passed, 1 artifact | T6, T7 | Dec 3, 9:13 PM |
+| 509 | `509-actions-run10-pr3-1.0.9-timeout-and-rerun-sd-2026-12-03.txt` | Run #10 both attempts: attempt 1 cancelled at the 20-min timeout (apt install of TeX hung); attempt 2 green, 0 overfull lines, health 1.0.9, artifact SHA-256 | T6, T7 | Dec 3, 9:15 PM |
 | 550 | `550-project-server-created-bd-2026-11-30.txt` | Project server created by BD's script (t3.medium, `g1-project-sg` with 2 SSH rules, Elastic IP 35.153.84.26); read-only checks of the instance, Docker and DNS | T13 | Nov 30, evening |
 | 551 | `551-actions-run8-main-1.0.7-bd-2026-11-30.png` | GitHub Actions run #8 on `main` after PR #2 (rebase merge): TwinTrack 1.0.7, commit 9beac87, 16 tests pass, 1m 49s, 1 artifact | T6, T7, T3 | Nov 30, evening |
 | 552 | `552-deploy-copied-to-server-bd-2026-11-30.txt` | `deploy/` copied to the server; world-writable folder modes and a stray empty folder found and fixed | T13 | Nov 30, 9:18 PM |
