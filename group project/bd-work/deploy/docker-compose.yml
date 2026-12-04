@@ -45,6 +45,7 @@ services:
     image: project/build-agent:1
     container_name: jenkins-agent
     restart: unless-stopped
+    init: true          # tini as PID 1 reaps finished build shells; without it 44 zombies (sh, git) piled up in 4 builds (Dec 3)
     environment:
       JENKINS_URL: http://jenkins:8080/
       JENKINS_WEB_SOCKET: "true"

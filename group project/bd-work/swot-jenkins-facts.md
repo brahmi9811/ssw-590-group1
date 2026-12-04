@@ -19,6 +19,8 @@ GitHub Actions needed no server: the workflow ran the first time it was pushed (
 3. No stage view in `workflow-aggregator`; Pipeline Graph View added and every plugin version pinned for Jenkins 2.580.2 (75 plugins resolved).
 4. No swap on a 4 GB instance; Jenkins flags it (557); 2 GB swap added (560). Idle, the stack uses 1.3 GB of 3.8 GB.
 5. A crawler reached the new HTTPS name within seconds of the certificate being issued (553): the server is exposed to the internet the moment it exists.
+6. Zombie processes: after four builds the agent container held 44 finished `sh` and `git` processes that were never cleaned up (Dec 3), because the inbound-agent image runs Java as PID 1 with no init process. Fixed with `init: true` in Compose. GitHub-hosted runners are thrown away after each job, so this class of problem does not exist there.
+7. The agent's secret is passed on the command line (`-secret ...`), so any process listing on the host shows it (found Dec 3 while checking item 6).
 
 ## Pipeline code size
 | File | Lines | Non-blank, non-comment | Source |
