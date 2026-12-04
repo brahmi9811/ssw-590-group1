@@ -28,7 +28,7 @@ GitHub Actions needed no server: the workflow ran the first time it was pushed (
 |---|---|---|---|
 | `Jenkinsfile` | 142 | 118 | SD's count in evidence 507 |
 | `.github/workflows/pipeline.yml` | 101 | 83 | evidence 507 |
-Jenkins also needs its server configuration: `deploy/docker-compose.yml`, `Caddyfile`, `jenkins/Dockerfile`, `plugins.txt`, `agent/Dockerfile`, the setup scripts (counted when `deploy/` moves into the project repository).
+Jenkins also needs its server configuration. Counted Dec 3 in `deploy/` (14 files, without its README and the dashboard): **415 lines, 315 without blank lines and comments**; largest `docker-compose.yml` 124 (106), `create-project-server.ps1` 63 (49), `setup-env.sh` 47 (36). The generated Grafana dashboard adds 474 lines of JSON.
 
 ## Run times
 | Build | Commit | Version | Duration | Trigger | Source |

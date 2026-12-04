@@ -1,0 +1,59 @@
+% Chapter "Configuring and Running the DevOps Pipeline" -- BD's Jenkins SWOT (section 10), first draft, December 3, 2026.
+% Same layout as SD's GitHub Actions chart (Table:PipelineSwotActions); evidence 550-581. Screenshots with \FigRef, text with \ListRef.
+% Still open: the AWS cost (Billing console after a few days) and the comparison paragraph that follows both charts.
+
+% ===== BD region: section 10, SWOT of Jenkins =====
+\subsection{Modified SWOT: Jenkins}\label{Section:pipelineSwotJenkins}
+\index{SWOT}\index{Jenkins}
+\textbf{Owner:} BD (draft, December~3, 2026). \textbf{Status:} measured on builds \#1 to \#6, two of them started by the GitHub webhook (\ListRef{571}, \ListRef{581}); the server's AWS cost \StatusPending.
+
+The chart revises the preliminary Jenkins chart of the proposal with what we met while setting up and running our own Jenkins on AWS (Section~\ref{Section:pipelineSwotActions} has the GitHub Actions chart). As there, each quadrant is seen from a two-person team, the last row gives the evidence, and a claim that was not tested is marked as such.
+{\small
+\begin{tabularx}{\linewidth}{YY}
+\caption{Modified SWOT of Jenkins, revised with measured results\label{Table:PipelineSwotJenkins}}\\
+\toprule
+\endfirsthead
+\toprule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{Strengths}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Fast once running: the stages take 17 to 25~s because the agent image already holds Python, Graphviz, TeX Live and the Docker CLI (\ListRef{562}, \ListRef{571}, \ListRef{581}); builds \#4 and \#6 took 19 and 26~s, against 1~min~48~s to 1~min~50~s for GitHub Actions on the same pushes (\FigRef{572}).
+\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push, with no queue for a shared runner (\FigRef{570}, \FigRef{580}).
+\item No package download at build time: the tools were installed once, when the agent image was built, so a slow package mirror cannot stall a build (compare run~\#10 in Section~\ref{Section:pipelineSwotActions}).
+\item The load is ours to see: the builds run on our server, so the Grafana dashboard shows them (build~\#5: about 50\,\% user CPU for about 20~s, \FigRef{578}).
+\item Everything is pinned and versioned: Jenkins 2.580.2, seven plugins, the agent image and the server configuration are files in \texttt{deploy/}.
+\item The same result as GitHub Actions: 1.0.7, 1.0.8 and 1.0.9 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}), because both tools call the same scripts.
+\end{itemize}
+&
+\textbf{Weaknesses}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Setup time: 4~h~00~min~54~s from instance launch to a connected agent, including three problems fixed on the way (\ListRef{559}, \ListRef{553}); the webhook then needed a credential, a plugin setting and the GitHub side (\FigRef{567} to \FigRef{569}).
+\item Maintenance is ours: in the first four days we met and fixed eight problems of running our own server, among them buildx too old for Compose (\ListRef{553}), no swap on a 4~GB instance (\FigRef{557}, \ListRef{560}), 44 zombie processes in the agent after four builds, and an agent secret visible in a process listing that had to be rotated (\FigRef{579}).
+\item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 101 (83) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
+\item The first build waited 63~s for the agent's executor before its first step (\ListRef{562}); the wait shrank in builds \#2 and \#3 and was gone by build~\#4 (\ListRef{571}).
+\item An always-on server: the t3.medium, its disk and the Elastic IP cost money whether or not anything is built (amount \StatusPending).
+\end{itemize}
+\\ \midrule
+\textbf{Opportunities}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Build pull requests too, with a multibranch job set to the pull request's own revision so the version stays the same as in Actions (not tried; only \texttt{main} is built now).
+\item Throw-away agents, one container per build, would remove leftovers such as the zombie processes (not tried).
+\item Read the agent secret from a file instead of the command line, and add buildx to the agent image to drop the legacy-builder warning (both not done).
+\item The same server already runs Prometheus and Grafana, so alerts on the build server need no new tool (not set up).
+\item Stop the instance between work sessions to cut the cost (BD stops and starts it).
+\end{itemize}
+&
+\textbf{Threats}\par
+\begin{itemize}[nosep,leftmargin=*]
+\item Exposed from the first minute: a crawler reached the new HTTPS name within seconds of the certificate (\ListRef{553}). Caddy lets only the two team addresses reach Jenkins and Grafana; the public reaches the login pages and \texttt{/github-webhook/}, which accepts only deliveries signed with the shared secret (\FigRef{574}).
+\item Our mistakes become our incidents: Grafana ran on its default admin password for three days because the mounted password file was unreadable to it. We found it ourselves; the address rule contained it, and its log showed no login attempt from any other address (\FigRef{576}).
+\item Updates are our job: Jenkins 2.580.3 came out while 2.580.2 was being set up (only dependency updates, so we stayed), and 75 plugins and dependencies have to be kept current.
+\item The agent mounts the host's Docker socket, which gives a build root-level control of the host; safe only because Jenkins builds nothing but our own \texttt{main}.
+\item One server is a single point of failure: if it stops, Jenkins builds nothing, while GitHub Actions keeps working as the fallback.
+\end{itemize}
+\\ \midrule
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); 19~s (\#4) and 26~s (\#6) when started by the webhook. Push to first step: 9--10~s. Same version as GitHub Actions on all three commits. Problems met and fixed: eight (\texttt{bd-work/swot-jenkins-facts.md}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \StatusPending. Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
+\end{tabularx}
+}
