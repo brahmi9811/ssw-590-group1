@@ -39,8 +39,11 @@ Jenkins also needs its server configuration. Counted Dec 3 in `deploy/` (14 file
 | #4 | 7a84e3f | 1.0.8 | 19 s; first step 10 s after the push (about 5 s of it the default quiet period); stages 17 s; no executor wait | **GitHub webhook** (push 7:37:07 PM, build 7:37:16 PM) | evidence 570, 571, 574 |
 | #5 | 7a84e3f | 1.0.8 | about 21 s | Build Now (load-view rehearsal) | evidence 577, 578 |
 | #6 | 2e40906 | 1.0.9 | 26 s; started 10 s after the merge; first build on `build-agent-2` | **GitHub webhook** (merge of PR #3) | evidence 580, 581 |
+| #7 | 1e7ac6d | 1.0.10 | 17 s | **GitHub webhook** (merge of PR #4, Dec 5) | evidence 582 |
 
 Average of #1 to #3: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507). Build #1 contains 63 s of waiting for the executor; the stage work itself was 17 s (562). The wait shrank from build to build and was gone in build #4 (571), so it was a first-builds effect on the newly connected agent, not something every build pays. The stage work is a steady 17 s.
+
+**Third push, both tools (Dec 5, merge 1e7ac6d, 1.0.10):** Jenkins build #7 took 17 s; Actions run #13 took 1 min 6 s, its fastest run, because both apt installs were quick (Reverse documentation 13 s, Compile LaTeX 36 s; 583). Actions times so far: 1 min 6 s to 1 min 56 s when the mirrors are healthy, 20 min (cancelled) when one hung; Jenkins: 17 to 26 s after the first builds.
 
 **Second push, both tools (Dec 3, merge 2e40906, 1.0.9):** Jenkins build #6 started 10 s after the merge and took 26 s; Actions run #11 started after 4 s and took 1 min 48 s (581). The hosted runner's queue time varies (3 min for run #9, 4 s for run #11); SD's run #10 attempt 1 hung in `apt-get` until the 20-minute timeout.
 
