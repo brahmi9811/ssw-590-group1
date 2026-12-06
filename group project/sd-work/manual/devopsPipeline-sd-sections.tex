@@ -165,7 +165,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \textbf{Opportunities}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Cut the 82~s of tool installation with a cache or a prepared container image (not tried).
-\item Fail fast instead of waiting: a step timeout of 8~minutes on the package installs, with their output kept in the log, so a hung mirror shows where it stopped (agreed after run~\#10; pull request~\#4 built 1.0.10 in run~\#12 with the apt progress in the log, \FigRef{512}, \ListRef{513}; merged \StatusPending).
+\item Fail fast instead of waiting: a step timeout of 8~minutes on the package installs, with their output kept in the log, so a hung mirror shows where it stopped (agreed after run~\#10; pull request~\#4 built 1.0.10 in run~\#12 with the apt progress in the log, \FigRef{512}, \ListRef{513}; merged as 1.0.10 and built by Jenkins build~\#7 and run~\#13, \FigRef{582}, \FigRef{583}) \StatusPass.
 \item Reusable workflows and matrix builds, as in the proposal (not needed for one Python version; not tried).
 \item CodeQL and Dependabot are built in (not enabled in this project).
 \item A self-hosted runner on our server would make the load visible in Grafana (not tried; it would add the hosting work Jenkins has).
@@ -174,7 +174,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \textbf{Threats}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Supply chain of third-party actions: mitigated by pinning all three by full commit SHA and a read-only token (\ListRef{507}); a pinned action still needs manual updates.
-\item Every run depends on Ubuntu's package mirrors: in the first attempt of run~\#10 the \texttt{apt-get install} of the TeX packages hung for 18~min~35~s with no output, and the job was cancelled at its 20-minute limit; the same commit passed in 3~min~23~s on a re-run (\FigRef{510}, \FigRef{511}, \ListRef{509}). The Jenkins agent has these tools in its image, so it does not have this dependency at build time.
+\item Every run depends on Ubuntu's package mirrors: in the first attempt of run~\#10 the \texttt{apt-get install} of the TeX packages hung for 18~min~35~s with no output, and the job was cancelled at its 20-minute limit; the same commit passed in 3~min~23~s on a re-run (\FigRef{510}, \FigRef{511}, \ListRef{509}). The mirror alone moves the run time: run~\#13 took 1~min~6~s with both installs fast (13 and 36~s, \FigRef{583}), run~\#9 about 1~min~50~s (\FigRef{572}). The Jenkins agent has these tools in its image, so it does not have this dependency at build time.
 \item Outages, queueing and limit or price changes are outside the team's control: the same run waited about 10~minutes for a runner (\ListRef{509}).
 \item The hosted runner image changes over time, so a package version can change between runs without a commit.
 \end{itemize}
