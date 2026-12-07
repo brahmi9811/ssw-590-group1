@@ -48,7 +48,7 @@ Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the
 \begin{itemize}[nosep]
 \item \textbf{Sampling:} at 5~s a build is 3 to 4 points; the graphs use a 20-second rate window, which smooths a short peak, so the dashboard is shown on the last five minutes during the demo.
 \item \textbf{Whole host:} Node Exporter measures the machine, not one container, so a build and Jenkins itself are not separated; \texttt{docker stats} beside the dashboard shows the containers (optional in the demo).
-\item \textbf{Network panel:} the first version showed only a flat 2.8~kB/s and no build, because Node Exporter ran in a bridge network and read its own container's interface (Prometheus held only \texttt{eth0} and \texttt{lo}, not the host's \texttt{ens5}). Sakshi found it in her review of pull request \#5; the fix is \texttt{network\_mode: host} for Node Exporter \StatusPending{} (deployed and shown on the next rehearsal).
+\item \textbf{Network panel:} the first version showed only a flat 2.8~kB/s and no build, because Node Exporter ran in a bridge network and read its own container's interface (Prometheus held only \texttt{eth0} and \texttt{lo}, not the host's \texttt{ens5}). Sakshi found it in her review of pull request \#5; the fix is \texttt{network\_mode: host} for Node Exporter, merged as version 1.0.12 and deployed on December~7, after which Prometheus holds \texttt{ens5} (\ListRef{586}); the panel moving during a build \StatusPending{} (shown on the next rehearsal).
 \item \textbf{History:} the graphs are empty before December~3, 7:50~PM, because the earlier 30-second samples are too far apart for the 20-second window.
 \end{itemize}
 
@@ -137,6 +137,12 @@ Every file below is in the public repository
 \inputminted[fontsize=\scriptsize]{text}{evidence/560-swap-2gb-added-bd-2026-11-30.txt}
 \caption{A 2~GB swap file added to the project server.}
 \label{Listing:E560}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/586-node-exporter-host-network-ens5-bd-2026-12-07.txt}
+\caption{The Network panel fix deployed: Node Exporter on the host's network, and Prometheus now holds the interface \texttt{ens5}.}
+\label{Listing:E586}
 \end{longlisting}
 
 \begin{longlisting}

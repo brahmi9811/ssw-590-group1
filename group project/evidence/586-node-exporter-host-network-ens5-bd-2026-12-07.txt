@@ -1,0 +1,37 @@
+Evidence 586 (BD), December 7, 2026, about 1:15 AM New York: the fix for the dashboard's Network panel is deployed on the project server and Prometheus now sees the host's interface.
+Run by BD on the project server (ssh), after pulling main (1.0.12, commit 101cd06) and copying deploy/ with push-deploy.ps1. Output pasted by BD, no secrets.
+
+Why: in evidence 578 (the dashboard, last three hours) the Network panel showed only a flat line of about 2.8 kB/s and no build. SD found the cause in her
+review of pull request #5: Node Exporter ran in a bridge network and read its own container's eth0, not the host's ens5 (checked on the server before the
+fix: Prometheus held only the devices eth0 and lo from Node Exporter).
+
+Fix (in pull request #5, commit 101cd06): docker-compose.yml gives node-exporter "network_mode: host", and prometheus gets
+"extra_hosts: host.docker.internal:host-gateway"; prometheus.yml scrapes "host.docker.internal:9100" instead of "node-exporter:9100".
+
+Command:
+  cd ~/project/deploy && docker compose config --quiet && docker compose up -d node-exporter prometheus && sleep 20
+  [+] up 3/3   Container node-exporter Recreated; Container prometheus Started; Container node-exporter Started
+
+Result after 20 s:
+  docker exec prometheus promtool query instant http://localhost:9090 'up'
+    up{instance="prometheus:9090", job="prometheus"} => 1
+    up{instance="node-exporter:9100", job="node"} => 1                (the old target: its last sample, still inside Prometheus' 5-minute look-back)
+    up{instance="host.docker.internal:9100", job="node"} => 1         (the new target on the host's network)
+
+  docker exec prometheus promtool query instant http://localhost:9090 'count by (device) (node_network_receive_bytes_total)'
+    {device="eth0"} => 1       (old series)
+    {device="lo"} => 2         (old and new series)
+    {device="br-1426c9a11478"} => 1
+    {device="docker0"} => 1
+    {device="ens5"} => 1       <- the host's own interface, new
+    {device="veth0e36191"} => 1
+    {device="veth9b7a2ee"} => 1
+    {device="vethc735e48"} => 1
+    {device="vethd1f511e"} => 1
+    {device="vethed06548"} => 1
+
+Notes (AI assistant):
+- "ens5" is the instance's network interface; the dashboard's Network panel excludes lo, veth*, br-* and docker* and so now sums ens5 (build traffic:
+  git fetch, pip install, the webhook, the page itself).
+- The old series (eth0 and the old node-exporter:9100 target) leave the queries about five minutes after the restart; capture the dashboard after that.
+- Port 9100 is now open on the host but the security group admits only 22, 80 and 443 and Caddy does not proxy it (see the comment in docker-compose.yml).
