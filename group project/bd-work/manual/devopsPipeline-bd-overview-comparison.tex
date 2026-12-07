@@ -1,0 +1,61 @@
+% Chapter "Configuring and Running the DevOps Pipeline" -- BD's overview (section 1) and the comparison of the two tools (after the two SWOT charts), first draft, December 7, 2026.
+% The chapter head (\chapter, label, document history) is written when the chapter is assembled. Facts come from evidence 500-603; screenshots with \FigRef, text with \ListRef.
+% \StatusPending marks every claim whose evidence does not exist yet.
+
+% ===== BD region: section 1, overview =====
+\section{Overview}\label{Section:pipelineOverview}
+\index{pipeline}\index{V-curve}
+\textbf{Owner:} BD and SD. \textbf{Status:} the pipeline has run in both tools on every push to \texttt{main} since November~30, 2026, versions 1.0.7 to 1.0.12 \StatusPass; the live demo of December~14 \StatusPending.
+
+\paragraph{The project.} We built one small DevOps pipeline and ran it with two CI/CD tools on the same code, so that the comparison is of the tools and not of two different projects. The service is TwinTrack, a small team task tracker in Python (standard library only) with a JSON interface and 16 unit tests; the repository is public at \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}. Every push to \texttt{main} starts the same eight stages in \emph{GitHub Actions} (hosted by GitHub) and in \emph{Jenkins} (on our own AWS server, started by a webhook): Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package and Archive. Both call the same repository scripts, so the same commit gives the same version in both tools, and a ZIP \texttt{twintrack-<major.minor.changelist>.zip} with the same file list.
+
+\paragraph{The V-curve steps and their tools.} The assignment names eight steps; each has one tool and one section of this chapter:
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.36\linewidth}p{0.30\linewidth}@{}}
+\toprule
+Step & Tool & Section\\ \midrule
+a) issue tracking & GitHub Issues & Section~\ref{Section:pipelineIssues}\\
+b) source control & Git and GitHub (pull requests, review, \emph{Rebase and merge}) & Section~\ref{Section:pipelineSourceControl}\\
+c) forward documentation & LaTeX (\texttt{latexmk}) & Section~\ref{Section:pipelineForwardDoc}\\
+d) CI/CD & GitHub Actions and Jenkins & Sections~\ref{Section:pipelineGitHubActions} and~\ref{Section:pipelineJenkins}\\
+e) testing & \texttt{unittest} & Section~\ref{Section:pipelineTesting}\\
+f) deployment and artifact & Docker image and versioned ZIP & Section~\ref{Section:pipelineDeployment}\\
+g) monitoring (and cloud execution, bonus) & Prometheus, Node Exporter, Grafana & Section~\ref{Section:pipelineMonitoring}\\
+h) reverse documentation (bonus) & pyreverse and Graphviz & Section~\ref{Section:pipelineReverseDoc}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The SWOT charts of the two tools are in Sections~\ref{Section:pipelineSwotActions} and~\ref{Section:pipelineSwotJenkins}, the comparison follows them (Section~\ref{Section:pipelineComparison}), the configuration files are listed in Section~\ref{Section:pipelineConfig}, the server and its cost in Section~\ref{Section:pipelineServer}, and what we did not do in Section~\ref{Section:pipelineLimits}.
+
+\paragraph{How the version works.} The version is \texttt{major.minor.changelist}: \texttt{major.minor} comes from the file \texttt{VERSION} (1.0) and the changelist is the number of commits in the built commit's history, so each commit on \texttt{main} raises it by one and the tools cannot disagree (Section~\ref{Section:pipelineDeployment}). \texttt{main} was built as 1.0.7 (the first run), 1.0.8, 1.0.9, 1.0.10 and 1.0.12; each of these numbers is in a Jenkins build and a GitHub Actions run of the same commit (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{570}, \FigRef{572}, \FigRef{582}, \FigRef{584}, \FigRef{585}).
+
+\paragraph{How this chapter was written.} Every number in it was read from a log, a page, a bill or the API and is tied to an evidence file by a listing or figure number; a claim that was not tested says so, and a claim whose evidence does not exist yet is marked \StatusPending. Failed attempts are kept with their fix (for example the first Network panel, the unreadable Grafana password file and a hung package mirror). Passwords, tokens, the webhook secret and the agent's secret never appear in this chapter, in Git or in a screenshot. The people involved are Brahmi Dalvi (Jenkins, the server, monitoring, configuration and cost) and Sakshi Deshpande (the repository, the tests, GitHub Actions, versioning, documentation); the tools Claude Code (Anthropic) assisted with drafting, checking and the evidence files, as recorded in the AI prompt log of this manual \StatusPending.
+
+% ===== BD region: comparison of the two tools (after the two SWOT charts) =====
+\subsection{Comparison of the two tools}\label{Section:pipelineComparison}
+\index{GitHub Actions}\index{Jenkins}\index{comparison}
+\textbf{Owner:} BD and SD. \textbf{Status:} measured on the same commits in both tools (evidence 500 to 603); the demo push \StatusPending.
+
+The two SWOT charts (Tables~\ref{Table:PipelineSwotActions} and~\ref{Table:PipelineSwotJenkins}) each list one tool's facts. The table below puts the measured values side by side for the same pushes; where a value depends on something outside our control, the range is shown and not one number.
+{\small
+\begin{longtable}{@{}p{0.17\linewidth}p{0.38\linewidth}p{0.40\linewidth}@{}}
+\toprule
+\textbf{Measure} & \textbf{GitHub Actions} & \textbf{Jenkins}\\ \midrule
+\endhead
+Setup & None: the workflow ran at its first push (\ListRef{500}). & 4~h~00~min~54~s from the instance to a connected agent, then the webhook (\ListRef{559}, \FigRef{567}, \FigRef{569}).\\
+Start after a push & 4~s to about 3~min on a free runner, once about 10~min (\ListRef{509}, \FigRef{572}, \FigRef{585}). & 9 to 10~s after the push, no queue (\ListRef{571}, \ListRef{581}).\\
+Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers; one run was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#10 (build \#5 took 50~s); the first build 79~s (\FigRef{603}).\\
+Why & Each run installs Graphviz, Pylint and TeX Live on a fresh runner, about 82 of 104~s in run \#8 (\ListRef{506}). & The agent image already holds the tools, so no stage installs anything but Pylint in a virtual environment.\\
+Cost & 14 Linux minutes used, \$0.08 at list price, billed \$0 (public repository) (\FigRef{558}). & The project server's t3.medium cost \$5.41 for 130 hours, about \$1.20 a day with its disk and address; covered by AWS credits (\FigRef{594}, \FigRef{596}).\\
+Maintenance & GitHub's job. & Ours: nine problems met and fixed in the first week (Section~\ref{Section:pipelineServer}), 75 plugins and dependencies to keep current, Jenkins 2.580.3 already out.\\
+Configuration & 101 lines (83 without comments), one file. & 142 lines for the \texttt{Jenkinsfile}, 118 without comments, and 415 lines (315) of server files in \texttt{deploy/}.\\
+Security model & A read-only token, three actions pinned by commit SHA, no secret. & Team addresses only, except the login pages and the webhook path, which accepts only deliveries signed with a shared secret; the agent mounts the Docker socket.\\
+What it shows & The version and a test table on each run page. & A stage graph, the build time trend, and, on our server, the load of every build in Grafana (\FigRef{602}).\\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{Same result in both tools:} versions 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits, 16 tests passed each time, and the same file list in the ZIP (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{570}, \FigRef{572}, \FigRef{584}, \FigRef{585}).}\\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{What the numbers support.} For a project of this size GitHub Actions needs no setup and no upkeep and costs nothing, and Jenkins needs a server and its upkeep and costs about \$36 a month at list prices (the instance is measured, its disk and address estimated); against that, Jenkins finishes a build in under half a minute, starts at once, and lets the load of the build be seen on our own server, which a hosted runner cannot show. The speed of Jenkins comes from an agent that already holds the tools, which is a design choice and not a property of the tool: a prepared container image on Actions could cut most of the 82~s of installation (not tried). We did not measure larger projects, many parallel builds or pull-request builds in Jenkins, so the comparison says nothing about them.
+\paragraph{Why switching was cheap.} All the work of the pipeline is in four repository scripts that also run on a laptop (\texttt{version.sh}, \texttt{run\_tests.py}, \texttt{reverse\_doc.sh}, \texttt{package.sh}); each tool only calls them in the same order. That is why one commit gave the same version, the same ZIP file list and the same 16 tests in both tools, and why adding the second tool took a \texttt{Jenkinsfile} of 142 lines and a server, not a second pipeline.

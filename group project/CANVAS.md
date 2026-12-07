@@ -6,6 +6,8 @@ Two graded items belong to the final project:
 
 ---
 
+Submission (BD, Dec 7, 2026): the demo is submitted as a **PowerPoint upload** in Canvas ("Submit Assignment", unlimited attempts) and the **same deck is presented live online in class** with the real tools; the report is submitted as the manual's official PDF (chapter "Configuring and Running the DevOps Pipeline", built by Gitea Actions).
+
 ## 1. Final Project Demo: "DevOps & Reverse Engineering Workflow Requirements (20 min with Q/A)"
 
 This evaluation measures your ability to implement a full DevOps pipeline, including issue tracking, version control, CI/CD automation, testing, deployment packaging, and code-based architecture documentation.
