@@ -73,7 +73,7 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Steps 1 and 2: the issue and the commit", { placeholder: "title" });
   card(s, 0.5, 1.1, 4.35, 3.95);
-  T(s, "Issue tracking (GitHub Issues #n)", { x: 0.7, y: 1.2, w: 4.0, h: 0.4, fontSize: 16, bold: true, color: COL.blue });
+  T(s, "Issue tracking (GitHub issue #7)", { x: 0.7, y: 1.2, w: 4.0, h: 0.4, fontSize: 16, bold: true, color: COL.blue });
   T(s, "“The task summary should show how many high-priority tasks are still open”", { x: 0.7, y: 1.6, w: 4.0, h: 0.8, fontSize: 14, italic: true });
   T(s, "Comment posted live:", { x: 0.7, y: 2.45, w: 4.0, h: 0.3, fontSize: 14, bold: true });
   T(s, "Starting this now: adding open_high to the summary and the API, a unit test, and one line in the architecture document. The pipeline will build, test and package it as the next version.", { x: 0.7, y: 2.75, w: 4.0, h: 1.4, fontSize: 14 });
@@ -82,7 +82,7 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   T(s, "Source change", { x: 5.35, y: 1.2, w: 4.0, h: 0.4, fontSize: 16, bold: true, color: COL.blue });
   T(s, bullets(["board.py: one line in summary()", "test_board.py: one unit test", "architecture.tex: one sentence"]), { x: 5.35, y: 1.65, w: 4.0, h: 1.2, fontSize: 14 });
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.35, y: 2.95, w: 3.95, h: 0.95, rectRadius: 0.06, fill: { color: COL.charcoal }, line: { color: COL.charcoal } });
-  T(s, "Show open high-priority tasks in the summary (closes #n)", { x: 5.45, y: 3.0, w: 3.75, h: 0.85, fontFace: "Courier New", fontSize: 14, color: COL.amber, valign: "middle" });
+  T(s, "Show open high-priority tasks in the summary (closes #7)", { x: 5.45, y: 3.0, w: 3.75, h: 0.85, fontFace: "Courier New", fontSize: 14, color: COL.amber, valign: "middle" });
   T(s, "Then: git push to main", { x: 5.35, y: 4.1, w: 4.0, h: 0.4, fontSize: 14, bold: true });
   s.addNotes("1:00 to 5:00, SD, live. Open the existing issue, paste the prepared comment (sd-work/T2-demo-issue-and-commit.md), make the three edits, commit with the message above and push to main. If the push is refused because the clone is stale: git pull --rebase, push again; never force-push.");
 }

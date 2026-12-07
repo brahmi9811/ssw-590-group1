@@ -16,6 +16,8 @@
 | 511 | `511-actions-run10-attempt1-timeout-20min-sd-2026-12-03.png` | Run #10 attempt 1, summary: 16 tests passed, then the annotation "The job has exceeded the maximum execution time of 20m0s" | T7, T10 | Dec 3, 9:41 PM |
 | 512 | `512-actions-run12-pr4-1.0.10-sd-2026-12-03.png` | Actions run #12 on PR #4 (step timeout): Success, TwinTrack 1.0.10 (commit 6bcd47b), 16 tests passed, 1 artifact, 1 min 31 s | T7, T10 | Dec 3, 10:17 PM |
 | 513 | `513-actions-run12-pr4-step-timeout-apt-log-sd-2026-12-03.txt` | PR #4 change (timeout-minutes: 8 and apt -q on both apt steps) and run #12: apt progress now in the log, health 1.0.10, artifact SHA-256 | T7, T10 | Dec 3, 10:20 PM |
+| 514 | `514-github-issue6-rehearsal-reopen-rule-sd-2026-12-07.png` | Issue #6 (rehearsal, issue A): "A done task's reopen rule has no unit test", opened by sakd0507 | T2, T11 | Dec 7, evening |
+| 515 | `515-github-issue7-demo-open-high-sd-2026-12-07.png` | Issue #7 (demo day, issue B): "The task summary should show how many high-priority tasks are still open", opened by sakd0507 | T2 | Dec 7, evening |
 | 550 | `550-project-server-created-bd-2026-11-30.txt` | Project server created by BD's script (t3.medium, `g1-project-sg` with 2 SSH rules, Elastic IP 35.153.84.26); read-only checks of the instance, Docker and DNS | T13 | Nov 30, evening |
 | 551 | `551-actions-run8-main-1.0.7-bd-2026-11-30.png` | GitHub Actions run #8 on `main` after PR #2 (rebase merge): TwinTrack 1.0.7, commit 9beac87, 16 tests pass, 1m 49s, 1 artifact | T6, T7, T3 | Nov 30, evening |
 | 552 | `552-deploy-copied-to-server-bd-2026-11-30.txt` | `deploy/` copied to the server; world-writable folder modes and a stray empty folder found and fixed | T13 | Nov 30, 9:18 PM |

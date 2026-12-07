@@ -1,4 +1,9 @@
-# T2 draft: the demo issue, comment, change and commit (SD, Nov 30, 2026). To rehearse; nothing posted yet.
+# T2: the demo issue, comment, change and commit (SD, Nov 30, 2026; issues created Dec 7)
+
+**Issue A (rehearsal): #6** https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/6 (evidence 514)
+Change: one test in `tests/test_models.py` (DONE -> TODO allowed, DONE -> IN_PROGRESS refused) and one sentence in `docs/architecture.tex` (the reopen is recorded in the task's history). Commit: `Test the reopen rule of a done task (closes #6)`. Comment: `Starting the rehearsal change: a unit test for the reopen rule and one sentence in the architecture document.`
+
+**Issue B (demo day): #7** https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/7 (evidence 515)
 
 **Issue (created before the demo, so it is "existing"):**
 Title: *The task summary should show how many high-priority tasks are still open*
@@ -12,7 +17,7 @@ Acceptance: `/tasks` returns `summary.open_high`; a unit test covers it; the arc
 **Change (demo step 2):** `src/twintrack/board.py` (one line in `summary()`), `tests/test_board.py` (one test),
 `docs/architecture.tex` (one sentence under "Workflow rules").
 
-**Commit message:** `Show open high-priority tasks in the summary (closes #<issue>)`
+**Commit message:** `Show open high-priority tasks in the summary (closes #7)`
 
 **What the audience then sees:** GitHub Actions starts on the push; Jenkins starts from the webhook; both print the new
 version (changelist +1), show the stages, the 17 tests passing, the diagrams, the PDF with the new sentence, and the ZIP
