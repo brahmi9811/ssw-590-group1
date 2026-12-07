@@ -1,0 +1,35 @@
+Evidence 600 (BD), December 6, 2026, about 9:45 to 9:52 PM New York: the assignments server (i-0c68ec1bc1e16a414) resized from t3.xlarge to t3.large.
+Commands run by BD in Windows PowerShell on her PC (her AWS CLI); the read-only checks after the restart were run by the AI assistant. No secrets.
+
+Why: the Credits page showed an estimated $76.76 of the $200 credits left on December 6 (evidence 596). At about $5 a day for both servers that lasts to
+about December 21, and the grading of Assignments 8 and 9 has no date; with this server on a t3.large (about $2 a day instead of $4) it lasts to about
+December 31. The memory the stack really uses, measured on the server on December 6: 15 GiB total, 4.5 GiB used, peak used 4.9 GiB over seven days
+(Prometheus on that server), lowest available 10.5 GiB, load average 0.2; a t3.large has 8 GiB.
+
+Before: describe-instances -> t3.xlarge  running  52.73.254.36 (the Elastic IP).
+Safety copy: EBS snapshot snap-0a1a2e6c9628bd4c5 of the 60 GB volume, started 9:22 PM, state "completed", progress 100 %.
+
+Commands (BD):
+  aws ec2 stop-instances --instance-ids i-0c68ec1bc1e16a414          -> running -> stopping
+  aws ec2 wait instance-stopped ...
+  aws ec2 modify-instance-attribute --instance-id i-0c68ec1bc1e16a414 --instance-type Value=t3.large
+  aws ec2 start-instances --instance-ids i-0c68ec1bc1e16a414         -> stopped -> pending
+  aws ec2 wait instance-running ...
+
+After (BD, right after the start):
+  describe-instances -> t3.large  running  52.73.254.36
+  https status codes: git /user/login 200; app /health 200; staging /health 200; support / 502; ci /login 502; metrics /login 502
+  (502 = Caddy answered, the container behind it was still starting)
+
+Re-check by the AI assistant (read-only, about 9:50 PM):
+  https status codes: git 200; app 200; staging 200; metrics /login 200; ci /login 503 (Jenkins starting); support / 502 (Zammad Rails still starting)
+  on the server: nproc -> 2; free -h -> Mem total 7.6 GiB, used 3.1 GiB, available 4.3 GiB
+  docker ps: all 20 containers "Up about a minute" (the Zammad railsserver "health: starting", the others healthy or running);
+  only dos-support-zammad-init-1 is "Exited (0)", as before (it runs once).
+
+Notes (AI assistant):
+- Downtime: from the stop to the first answer of the sites, a few minutes; the Elastic IP, the disk and the containers came back by themselves, as on
+  November 28 (evidence 281 of Assignment 9).
+- The zammad-init container does not restart; the other 20 containers have restart policies and came up without any command.
+- The rollback (not needed) would be the same stop, change to t3.xlarge, start.
+- The Zammad account ta.reviewer was not touched: the grading of Assignments 8 and 9 is still pending.
