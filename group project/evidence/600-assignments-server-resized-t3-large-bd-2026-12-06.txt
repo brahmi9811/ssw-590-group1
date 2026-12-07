@@ -3,7 +3,7 @@ Commands run by BD in Windows PowerShell on her PC (her AWS CLI); the read-only 
 
 Why: the Credits page showed an estimated $76.76 of the $200 credits left on December 6 (evidence 596). At about $5 a day for both servers that lasts to
 about December 21, and the grading of Assignments 8 and 9 has no date; with this server on a t3.large (about $2 a day instead of $4) it lasts to about
-December 31. The memory the stack really uses, measured on the server on December 6: 15 GiB total, 4.5 GiB used, peak used 4.9 GiB over seven days
+December 27 (about $3.5 a day for both servers with their disks and public addresses). The memory the stack really uses, measured on the server on December 6: 15 GiB total, 4.5 GiB used, peak used 4.9 GiB over seven days
 (Prometheus on that server), lowest available 10.5 GiB, load average 0.2; a t3.large has 8 GiB.
 
 Before: describe-instances -> t3.xlarge  running  52.73.254.36 (the Elastic IP).

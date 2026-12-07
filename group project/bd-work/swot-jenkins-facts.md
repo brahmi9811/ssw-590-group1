@@ -57,7 +57,7 @@ First comparison for the same commit: GitHub Actions runs took 98 to 116 s, of w
 |---|---|---|
 | t3.medium (project server) | **USD 5.41** for 130 hours (Dec 1 to about Dec 6) at $0.0416; the 30 GB gp3 disk and the public IPv4 address add about $0.4 and $0.65 at list price (not itemised in the bill), so **about $1.20 a day, about $36 a month** | AWS Bills, December, evidence 594 |
 | assignments server t3.xlarge, for scale | USD 21.55 for 129.5 hours at $0.1664, about $4 a day | evidence 594 |
-| Credits | Everything was covered by AWS credits: net charge USD 0.00 in October (gross 12.44), November (gross about 32.78) and December to date (gross 28.19 for EC2); the credits total **$200.00**: estimated used $123.24 and **remaining $76.76** on Dec 6 (evidence 596); at about $5 a day that lasts to about Dec 21, at about $3 a day (assignments server on a t3.large) to about Dec 31; six credits, all expiring **Feb 16, 2027**: AWS Free Tier $100 (used up) and five "Explore AWS" credits of $20; the remaining $76.76 is $16.76 of the EC2 one plus three unused ones (evidence 598, 599) | evidence 589-594 |
+| Credits | Everything was covered by AWS credits: net charge USD 0.00 in October (gross 12.44), November (gross about 32.78) and December to date (gross 28.19 for EC2); the credits total **$200.00**: estimated used $123.24 and **remaining $76.76** on Dec 6 (evidence 596); at about $5 a day that lasts to about Dec 21, at about $3.5 a day (assignments server on a t3.large, done Dec 6, evidence 600) to about Dec 27; six credits, all expiring **Feb 16, 2027**: AWS Free Tier $100 (used up) and five "Explore AWS" credits of $20; the remaining $76.76 is $16.76 of the EC2 one plus three unused ones (evidence 598, 599) | evidence 589-594 |
 | GitHub Actions | 14 Linux minutes in the billing period starting Dec 1 UTC: $0.08 gross at the list price of $0.006 per minute, **billed $0** (public repository); storage 0.01 GB-hr | SD, evidence 507; GitHub usage page, evidence 558 |
 
 ## Security facts
@@ -65,3 +65,5 @@ First comparison for the same commit: GitHub Actions runs took 98 to 116 s, of w
 - Plugin warnings shown by Jenkins after setup: **none** (BD checked Manage Jenkins, Nov 30, 2026, with the 7 pinned plugins and their 68 dependencies)
 - The agent mounts the host Docker socket (root-equivalent); only this repository's `main` is built, never pull requests from forks.
 - Jenkins and Grafana answer only the two team addresses; the public sees the login page and the webhook path (Caddyfile).
+
+**Credit readings (estimated remaining, Billing > Credits):** Dec 6 afternoon $76.76 (used $123.24, evidence 596); Dec 6 about 10 PM $76.76, unchanged (the page refreshes about every 24 h; the assignments server went to a t3.large at 9:49 PM, evidence 600); next readings: Dec 7 evening, Dec 8, Dec 15. Expected drop after the resize: about $3.5 a day, against about $5 before.
