@@ -7,7 +7,7 @@
 % ===== BD region: section 5, Jenkins part of the CI/CD tools (d) =====
 \subsection{Jenkins}\label{Section:pipelineJenkins}
 \index{Jenkins}\index{webhook}
-\textbf{Owner:} BD. \textbf{Status:} builds \#1 to \#7 green, versions 1.0.7 to 1.0.10; three of them (\#4, \#6, \#7) were started by the GitHub webhook without a click (\ListRef{571}, \ListRef{581}, \FigRef{582}) \StatusPass; the build of the demo push \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} builds \#1 to \#10 green, versions 1.0.7 to 1.0.12; four of them (\#4, \#6, \#7, \#8) were started by the GitHub webhook without a click (\ListRef{571}, \ListRef{581}, \FigRef{582}) \StatusPass; the build of the demo push \StatusPending.
 
 \paragraph{What runs where.} Jenkins 2.580.2 (LTS, Java~21) runs as a container on our project server (Section~\ref{Section:pipelineServer}); a second container, the \emph{build agent}, runs the stages. The agent connects to Jenkins over a WebSocket as the node \texttt{build-agent-2} (label \texttt{build}, one executor). Its image holds every tool the stages need, so no stage installs anything except Pylint into a virtual environment: Python~3, Graphviz 2.42.4, \texttt{latexmk} with TeX Live 2025, Git 2.47.3 and the Docker CLI 25.0.5, which talks to the host's Docker through its socket to build and start the image (\ListRef{562}).
 Seven plugins are installed and pinned to the versions that resolved with Jenkins 2.580.2: GitHub, Pipeline, Git, Matrix Authorization, JUnit, Timestamper and Pipeline Graph View (75 plugins including dependencies); Jenkins showed no plugin warning after setup.
@@ -18,37 +18,39 @@ The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenk
 \paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3 and \#5.
 GitHub's ping returned 200 (\FigRef{569}). The first real test pushed one commit; the delivery returned 200 in 0.06~s (\FigRef{574}) and Jenkins started build \#4 nine seconds after the push, ``Started by GitHub push by brahmi9811'' (\FigRef{570}, \ListRef{571}). Two push events that arrive close together (for example a merge and the deletion of its branch) are merged into one build, which Jenkins reports as ``(2 times)'' (\FigRef{580}); the cause of the second event was not checked in the delivery list.
 
-\paragraph{Measured.} All seven builds, with the commit they built:
+\paragraph{Measured.} All ten builds (\FigRef{603}), with the commit they built:
 \begin{center}\small
-\begin{tabular}{@{}rllp{0.36\linewidth}l@{}}
+\begin{tabular}{@{}rllp{0.30\linewidth}p{0.30\linewidth}@{}}
 \toprule
 Build & Commit & Version & Duration & Started by\\ \midrule
 1 & \texttt{9beac87} & 1.0.7 & 79~s (63~s waiting for the executor) & Build Now\\
 2, 3 & \texttt{9beac87} & 1.0.7 & 61~s, 41~s & Build Now\\
 4 & \texttt{7a84e3f} & 1.0.8 & 19~s & webhook\\
-5 & \texttt{7a84e3f} & 1.0.8 & about 21~s & Build Now (load rehearsal)\\
+5 & \texttt{7a84e3f} & 1.0.8 & 50~s (cause not checked) & Build Now (load rehearsal)\\
 6 & \texttt{2e40906} & 1.0.9 & 26~s & webhook (merge of pull request \#3)\\
 7 & \texttt{1e7ac6d} & 1.0.10 & 17~s & webhook (merge of pull request \#4)\\
+8 & \texttt{101cd06} & 1.0.12 & 18~s & webhook (merge of pull request \#5)\\
+9, 10 & \texttt{101cd06} & 1.0.12 & 18~s, 19~s & Build Now twice in a row (load rehearsal)\\
 \bottomrule
 \end{tabular}
 \end{center}
-The stage work itself is steady at 17 to 25~s (\ListRef{562}, \ListRef{571}, \ListRef{581}). The wait of 63~s before the first step of build \#1 was the new agent's executor; it shrank in builds \#2 and \#3 and did not occur in build \#4 (\FigRef{565}, \FigRef{566}). GitHub Actions needed 98 to 116~s for the same commit, because each run installs its tools (Section~\ref{Section:pipelineGitHubActions}). Every build gives the same version as the Actions run of the same commit: 1.0.7, 1.0.8, 1.0.9 and 1.0.10.
+After the first three builds the duration is 17 to 26~s, except build \#5 with 50~s (cause not checked): the seven builds \#4 to \#10 have a mean of 23.9~s and a median of 19~s (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{603}). The wait of 63~s before the first step of build \#1 was the new agent's executor; it shrank in builds \#2 and \#3 and did not occur in build \#4 (\FigRef{565}, \FigRef{566}). GitHub Actions needed 98 to 116~s for the same commit, because each run installs its tools (Section~\ref{Section:pipelineGitHubActions}). Every build gives the same version as the Actions run of the same commit: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12.
 
 % ===== BD region: section 8, monitoring (g) and cloud execution (bonus) =====
 \section{Monitoring (g) and cloud execution (bonus)}\label{Section:pipelineMonitoring}
 \index{Prometheus}\index{Grafana}\index{Node Exporter}
-\textbf{Owner:} BD. \textbf{Status:} dashboard live on the project server, a build visible in it (\FigRef{578}) \StatusPass; the rehearsed run with the repaired Network panel \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} dashboard live on the project server, a build visible in it (\FigRef{578}), and two builds in a row visible in the CPU, disk and network panels after the repair (\FigRef{602}) \StatusPass; the demo run itself \StatusPending.
 
 \paragraph{The stack.} Three containers on the project server, as in Assignment~5 but sized for one purpose: \emph{Node Exporter} 1.12.1 reads the host's CPU, memory, disk and network; \emph{Prometheus} 3.16.0 scrapes it every 5~s and keeps 7 days; \emph{Grafana} 13.3.1 draws it at \texttt{https://load.ssw590-g1.tech} (team addresses only). Assignment~5 used a 30-second scrape; here a build's stages take only 17 to 25~s, so 30~s would catch one sample at most, and the interval was cut to 5~s (decision D9). The data source and the dashboard \emph{TwinTrack build load} are provisioned from files in \texttt{deploy/}, so they cannot drift by hand.
 
 \paragraph{The dashboard.} Four tiles (CPU busy, memory used, load over one minute, swap used) and four graphs refreshed every 5~s: CPU by mode (user, system, iowait, steal), memory and swap, disk throughput, network throughput. All twelve queries were run against the live Prometheus before use.
-Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the last three hours: about 50\,\% user CPU for about 20~s, with a short burst of disk writes (\FigRef{578}). The earlier peaks at about 8:05~PM are the restarts of the containers, not builds.
+Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the last three hours: about 50\,\% user CPU for about 20~s, with a short burst of disk writes (\FigRef{578}). The earlier peaks at about 8:05~PM are the restarts of the containers, not builds. After the Network repair, builds \#9 and \#10 (12:35~AM on December~7, 18 and 19~s, one right after the other) show as one broad peak of about 55 to 60\,\% user CPU, a disk-write peak of about 5~MB/s and a network peak of about 19~kB/s out and 12~kB/s in (\FigRef{602}); two tiles show two values for a few minutes after the restart, the old and the new Node Exporter series.
 
 \paragraph{Limits, and one defect we found.}
 \begin{itemize}[nosep]
 \item \textbf{Sampling:} at 5~s a build is 3 to 4 points; the graphs use a 20-second rate window, which smooths a short peak, so the dashboard is shown on the last five minutes during the demo.
 \item \textbf{Whole host:} Node Exporter measures the machine, not one container, so a build and Jenkins itself are not separated; \texttt{docker stats} beside the dashboard shows the containers (optional in the demo).
-\item \textbf{Network panel:} the first version showed only a flat 2.8~kB/s and no build, because Node Exporter ran in a bridge network and read its own container's interface (Prometheus held only \texttt{eth0} and \texttt{lo}, not the host's \texttt{ens5}). Sakshi found it in her review of pull request \#5; the fix is \texttt{network\_mode: host} for Node Exporter, merged as version 1.0.12 and deployed on December~7, after which Prometheus holds \texttt{ens5} (\ListRef{586}); the panel moving during a build \StatusPending{} (shown on the next rehearsal).
+\item \textbf{Network panel:} the first version showed only a flat 2.8~kB/s and no build, because Node Exporter ran in a bridge network and read its own container's interface (Prometheus held only \texttt{eth0} and \texttt{lo}, not the host's \texttt{ens5}). Sakshi found it in her review of pull request \#5; the fix is \texttt{network\_mode: host} for Node Exporter, merged as version 1.0.12 and deployed on December~7, after which Prometheus holds \texttt{ens5} (\ListRef{586}); in the rehearsal of builds \#9 and \#10 the panel peaks at about 19~kB/s out and 12~kB/s in during the builds (\FigRef{602}).
 \item \textbf{History:} the graphs are empty before December~3, 7:50~PM, because the earlier 30-second samples are too far apart for the 20-second window.
 \end{itemize}
 
@@ -272,6 +274,16 @@ Every file below is in the public repository
 \includegraphics[width=\linewidth]{evidence/599-aws-credits-free-tier-row-bd-2026-12-06.png}
 \caption{The active AWS credits (2 of 2): the \$100 Free Tier credit, estimated fully used.}
 \label{Fig:E599}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/602-grafana-dashboard-builds-9-10-network-moves-bd-2026-12-07.png}
+\caption{The dashboard after the Network repair, last five minutes: builds \#9 and \#10 (12:35~AM) in the CPU, disk and network panels.}
+\label{Fig:E602}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/603-jenkins-build-time-trend-1-10-bd-2026-12-07.png}
+\caption{Build Time Trend of builds \#1 to \#10: all green; 1~min~19~s, 1~min~1~s, 41~s, 19~s, 50~s, 26~s, 17~s, 18~s, 18~s, 19~s.}
+\label{Fig:E603}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=0.9\linewidth]{evidence/582-jenkins-build7-pr4-1.0.10-bd-2026-12-05.png}

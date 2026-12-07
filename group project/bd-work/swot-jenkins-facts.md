@@ -38,9 +38,14 @@ Jenkins also needs its server configuration. Counted Dec 3 in `deploy/` (14 file
 | #2 | 9beac87 | 1.0.7 | 1 min 1 s | Build Now | evidence 565, 566 |
 | #3 | 9beac87 | 1.0.7 | 41 s | Build Now | evidence 565, 566 |
 | #4 | 7a84e3f | 1.0.8 | 19 s; first step 10 s after the push (about 5 s of it the default quiet period); stages 17 s; no executor wait | **GitHub webhook** (push 7:37:07 PM, build 7:37:16 PM) | evidence 570, 571, 574 |
-| #5 | 7a84e3f | 1.0.8 | about 21 s | Build Now (load-view rehearsal) | evidence 577, 578 |
+| #5 | 7a84e3f | 1.0.8 | **50 s** (the only one between 26 s and 41 s; cause not checked; the page in 577 was taken at 21 s of execution) | Build Now (load-view rehearsal) | evidence 577, 603 |
 | #6 | 2e40906 | 1.0.9 | 26 s; started 10 s after the merge; first build on `build-agent-2` | **GitHub webhook** (merge of PR #3) | evidence 580, 581 |
 | #7 | 1e7ac6d | 1.0.10 | 17 s | **GitHub webhook** (merge of PR #4, Dec 5) | evidence 582 |
+| #8 | 101cd06 | 1.0.12 | 18 s | **GitHub webhook** (merge of PR #5, Dec 7, 12:28 AM) | evidence 584 |
+| #9 | 101cd06 | 1.0.12 | 18 s | Build Now (load rehearsal, 12:35 AM) | evidence 602, 603 |
+| #10 | 101cd06 | 1.0.12 | 19 s | Build Now (back to back with #9) | evidence 602, 603 |
+
+All ten (evidence 603): 79, 61, 41, 19, 50, 26, 17, 18, 18, 19 s. Builds #4 to #10 (seven builds after the first three): mean 23.9 s, median 19 s. Actions run #16 for 1.0.12: 1 min 52 s (585).
 
 Average of #1 to #3: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507). Build #1 contains 63 s of waiting for the executor; the stage work itself was 17 s (562). The wait shrank from build to build and was gone in build #4 (571), so it was a first-builds effect on the newly connected agent, not something every build pays. The stage work is a steady 17 s.
 
