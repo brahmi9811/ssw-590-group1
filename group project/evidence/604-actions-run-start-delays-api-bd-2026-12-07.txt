@@ -1,0 +1,27 @@
+Evidence 604 (BD), December 7, 2026: when GitHub created and started the Actions runs I cited, read from the GitHub API (actions/runs; times New York).
+Read by the AI assistant, no secrets. Purpose: separate two delays that were first described as "waiting for a runner" (SD's correction of December 7, evidence 509).
+
+  run #8   push         9beac87  created Nov 30 8:32:59 PM  started Nov 30 8:32:59 PM  (created to started 0 s)  ended Nov 30 8:34:48 PM  (109 s since start; attempt 1)
+  run #9   push         7a84e3f  created Dec 3 7:39:58 PM  started Dec 3 7:39:58 PM  (created to started 0 s)  ended Dec 3 7:41:48 PM  (110 s since start; attempt 1)
+  run #10  pull_request b0eb862  created Dec 3 7:58:46 PM  started Dec 3 9:09:38 PM  (created to started 4252 s)  ended Dec 3 9:13:01 PM  (203 s since start; attempt 2)
+  run #11  push         2e40906  created Dec 3 9:31:20 PM  started Dec 3 9:31:20 PM  (created to started 0 s)  ended Dec 3 9:33:08 PM  (108 s since start; attempt 1)
+  run #12  pull_request 6bcd47b  created Dec 3 10:14:10 PM  started Dec 3 10:14:10 PM  (created to started 0 s)  ended Dec 3 10:15:41 PM  (91 s since start; attempt 1)
+  run #13  push         1e7ac6d  created Dec 5 8:25:59 PM  started Dec 5 8:25:59 PM  (created to started 0 s)  ended Dec 5 8:27:05 PM  (66 s since start; attempt 1)
+  run #14  pull_request 0f3a3da  created Dec 5 8:27:21 PM  started Dec 5 8:27:21 PM  (created to started 0 s)  ended Dec 5 8:28:55 PM  (94 s since start; attempt 1)
+  run #15  pull_request 2999e89  created Dec 6 8:30:25 PM  started Dec 6 8:30:25 PM  (created to started 0 s)  ended Dec 6 8:32:13 PM  (108 s since start; attempt 1)
+  run #16  push         101cd06  created Dec 7 12:28:35 AM  started Dec 7 12:28:35 AM  (created to started 0 s)  ended Dec 7 12:30:27 AM  (112 s since start; attempt 1)
+
+How to read it: "created to started" is 0 s on every push run, so none of these runs waited for a runner. Run #10 (a pull request, two attempts) shows 4,252 s
+because the API's "started" time of a run is the start of its latest attempt: the re-run began at 9:09:38 PM, 71 minutes after the run was created at 7:58:46 PM.
+The first attempt started at 7:58:49 PM, 3 s after the run was created (evidence 509), and hung in the package install until the 20-minute limit. GitHub created the
+run itself 9 min 24 s after pull request #3 was opened at 7:49:22 PM (evidence 509).
+
+Delay between a push and the creation of its run (push time from another source):
+  Dec 03: the push of commit 7a84e3f was received by Jenkins' webhook at 7:37:07 PM (evidence 574); GitHub's run #9 was created and started at 7:39:58 PM:
+          2 min 51 s after the push.
+  Dec 03: the merge commit 2e40906 was made at 9:31:16 PM (evidence 581); run #11 was created at 9:31:20 PM: 4 s after the commit.
+  Dec 07: Jenkins build #8 started at 12:28:40 AM and run #16 at 12:28:35 AM, both after the same merge (evidence 584, 585): the run began at once.
+
+Notes (AI assistant):
+- The first wording in the chapter ("waiting for a runner", "a 10-minute queue", "about 3 min on a free runner") was wrong: the delays are in GitHub creating the run, not in finding a runner.
+- Jenkins started 5 to 10 s after each push in builds #4, #6, #7 and #8 (evidence 570, 581, 582, 584).

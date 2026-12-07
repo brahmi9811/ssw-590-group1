@@ -94,9 +94,14 @@ edit(M / "devopsHostsPasswords.tex", hosts, "devopsHostsPasswords.tex: Gitea ins
 
 # 5. AI prompt log
 def prompt_log(s):
-    if "BD's Parts of the Final Project Chapter" in s:
-        return None
-    return s.rstrip("\n") + "\n" + read(P / "ai-prompt-log-record.tex")
+    out = s
+    if "BD's Parts of the Final Project Chapter" not in out:
+        out = out.rstrip("\n") + "\n" + read(P / "ai-prompt-log-record.tex")
+    sd_file = ROOT / "sd-work/manual/ai-prompt-log-record-sd.tex"   # SD's own record, appended after BD's
+    if sd_file.exists() and "SD's Parts of the Final Project Chapter" not in out:
+        body = "\n".join(l for l in read(sd_file).splitlines() if not l.startswith("% "))
+        out = out.rstrip("\n") + "\n\n" + body.strip("\n") + "\n"
+    return out if out != s else None
 edit(M / "devopsAIPromptLog.tex", prompt_log, "devopsAIPromptLog.tex: record appended")
 
 # 6. glossary

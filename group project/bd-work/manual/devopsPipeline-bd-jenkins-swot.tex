@@ -20,18 +20,18 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \textbf{Strengths}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Fast once running: the stages take 17 to 25~s because the agent image already holds Python, Graphviz, TeX Live and the Docker CLI (\ListRef{562}, \ListRef{571}, \ListRef{581}); builds \#4 and \#6 took 19 and 26~s, against 1~min~48~s to 1~min~50~s for GitHub Actions on the same pushes (\FigRef{572}).
-\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push, with no queue for a shared runner (\FigRef{570}, \FigRef{580}).
+\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}).
 \item No package download at build time: the tools were installed once, when the agent image was built, so a slow package mirror cannot stall a build (compare run~\#10 in Section~\ref{Section:pipelineSwotActions}).
 \item The load is ours to see: the builds run on our server, so the Grafana dashboard shows them (build~\#5: about 50\,\% user CPU for about 20~s, \FigRef{578}).
 \item Everything is pinned and versioned: Jenkins 2.580.2, seven plugins, the agent image and the server configuration are files in \texttt{deploy/}.
-\item The same result as GitHub Actions: 1.0.7, 1.0.8 and 1.0.9 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}), because both tools call the same scripts.
+\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}), because both tools call the same scripts.
 \end{itemize}
 &
 \textbf{Weaknesses}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Setup time: 4~h~00~min~54~s from instance launch to a connected agent, including three problems fixed on the way (\ListRef{559}, \ListRef{553}); the webhook then needed a credential, a plugin setting and the GitHub side (\FigRef{567} to \FigRef{569}).
 \item Maintenance is ours: in the first week we met and fixed nine problems of running our own server (Section~\ref{Section:pipelineServer}), among them buildx too old for Compose (\ListRef{553}), no swap on a 4~GB instance (\FigRef{557}, \ListRef{560}), 44 zombie processes in the agent after four builds, and an agent secret visible in a process listing that had to be rotated (\FigRef{579}).
-\item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 101 (83) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
+\item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 103 (85) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
 \item The first build waited 63~s for the agent's executor before its first step (\ListRef{562}); the wait shrank in builds \#2 and \#3 and was gone by build~\#4 (\ListRef{571}).
 \item An always-on server: the t3.medium, its disk and the Elastic IP cost money whether or not anything is built: the t3.medium cost \$5.41 for 130 hours, about \$1.20 a day, which AWS credits covered (\FigRef{594}, \FigRef{596}).
 \end{itemize}

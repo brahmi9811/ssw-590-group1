@@ -23,12 +23,13 @@ GitHub Actions needed no server: the workflow ran the first time it was pushed (
 7. The agent's secret is passed on the command line (`-secret ...`), so any process listing on the host shows it (found Dec 3 while checking item 6). Jenkins derives the secret from the node name, so rotating it meant a new node (`build-agent-2`), a new `.env` entry and deleting the old node (evidence 579): about 15 minutes of work that has no equivalent with GitHub-hosted runners.
 8. Grafana ran on its default admin password from Dec 1 to Dec 3: Compose mounts a secret file with its host mode, the file was 600 and Grafana runs as uid 472, so it could not read the password (its log: "Permission denied"). Found when BD first logged in on Dec 3; fixed (file 644 in a 700 folder, `setup-env.sh` corrected, password reset). Contained by Caddy: from outside the two team addresses only `/login`, `/public/*` and `/api/health` answer, so a session could not have been used (evidence 576). Grafana's log since its first start (Dec 1) holds no login attempt from any other address: every POST to `/login` came from BD's own address (BD checked Dec 3). Not Jenkins itself, but part of running our own monitoring next to it.
 9. The dashboard's Network panel showed no build and only a flat 2.8 kB/s line (evidence 578): Node Exporter ran in a bridge network and so read its own container's `eth0`, not the host's `ens5` (Prometheus held only `eth0` and `lo`). Found by SD in her review of PR #5 on Dec 5 and confirmed on the server; fix: `network_mode: host` for Node Exporter and a `host.docker.internal` target in Prometheus (in the PR #5 follow-up commit, merged as 1.0.12 and deployed on Dec 7: Prometheus now holds `ens5`, evidence 586). The CPU, memory and disk panels were not affected (`pid: host` and the mounted `/` are enough for them).
+10. Jenkins authorization (read from config.xml on the server, Dec 7): *logged-in users can do anything*, anonymous read denied, sign-up disabled, no password complexity rule; the matrix-authorization plugin is installed but not used. Only one account can log in (`brahmi`); a second user folder (`dalvibrahmi`) is an auto-created record of a commit author. Sakshi reported an account on this Jenkins, which does not match (she probably meant `ci.ssw590-g1.tech`).
 
 ## Pipeline code size
 | File | Lines | Non-blank, non-comment | Source |
 |---|---|---|---|
 | `Jenkinsfile` | 142 | 118 | SD's count in evidence 507 |
-| `.github/workflows/pipeline.yml` | 101 | 83 | evidence 507 |
+| `.github/workflows/pipeline.yml` | 101 (103 after pull request #4) | 83 (85 after) | evidence 507; SD's correction Dec 7 |
 Jenkins also needs its server configuration. Counted Dec 3 in `deploy/` (14 files, without its README and the dashboard): **415 lines, 315 without blank lines and comments**; largest `docker-compose.yml` 124 (106), `create-project-server.ps1` 63 (49), `setup-env.sh` 47 (36). The generated Grafana dashboard adds 474 lines of JSON.
 
 ## Run times
@@ -51,7 +52,7 @@ Average of #1 to #3: 60.3 s (Actions: 105.5 s average over 8 runs, evidence 507)
 
 **Third push, both tools (Dec 5, merge 1e7ac6d, 1.0.10):** Jenkins build #7 took 17 s; Actions run #13 took 1 min 6 s, its fastest run, because both apt installs were quick (Reverse documentation 13 s, Compile LaTeX 36 s; 583). Actions times so far: 1 min 6 s to 1 min 56 s when the mirrors are healthy, 20 min (cancelled) when one hung; Jenkins: 17 to 26 s after the first builds.
 
-**Second push, both tools (Dec 3, merge 2e40906, 1.0.9):** Jenkins build #6 started 10 s after the merge and took 26 s; Actions run #11 started after 4 s and took 1 min 48 s (581). The hosted runner's queue time varies (3 min for run #9, 4 s for run #11); SD's run #10 attempt 1 hung in `apt-get` until the 20-minute timeout.
+**Second push, both tools (Dec 3, merge 2e40906, 1.0.9):** Jenkins build #6 started 10 s after the merge and took 26 s; Actions run #11 started after 4 s and took 1 min 48 s (581). The time GitHub takes to start a run varies (3 min after the push for run #9, 4 s for run #11; run #10 was created 9 min 24 s after its pull request opened, the runner then took 3 s: SD's correction of Dec 7); SD's run #10 attempt 1 hung in `apt-get` until the 20-minute timeout.
 
 **Same push, both tools (Dec 3, commit 7a84e3f, 1.0.8):** Jenkins finished at 7:37:35 PM, 28 s after the push. GitHub Actions run #9 started at 7:39:58 PM (about 3 min waiting for a hosted runner) and took 1 min 50 s, finishing at 7:41:48 PM, about 4 min 41 s after the push (572; times from the GitHub API). Both report 1.0.8.
 

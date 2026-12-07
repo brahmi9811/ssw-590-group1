@@ -5,7 +5,7 @@
 **Screenshots** are in `group project/evidence/` (file names below); use the files as they are.
 
 ## Before you upload (checklist)
-- [ ] Replace `#n` on slide 3 with the real demo issue number and add a screenshot of the issue and the posted comment (after the first rehearsal).
+- [ ] Replace `#n` on slide 3 with the real demo issue number as soon as SD has created the issue (BD asked for it on Dec 8), and add a screenshot of the issue and the posted comment after the first rehearsal.
 - [ ] Update the version numbers on slides 4 to 6 and 11 if new commits were merged (check `git rev-list --count HEAD`).
 - [ ] Every rubric row 1 to 10 and the bonus is visible in the deck (the table at the end of this file).
 - [ ] Speaker notes filled in (the text below); the file opens in PowerPoint and in Google Slides.
@@ -43,7 +43,7 @@
 - **Title:** Steps 4 and 5: the stages and the tests
 - **Left, large screenshot:** `563-jenkins-build1-stages-graph-bd-2026-11-30.png` (the Jenkins stage graph).
 - **Right:** big number "16 of 16" with the label "tests passed in every run, in both tools"; bullets: Jenkins: one box per stage, live. Actions: the step list and a test table on the run page. Compile LaTeX, Build and Package are visible stages. A failing test stops the run: no Package step.
-- **Notes (6:00 to 9:30, BD for Jenkins, SD for Actions):** Walk the stages: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive. Point at the test line (PASS, 17 run after the demo change) and the version in the build name. If Actions is slow (3 to 10 minutes on a busy runner, or a hung package mirror), finish on Jenkins, show Actions run 16 as the same result, and return to the live run in Q/A. Failing case for Q/A: branch `sd/t4-failing-test` (Actions run 7): Test = FAIL, later stages skipped.
+- **Notes (6:00 to 9:30, BD for Jenkins, SD for Actions):** Walk the stages: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive. Point at the test line (PASS, 17 run after the demo change) and the version in the build name. If Actions is slow (GitHub can start a run late: 3 minutes after a push in run 9, 9 min 24 s after a pull request opened in run 10; or a hung package mirror), finish on Jenkins, show Actions run 16 as the same result, and return to the live run in Q/A. Failing case for Q/A: branch `sd/t4-failing-test` (Actions run 7): Test = FAIL, later stages skipped.
 
 ## Slide 6. Step 6: a versioned artifact (row 6)
 - **Title:** Step 6: a versioned artifact
@@ -55,7 +55,7 @@
 - **Title:** Cloud execution: the load of a build
 - **Left, large screenshot:** `602-grafana-dashboard-builds-9-10-network-moves-bd-2026-12-07.png`. Caption: "Our AWS server, last 5 minutes: builds #9 and #10, 12:35 AM, December 7".
 - **Right, four number callouts:** 55 to 60 % (user CPU while two builds ran); 5 MB/s (disk writes at the peak); 19 kB/s (network out, 12 kB/s in); 5 s (Prometheus scrape interval).
-- **Notes (9:30 to 11:30, BD, live):** Open Grafana (dashboard "TwinTrack build load"), set Last 5 minutes and refresh 5 s, press Build Now once or twice and point at the CPU, disk and network peaks. The scrape interval was cut from 30 s to 5 s because a build takes only 17 to 26 s. If the peak is small, press Build Now again. Optional: `docker stats` beside it. Fallback: evidence 578 and 602.
+- **Notes (9:30 to 11:30, BD, live):** Open Grafana (dashboard "TwinTrack build load"), set Last 5 minutes and refresh 5 s, press Build Now at about 9:30 (the build of the 5:00 push is about 4 minutes old by then; this is the normal step, not only a fallback) and point at the CPU, disk and network peaks. The scrape interval was cut from 30 s to 5 s because a build takes only 17 to 26 s. If the peak is small, press Build Now again. Optional: `docker stats` beside it. Fallback: evidence 578 and 602.
 
 ## Slide 8. Step 8: the configuration files (row 8)
 - **Title:** Step 8: the configuration files
@@ -76,7 +76,7 @@
   - **Strengths:** No setup: it ran at the first push. Billed $0 (public repository). GitHub patches the runners.
   - **Weaknesses:** 1 min 6 s to 1 min 56 s per run. About 82 s of a run installs tools. Its load is not visible in our Grafana.
   - **Opportunities:** A prepared image or a cache could cut the installs. An 8-minute step timeout (added).
-  - **Threats:** A package mirror hung: 18 min 35 s, then cancelled. Waiting for a runner: 4 s up to 10 min.
+  - **Threats:** A package mirror hung: 18 min 35 s, then cancelled. GitHub started a run 4 s up to 9 min 24 s late.
 - **Notes (15:30 to 16:15, SD):** One strength, one weakness, one threat, each with its number (evidence 506, 507, 509, 510, 511). Full chart: the manual, "Modified SWOT: GitHub Actions".
 
 ## Slide 10. Step 7: SWOT of Jenkins (row 7)
@@ -90,7 +90,7 @@
 
 ## Slide 11. The two tools, measured on the same commits
 - **Title:** The two tools, measured on the same commits
-- **A three-column table** (Measure, GitHub Actions, Jenkins): Setup: none / 4 h 01 min. Starts after a push: 4 s to 10 min / 9 to 10 s. Run time: 1 min 6 s to 1 min 56 s / 17 to 26 s. Cost: billed $0 (public repository) / about $1.20 a day, paid by credits. Upkeep: GitHub's job / ours: nine problems fixed. Result: 1.0.7 to 1.0.12, 16 tests / the same versions, the same tests.
+- **A three-column table** (Measure, GitHub Actions, Jenkins): Setup: none / 4 h 01 min. Run starts after a push: 4 s to 3 min (once 9 min 24 s after a pull request opened) / 9 to 10 s. Run time: 1 min 6 s to 1 min 56 s / 17 to 26 s. Cost: billed $0 (public repository) / about $1.20 a day, paid by credits. Upkeep: GitHub's job / ours: nine problems fixed. Result: 1.0.7 to 1.0.12, 16 tests / the same versions, the same tests.
 - **Note under the table:** Jenkins is faster per build because its agent image already holds the tools; that is a design choice, not a property of the tool.
 - **Notes (17:00 to 17:30, both):** The comparison table of the manual chapter. Message: Actions needs no setup or upkeep and costs nothing at our size; Jenkins needs a server but is faster and shows the load; one set of scripts made the second tool cheap to add.
 

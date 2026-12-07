@@ -13,7 +13,7 @@
 Seven plugins are installed and pinned to the versions that resolved with Jenkins 2.580.2: GitHub, Pipeline, Git, Matrix Authorization, JUnit, Timestamper and Pipeline Graph View (75 plugins including dependencies); Jenkins showed no plugin warning after setup.
 
 \paragraph{The job.} \texttt{twintrack} is a plain Pipeline job (``Pipeline script from SCM'') on the public repository, branch \texttt{*/main}, script \texttt{Jenkinsfile}. It is not a multibranch job on purpose: a multibranch job builds a pull request merged with its target branch, which has one commit more and so a version one too high (the first Actions run showed this, \ListRef{500}). Jenkins builds only \texttt{main}, never pull requests and never forks.
-The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 101 and 83.
+The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 103 and 85.
 
 \paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3 and \#5.
 GitHub's ping returned 200 (\FigRef{569}). The first real test pushed one commit; the delivery returned 200 in 0.06~s (\FigRef{574}) and Jenkins started build \#4 nine seconds after the push, ``Started by GitHub push by brahmi9811'' (\FigRef{570}, \ListRef{571}). Two push events that arrive close together (for example a merge and the deletion of its branch) are merged into one build, which Jenkins reports as ``(2 times)'' (\FigRef{580}); the cause of the second event was not checked in the delivery list.
@@ -74,7 +74,7 @@ Every file below is in the public repository
 \texttt{scripts/run\_tests.py} & Runs the 16 tests, prints PASS or FAIL, writes the JUnit report, exits 1 on a failure.\\
 \texttt{scripts/reverse\_doc.sh} & Runs pyreverse and Graphviz for the class and package diagrams.\\
 \texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
-\texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network.\\
+\texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network, so its port 9100 is open on the host but the security group blocks it.\\
 \texttt{deploy/Caddyfile} & HTTPS for both names; team addresses only, except the login pages and \texttt{/github-webhook/}.\\
 \texttt{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
 \texttt{deploy/agent/Dockerfile} & The build agent image (Python, Graphviz, TeX Live, Docker CLI).\\
@@ -118,9 +118,9 @@ Every file below is in the public repository
 
 \paragraph{What the proposal planned and we did not do.} The service is a small Python application with a JSON file, not the Node.js service with a PostgreSQL database of the proposal. There is no Terraform, no blue/green deployment and no container registry: the pipeline ends with a versioned ZIP and a container image that is started once and checked, not deployed. This pipeline has no security-scan gate. The planted fault of the proposal was reduced to a branch with one wrong assertion, which the Test stage reports and which stops the later stages (\ListRef{501}). Monitoring is Prometheus and Grafana only; there is no CloudWatch.
 
-\paragraph{Limits of what we measured.} The numbers come from seven Jenkins builds and fourteen Actions runs on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, and one run cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample.
+\paragraph{Limits of what we measured.} The numbers come from ten Jenkins builds (\#1 to \#10) and sixteen Actions runs (\#1 to \#16; two failed, one of them on purpose) on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, 3~min~23~s on a slow-mirror day, and one attempt cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample. For GitHub Actions: the runner's package versions are not pinned (Graphviz 2.42 on the runner, 14.1 on a laptop); billing was measured only for a public repository; caching, a prepared image, OIDC, CodeQL and Dependabot were not tried.
 
-\paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
+\paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; give each member only the permissions needed with the matrix-authorization plugin that is already installed (the project Jenkins lets every logged-in user do anything, read from its configuration on December~7); build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
 
 % ===== BD region: evidence listings and figures (550-583) =====
 \begin{longlisting}
@@ -145,6 +145,12 @@ Every file below is in the public repository
 \inputminted[fontsize=\scriptsize]{text}{evidence/600-assignments-server-resized-t3-large-bd-2026-12-06.txt}
 \caption{The assignments server resized from t3.xlarge to t3.large (December~6, 2026): the commands, the checks before and after, all 20 containers up.}
 \label{Listing:E600}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/604-actions-run-start-delays-api-bd-2026-12-07.txt}
+\caption{When GitHub created and started the Actions runs \#8 to \#16 (GitHub API): no push run waited for a runner; the delays are in GitHub creating the run.}
+\label{Listing:E604}
 \end{longlisting}
 
 \begin{longlisting}

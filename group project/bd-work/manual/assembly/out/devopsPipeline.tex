@@ -102,7 +102,7 @@ Its steps carry the Jenkins stage names in the same order: Checkout, Version, Bu
 \item \textbf{Output:} the ZIP is uploaded as the run's artifact \texttt{twintrack-<version>} and kept 30~days.
 \end{itemize}
 \paragraph{Measured.} The first eight runs (November~30, 2026) are listed in \ListRef{507}: the six complete runs took 98 to 116~s (mean 105.5~s), the deliberate failure stopped after 12~s, and the billable time of every run is zero, because GitHub-hosted runners are free for public repositories.
-In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 101 lines (83 without comments and blank lines), the Jenkinsfile 142 (118); both call the same four scripts.
+In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 103 lines (85 without comments and blank lines; 101 and 83 before pull request~\#4), the Jenkinsfile 142 (118); both call the same four scripts.
 
 % ===== BD region: section 5, Jenkins =====
 \subsection{Jenkins}\label{Section:pipelineJenkins}
@@ -113,7 +113,7 @@ In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and T
 Seven plugins are installed and pinned to the versions that resolved with Jenkins 2.580.2: GitHub, Pipeline, Git, Matrix Authorization, JUnit, Timestamper and Pipeline Graph View (75 plugins including dependencies); Jenkins showed no plugin warning after setup.
 
 \paragraph{The job.} \texttt{twintrack} is a plain Pipeline job (``Pipeline script from SCM'') on the public repository, branch \texttt{*/main}, script \texttt{Jenkinsfile}. It is not a multibranch job on purpose: a multibranch job builds a pull request merged with its target branch, which has one commit more and so a version one too high (the first Actions run showed this, \ListRef{500}). Jenkins builds only \texttt{main}, never pull requests and never forks.
-The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 101 and 83.
+The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 103 and 85.
 
 \paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3 and \#5.
 GitHub's ping returned 200 (\FigRef{569}). The first real test pushed one commit; the delivery returned 200 in 0.06~s (\FigRef{574}) and Jenkins started build \#4 nine seconds after the push, ``Started by GitHub push by brahmi9811'' (\FigRef{570}, \ListRef{571}). Two push events that arrive close together (for example a merge and the deletion of its branch) are merged into one build, which Jenkins reports as ``(2 times)'' (\FigRef{580}); the cause of the second event was not checked in the delivery list.
@@ -240,7 +240,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \item Free at our scale: 14 Linux minutes used, \$0.08 at list price, billed \$0 because the repository is public (\FigRef{558}); the API reports zero billable time for every run (\ListRef{507}). Jenkins needs an always-on server.
 \item Patching is GitHub's job: the runners and the service are updated without team time, while Jenkins 2.580.2 and its plugins are ours to keep current.
 \item A fresh, clean runner every time, so no state is left over between runs.
-\item Small configuration: 101 lines, 83 without comments; the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
+\item Small configuration: 103 lines, 85 without comments (101 and 83 before the step timeouts of pull request~\#4); the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
 \end{itemize}
 &
 \textbf{Weaknesses}\par
@@ -265,11 +265,11 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \begin{itemize}[nosep,leftmargin=*]
 \item Supply chain of third-party actions: mitigated by pinning all three by full commit SHA and a read-only token (\ListRef{507}); a pinned action still needs manual updates.
 \item Every run depends on Ubuntu's package mirrors: in the first attempt of run~\#10 the \texttt{apt-get install} of the TeX packages hung for 18~min~35~s with no output, and the job was cancelled at its 20-minute limit; the same commit passed in 3~min~23~s on a re-run (\FigRef{510}, \FigRef{511}, \ListRef{509}). The mirror alone moves the run time: run~\#13 took 1~min~6~s with both installs fast (13 and 36~s, \FigRef{583}), run~\#9 about 1~min~50~s (\FigRef{572}). The Jenkins agent has these tools in its image, so it does not have this dependency at build time.
-\item Outages, queueing and limit or price changes are outside the team's control: the same run waited about 10~minutes for a runner (\ListRef{509}).
+\item Outages, delays and limit or price changes are outside the team's control: GitHub created run~\#10 only 9~min~24~s after pull request~\#3 was opened; once created, it had a runner within 3~s (\ListRef{509}).
 \item The hosted runner image changes over time, so a package version can change between runs without a commit.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Hung package install: cancelled after 20~min, passed on re-run (\ListRef{509}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Hung package install: cancelled after 20~min, passed on re-run (\ListRef{509}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 103 (85 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
 \end{tabularx}
 }
 
@@ -291,18 +291,18 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \textbf{Strengths}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Fast once running: the stages take 17 to 25~s because the agent image already holds Python, Graphviz, TeX Live and the Docker CLI (\ListRef{562}, \ListRef{571}, \ListRef{581}); builds \#4 and \#6 took 19 and 26~s, against 1~min~48~s to 1~min~50~s for GitHub Actions on the same pushes (\FigRef{572}).
-\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push, with no queue for a shared runner (\FigRef{570}, \FigRef{580}).
+\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}).
 \item No package download at build time: the tools were installed once, when the agent image was built, so a slow package mirror cannot stall a build (compare run~\#10 in Section~\ref{Section:pipelineSwotActions}).
 \item The load is ours to see: the builds run on our server, so the Grafana dashboard shows them (build~\#5: about 50\,\% user CPU for about 20~s, \FigRef{578}).
 \item Everything is pinned and versioned: Jenkins 2.580.2, seven plugins, the agent image and the server configuration are files in \texttt{deploy/}.
-\item The same result as GitHub Actions: 1.0.7, 1.0.8 and 1.0.9 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}), because both tools call the same scripts.
+\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}), because both tools call the same scripts.
 \end{itemize}
 &
 \textbf{Weaknesses}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Setup time: 4~h~00~min~54~s from instance launch to a connected agent, including three problems fixed on the way (\ListRef{559}, \ListRef{553}); the webhook then needed a credential, a plugin setting and the GitHub side (\FigRef{567} to \FigRef{569}).
 \item Maintenance is ours: in the first week we met and fixed nine problems of running our own server (Section~\ref{Section:pipelineServer}), among them buildx too old for Compose (\ListRef{553}), no swap on a 4~GB instance (\FigRef{557}, \ListRef{560}), 44 zombie processes in the agent after four builds, and an agent secret visible in a process listing that had to be rotated (\FigRef{579}).
-\item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 101 (83) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
+\item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 103 (85) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
 \item The first build waited 63~s for the agent's executor before its first step (\ListRef{562}); the wait shrank in builds \#2 and \#3 and was gone by build~\#4 (\ListRef{571}).
 \item An always-on server: the t3.medium, its disk and the Elastic IP cost money whether or not anything is built: the t3.medium cost \$5.41 for 130 hours, about \$1.20 a day, which AWS credits covered (\FigRef{594}, \FigRef{596}).
 \end{itemize}
@@ -341,12 +341,12 @@ The two SWOT charts (Tables~\ref{Table:PipelineSwotActions} and~\ref{Table:Pipel
 \textbf{Measure} & \textbf{GitHub Actions} & \textbf{Jenkins}\\ \midrule
 \endhead
 Setup & None: the workflow ran at its first push (\ListRef{500}). & 4~h~00~min~54~s from the instance to a connected agent, then the webhook (\ListRef{559}, \FigRef{567}, \FigRef{569}).\\
-Start after a push & 4~s to about 3~min on a free runner, once about 10~min (\ListRef{509}, \FigRef{572}, \FigRef{585}). & 9 to 10~s after the push, no queue (\ListRef{571}, \ListRef{581}).\\
-Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers; one run was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#10 (build \#5 took 50~s); the first build 79~s (\FigRef{603}).\\
+Start after a push & GitHub created the run 4~s to 2~min~51~s after a push, and once 9~min~24~s after a pull request was opened; no run waited for a runner (3~s at most) (\ListRef{604}, \ListRef{509}). & 9 to 10~s after the push (\ListRef{571}, \ListRef{581}).\\
+Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers, 3~min~23~s on a slow-mirror day (the re-run of run~\#10); one attempt was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#10 (build \#5 took 50~s); the first build 79~s (\FigRef{603}).\\
 Why & Each run installs Graphviz, Pylint and TeX Live on a fresh runner, about 82 of 104~s in run \#8 (\ListRef{506}). & The agent image already holds the tools, so no stage installs anything but Pylint in a virtual environment.\\
 Cost & 14 Linux minutes used, \$0.08 at list price, billed \$0 (public repository) (\FigRef{558}). & The project server's t3.medium cost \$5.41 for 130 hours, about \$1.20 a day with its disk and address; covered by AWS credits (\FigRef{594}, \FigRef{596}).\\
 Maintenance & GitHub's job. & Ours: nine problems met and fixed in the first week (Section~\ref{Section:pipelineServer}), 75 plugins and dependencies to keep current, Jenkins 2.580.3 already out.\\
-Configuration & 101 lines (83 without comments), one file. & 142 lines for the \texttt{Jenkinsfile}, 118 without comments, and 415 lines (315) of server files in \texttt{deploy/}.\\
+Configuration & 103 lines (85 without comments), one file. & 142 lines for the \texttt{Jenkinsfile}, 118 without comments, and 415 lines (315) of server files in \texttt{deploy/}.\\
 Security model & A read-only token, three actions pinned by commit SHA, no secret. & Team addresses only, except the login pages and the webhook path, which accepts only deliveries signed with a shared secret; the agent mounts the Docker socket.\\
 What it shows & The version and a test table on each run page. & A stage graph, the build time trend, and, on our server, the load of every build in Grafana (\FigRef{602}).\\
 \midrule
@@ -378,7 +378,7 @@ Every file below is in the public repository
 \texttt{scripts/run\_tests.py} & Runs the 16 tests, prints PASS or FAIL, writes the JUnit report, exits 1 on a failure.\\
 \texttt{scripts/reverse\_doc.sh} & Runs pyreverse and Graphviz for the class and package diagrams.\\
 \texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
-\texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network.\\
+\texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network, so its port 9100 is open on the host but the security group blocks it.\\
 \texttt{deploy/Caddyfile} & HTTPS for both names; team addresses only, except the login pages and \texttt{/github-webhook/}.\\
 \texttt{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
 \texttt{deploy/agent/Dockerfile} & The build agent image (Python, Graphviz, TeX Live, Docker CLI).\\
@@ -422,9 +422,9 @@ Every file below is in the public repository
 
 \paragraph{What the proposal planned and we did not do.} The service is a small Python application with a JSON file, not the Node.js service with a PostgreSQL database of the proposal. There is no Terraform, no blue/green deployment and no container registry: the pipeline ends with a versioned ZIP and a container image that is started once and checked, not deployed. This pipeline has no security-scan gate. The planted fault of the proposal was reduced to a branch with one wrong assertion, which the Test stage reports and which stops the later stages (\ListRef{501}). Monitoring is Prometheus and Grafana only; there is no CloudWatch.
 
-\paragraph{Limits of what we measured.} The numbers come from seven Jenkins builds and fourteen Actions runs on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, and one run cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample.
+\paragraph{Limits of what we measured.} The numbers come from ten Jenkins builds (\#1 to \#10) and sixteen Actions runs (\#1 to \#16; two failed, one of them on purpose) on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, 3~min~23~s on a slow-mirror day, and one attempt cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample. For GitHub Actions: the runner's package versions are not pinned (Graphviz 2.42 on the runner, 14.1 on a laptop); billing was measured only for a public repository; caching, a prepared image, OIDC, CodeQL and Dependabot were not tried.
 
-\paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
+\paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; give each member only the permissions needed with the matrix-authorization plugin that is already installed (the project Jenkins lets every logged-in user do anything, read from its configuration on December~7); build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
 
 % ===== SD region: evidence listings and figures =====
 \begin{longlisting}
@@ -522,6 +522,12 @@ Every file below is in the public repository
 \inputminted[fontsize=\scriptsize]{text}{evidence/600-assignments-server-resized-t3-large-bd-2026-12-06.txt}
 \caption{The assignments server resized from t3.xlarge to t3.large (December~6, 2026): the commands, the checks before and after, all 20 containers up.}
 \label{Listing:E600}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/604-actions-run-start-delays-api-bd-2026-12-07.txt}
+\caption{When GitHub created and started the Actions runs \#8 to \#16 (GitHub API): no push run waited for a runner; the delays are in GitHub creating the run.}
+\label{Listing:E604}
 \end{longlisting}
 
 \begin{longlisting}
