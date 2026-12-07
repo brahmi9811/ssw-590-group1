@@ -1,4 +1,4 @@
-Evidence 586 (BD), December 7, 2026, about 1:15 AM New York: the fix for the dashboard's Network panel is deployed on the project server and Prometheus now sees the host's interface.
+Evidence 586 (BD), December 7, 2026, 12:32 AM New York (Prometheus' own timestamp of the queries: 05:32:25 UTC): the fix for the dashboard's Network panel is deployed on the project server and Prometheus now sees the host's interface.
 Run by BD on the project server (ssh), after pulling main (1.0.12, commit 101cd06) and copying deploy/ with push-deploy.ps1. Output pasted by BD, no secrets.
 
 Why: in evidence 578 (the dashboard, last three hours) the Network panel showed only a flat line of about 2.8 kB/s and no build. SD found the cause in her
