@@ -5,7 +5,7 @@
 % ===== BD region: section 10, SWOT of Jenkins =====
 \subsection{Modified SWOT: Jenkins}\label{Section:pipelineSwotJenkins}
 \index{SWOT}\index{Jenkins}
-\textbf{Owner:} BD (draft, December~3, 2026). \textbf{Status:} measured on builds \#1 to \#6, two of them started by the GitHub webhook (\ListRef{571}, \ListRef{581}); the server's AWS cost \StatusPending.
+\textbf{Owner:} BD (December~7, 2026). \textbf{Status:} measured on builds \#1 to \#10, four of them (\#4, \#6, \#7, \#8) started by the GitHub webhook (\ListRef{571}, \ListRef{581}, \FigRef{584}); the server's cost from the AWS bills (Section~\ref{Section:pipelineServer}) \StatusPass.
 
 The chart revises the preliminary Jenkins chart of the proposal with what we met while setting up and running our own Jenkins on AWS (Section~\ref{Section:pipelineSwotActions} has the GitHub Actions chart). As there, each quadrant is seen from a two-person team, the last row gives the evidence, and a claim that was not tested is marked as such.
 {\small
@@ -30,10 +30,10 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \textbf{Weaknesses}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Setup time: 4~h~00~min~54~s from instance launch to a connected agent, including three problems fixed on the way (\ListRef{559}, \ListRef{553}); the webhook then needed a credential, a plugin setting and the GitHub side (\FigRef{567} to \FigRef{569}).
-\item Maintenance is ours: in the first four days we met and fixed eight problems of running our own server, among them buildx too old for Compose (\ListRef{553}), no swap on a 4~GB instance (\FigRef{557}, \ListRef{560}), 44 zombie processes in the agent after four builds, and an agent secret visible in a process listing that had to be rotated (\FigRef{579}).
+\item Maintenance is ours: in the first week we met and fixed nine problems of running our own server (Section~\ref{Section:pipelineServer}), among them buildx too old for Compose (\ListRef{553}), no swap on a 4~GB instance (\FigRef{557}, \ListRef{560}), 44 zombie processes in the agent after four builds, and an agent secret visible in a process listing that had to be rotated (\FigRef{579}).
 \item More configuration: the \texttt{Jenkinsfile} has 142 lines (118 without comments) against 101 (83) for the workflow, and the server needs 415 more (315) in \texttt{deploy/}, plus a 474-line dashboard file.
 \item The first build waited 63~s for the agent's executor before its first step (\ListRef{562}); the wait shrank in builds \#2 and \#3 and was gone by build~\#4 (\ListRef{571}).
-\item An always-on server: the t3.medium, its disk and the Elastic IP cost money whether or not anything is built (amount \StatusPending).
+\item An always-on server: the t3.medium, its disk and the Elastic IP cost money whether or not anything is built: the t3.medium cost \$5.41 for 130 hours, about \$1.20 a day, which AWS credits covered (\FigRef{594}, \FigRef{596}).
 \end{itemize}
 \\ \midrule
 \textbf{Opportunities}\par
@@ -54,6 +54,6 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \item One server is a single point of failure: if it stops, Jenkins builds nothing, while GitHub Actions keeps working as the fallback.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); 19~s (\#4) and 26~s (\#6) when started by the webhook. Push to first step: 9--10~s. Same version as GitHub Actions on all three commits. Problems met and fixed: eight (\texttt{bd-work/swot-jenkins-facts.md}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \StatusPending. Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); builds \#4 to \#10: 19, 50, 26, 17, 18, 18 and 19~s, mean 23.9~s, median 19~s (\FigRef{603}). Push to first step: 9--10~s. Same version as GitHub Actions on every commit built in both (1.0.7 to 1.0.12). Problems met and fixed: nine (Section~\ref{Section:pipelineServer}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \$5.41 for 130 hours of the server, covered by credits (\FigRef{594}, \FigRef{596}). Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
 \end{tabularx}
 }

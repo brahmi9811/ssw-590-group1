@@ -57,7 +57,7 @@ Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the
 % ===== BD region: section 11, configuration files (R8) =====
 \section{Configuration files}\label{Section:pipelineConfig}
 \index{configuration}
-\textbf{Owner:} BD. \textbf{Status:} every file listed exists and is in the repository \StatusPass; the \texttt{deploy/} links work once pull request \#5 is merged \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} every file listed exists and is in the repository, the \texttt{deploy/} folder since pull request \#5 (version 1.0.12, \FigRef{584}) \StatusPass.
 
 Every file below is in the public repository
 \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}; the paths are relative to its root, and \texttt{deploy/README.md} explains the server files one by one.
@@ -89,9 +89,9 @@ Every file below is in the public repository
 % ===== BD region: section 12, the project server and costs (R9) =====
 \section{The project server and costs}\label{Section:pipelineServer}
 \index{AWS}\index{cost}
-\textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026 \StatusPass; the cost, and the stop or teardown record after grading \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026, and its cost read from the AWS bills \StatusPass; the stop or teardown record after grading \StatusPending.
 
-\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it.
+\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it; on December~6 it was resized from t3.xlarge to t3.large after an EBS snapshot, because its stack used at most 4.9~GiB in seven days and the AWS credits last longer on the smaller type (\ListRef{600}).
 
 \paragraph{Setup time.} From the launch of the instance to a connected build agent: 4~h~00~min~54~s (\ListRef{559}), which includes three problems fixed on the way (\ListRef{553}). GitHub Actions needed no server: its workflow ran the first time it was pushed.
 
@@ -139,6 +139,12 @@ Every file below is in the public repository
 \inputminted[fontsize=\scriptsize]{text}{evidence/560-swap-2gb-added-bd-2026-11-30.txt}
 \caption{A 2~GB swap file added to the project server.}
 \label{Listing:E560}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/600-assignments-server-resized-t3-large-bd-2026-12-06.txt}
+\caption{The assignments server resized from t3.xlarge to t3.large (December~6, 2026): the commands, the checks before and after, all 20 containers up.}
+\label{Listing:E600}
 \end{longlisting}
 
 \begin{longlisting}

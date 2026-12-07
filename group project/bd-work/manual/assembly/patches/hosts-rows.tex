@@ -1,0 +1,21 @@
+\small \texttt{pipeline.ssw590-g1.tech} (added November 30, 2026) &
+\small \textbf{Role:} the Jenkins controller of the final project (\texttt{jenkins/jenkins:2.580.2-lts-jdk21} with seven pinned plugins) and its build agent, the container \texttt{jenkins-agent} (node \texttt{build-agent-2}, label \texttt{build}); Caddy 2.11.9 obtains the Let's Encrypt certificate and proxies HTTPS. It builds \texttt{main} of the TwinTrack repository after a GitHub webhook (\ChapterRef{Pipeline}).\newline
+\textbf{Environment:} the only one.\newline
+\textbf{Provider:} AWS EC2, \texttt{us-east-1}, \texttt{t3.medium} (Amazon Linux 2023, 2~vCPU, 3.8~GiB) with a 30~GB encrypted gp3 disk, IMDSv2 required and a 2~GB swap file; a separate server from the Gitea host, created on November 30, 2026 and tagged \texttt{project=ssw590-final}.\newline
+\textbf{Instance:} \texttt{i-08cd92f1471cd9579} &
+\small \textbf{Address:} A record to Elastic IP \texttt{35.153.84.26}.\newline
+\textbf{Exposed ports:} 443 and 80 from anyone (security group \texttt{g1-project-sg}); 22 from the same two single addresses as the Gitea host. Through Caddy, Jenkins answers only the two team addresses, except the login pages and \texttt{/github-webhook/}, which accepts only deliveries signed with the shared secret.\newline
+\textbf{Owner:} Brahmi Dalvi.\newline
+\textbf{HTTPS URL:} \href{https://pipeline.ssw590-g1.tech}{\texttt{https://pipeline.ssw590-g1.tech}}\newline
+\textbf{Backup:} none; the configuration is in Git (\texttt{deploy/}) and the artifacts are rebuilt from the commit.\newline
+\textbf{Monitoring:} Prometheus, Node Exporter and Grafana on the same server (next row); the AWS Budget \texttt{g1-ssw590-monthly} (\ChapterRef{Pipeline}, Section~\ref{Section:pipelineServer})\\
+\small \texttt{load.ssw590-g1.tech} (added November 30, 2026) &
+\small \textbf{Role:} the load view of the final project: Grafana 13.3.1 with the dashboard \emph{TwinTrack build load} (provisioned from a file), Prometheus v3.16.0 (scrape every 5~s, 7 days kept) and Node Exporter v1.12.1 on the host's network, as Docker containers behind the same Caddy.\newline
+\textbf{Environment:} the only one.\newline
+\textbf{Provider:} AWS EC2, the same instance as the row above (\texttt{i-08cd92f1471cd9579}) &
+\small \textbf{Address:} A record to the same Elastic IP \texttt{35.153.84.26}.\newline
+\textbf{Exposed ports:} none of its own beyond 80 and 443; Grafana answers only the two team addresses, except the login page. Prometheus (9090) is not published; Node Exporter listens on the host's port 9100, which the security group does not admit (only 22, 80 and 443).\newline
+\textbf{Owner:} Brahmi Dalvi.\newline
+\textbf{HTTPS URL:} \href{https://load.ssw590-g1.tech}{\texttt{https://load.ssw590-g1.tech}}\newline
+\textbf{Backup:} none; the dashboard is a file in Git.\newline
+\textbf{Monitoring:} this is the monitor; Grafana's health is \texttt{/api/health} (Section~\ref{Section:pipelineMonitoring})\\

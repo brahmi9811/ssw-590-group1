@@ -2,6 +2,7 @@ Evidence 553 (BD), November 30, 2026, about 10:00 PM New York (server clock Dec 
 the project stack installed and started on g1-project (35.153.84.26), HTTPS checked from outside.
 Commands run by BD over SSH; output pasted by BD. Secrets: the Grafana admin password was typed at a silent
 prompt into secrets/grafana_admin_password (mode 600) and never shown; .env is mode 600.
+(Docker Compose's progress lines show a check mark; it is written [ok] here because LaTeX cannot print the character.)
 
 --- Problems met and fixed ---
 1. Pasting several lines at once fed the next command into the silent password prompt; the script refused
@@ -28,14 +29,14 @@ github.com/docker/buildx v0.38.2 3c4cbd35852fc1a476923627a780a7836c28b654
  => [3/3] RUN jenkins-plugin-cli   8.4s
  => exporting to image             0.5s
 [+] up 12/12
- ✔ Image project/jenkin... Built   20.0s
- ✔ Volume deploy_grafan... Created / deploy_promet... / deploy_jenkin... / deploy_caddy_... (2)
- ✔ Network deploy_web      Created
- ✔ Container prometheus    Started  0.4s
- ✔ Container jenkins       Started  1.5s
- ✔ Container grafana       Started  1.1s
- ✔ Container caddy         Started  0.8s
- ✔ Container node-exporte  Started  2.0s
+ [ok] Image project/jenkin... Built   20.0s
+ [ok] Volume deploy_grafan... Created / deploy_promet... / deploy_jenkin... / deploy_caddy_... (2)
+ [ok] Network deploy_web      Created
+ [ok] Container prometheus    Started  0.4s
+ [ok] Container jenkins       Started  1.5s
+ [ok] Container grafana       Started  1.1s
+ [ok] Container caddy         Started  0.8s
+ [ok] Container node-exporte  Started  2.0s
 
 --- docker compose ps ---
 NAME           IMAGE                                      STATUS          PORTS
