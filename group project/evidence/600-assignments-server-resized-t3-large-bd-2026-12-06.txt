@@ -27,6 +27,12 @@ Re-check by the AI assistant (read-only, about 9:50 PM):
   docker ps: all 20 containers "Up about a minute" (the Zammad railsserver "health: starting", the others healthy or running);
   only dos-support-zammad-init-1 is "Exited (0)", as before (it runs once).
 
+Final check by the AI assistant (read-only, 9:52 PM, the instance had been started at 9:49 PM, "up 3 min"):
+  describe-instances -> t3.large  running  52.73.254.36
+  https status codes: git /user/login 200; support / 200; ci /login 200; metrics /login 200; app /health 200; staging /health 200
+  on the server: uptime load average 2.48, 3.08, 1.40 (start-up surge); nproc 2; Mem total 7.6 GiB, used 3.5 GiB, available 3.8 GiB
+  docker ps: 20 containers up; none unhealthy and none still starting.
+
 Notes (AI assistant):
 - Downtime: from the stop to the first answer of the sites, a few minutes; the Elastic IP, the disk and the containers came back by themselves, as on
   November 28 (evidence 281 of Assignment 9).
