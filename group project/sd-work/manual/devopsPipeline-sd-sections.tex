@@ -67,7 +67,7 @@ Its steps carry the Jenkins stage names in the same order: Checkout, Version, Bu
 \item \textbf{Output:} the ZIP is uploaded as the run's artifact \texttt{twintrack-<version>} and kept 30~days.
 \end{itemize}
 \paragraph{Measured.} The first eight runs (November~30, 2026) are listed in \ListRef{507}: the six complete runs took 98 to 116~s (mean 105.5~s), the deliberate failure stopped after 12~s, and the billable time of every run is zero, because GitHub-hosted runners are free for public repositories.
-In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 101 lines (83 without comments and blank lines), the Jenkinsfile 142 (118); both call the same four scripts.
+In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 103 lines (85 without comments and blank lines; 101 and 83 before pull request~\#4), the Jenkinsfile 142 (118); both call the same four scripts.
 
 % ===== SD region: section 6, testing (e) =====
 \section{Testing (e)}\label{Section:pipelineTesting}
@@ -150,7 +150,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \item Free at our scale: 14 Linux minutes used, \$0.08 at list price, billed \$0 because the repository is public (\FigRef{558}); the API reports zero billable time for every run (\ListRef{507}). Jenkins needs an always-on server.
 \item Patching is GitHub's job: the runners and the service are updated without team time, while Jenkins 2.580.2 and its plugins are ours to keep current.
 \item A fresh, clean runner every time, so no state is left over between runs.
-\item Small configuration: 101 lines, 83 without comments; the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
+\item Small configuration: 103 lines, 85 without comments (101 and 83 before the step timeouts of pull request~\#4); the work lives in four scripts that also run locally (\ListRef{502}, \ListRef{503}).
 \end{itemize}
 &
 \textbf{Weaknesses}\par
@@ -175,11 +175,11 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \begin{itemize}[nosep,leftmargin=*]
 \item Supply chain of third-party actions: mitigated by pinning all three by full commit SHA and a read-only token (\ListRef{507}); a pinned action still needs manual updates.
 \item Every run depends on Ubuntu's package mirrors: in the first attempt of run~\#10 the \texttt{apt-get install} of the TeX packages hung for 18~min~35~s with no output, and the job was cancelled at its 20-minute limit; the same commit passed in 3~min~23~s on a re-run (\FigRef{510}, \FigRef{511}, \ListRef{509}). The mirror alone moves the run time: run~\#13 took 1~min~6~s with both installs fast (13 and 36~s, \FigRef{583}), run~\#9 about 1~min~50~s (\FigRef{572}). The Jenkins agent has these tools in its image, so it does not have this dependency at build time.
-\item Outages, queueing and limit or price changes are outside the team's control: the same run waited about 10~minutes for a runner (\ListRef{509}).
+\item Outages, delays and limit or price changes are outside the team's control: GitHub created run~\#10 only 9~min~24~s after pull request~\#3 was opened; once created, it had a runner within 3~s (\ListRef{509}).
 \item The hosted runner image changes over time, so a package version can change between runs without a commit.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Hung package install: cancelled after 20~min, passed on re-run (\ListRef{509}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 101 (83 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured} (the proposal's ``evidence to collect''). Pipeline duration: 98--116~s, mean 105.5~s over six complete runs (\ListRef{507}). Same commit in Jenkins: 41--79~s, mean 60.3~s (\FigRef{566}). Minutes used: 14, billed \$0 (\FigRef{558}). Hung package install: cancelled after 20~min, passed on re-run (\ListRef{509}). Planted fault: the wrong assertion on \texttt{sd/t4-failing-test} was reported after 12~s, with no artifact (\ListRef{501}). Lines of YAML: 103 (85 without comments). Setup: no hosting work; two checkout fixes within five minutes of the first run (\ListRef{500}). Not tested: OIDC to AWS (nothing is deployed to AWS from Actions), CodeQL, Dependabot.}\\
 \end{tabularx}
 }
 
