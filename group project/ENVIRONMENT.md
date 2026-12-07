@@ -16,7 +16,7 @@ The assignments server runs Gitea, Jenkins, Caddy, monitoring and the Assignment
 | HTTPS | Caddy container with Let's Encrypt certificates, the same method as Assignment 2 |
 | Software | Docker Engine and Compose; Jenkins with the GitHub integration (webhook receiver) and one agent; Prometheus, Grafana, Node Exporter; the TeX Live image; Python and Graphviz for pyreverse in the build image |
 | Configuration | in the new repository, folder `deploy/` (Compose, Caddyfile, `prometheus.yml`, dashboard JSON); secrets (webhook secret, Jenkins admin password, GitHub token if any) are typed by a person and stored outside Git |
-| Approximate cost (verify in the AWS console) | t3.medium about $0.042 per hour (about $30 per month), gp3 30 GB about $2.4 per month; for the five weeks from Nov 25 to Dec 17 about $40 in total; set an AWS Budget alert first |
+| Approximate cost (verify in the AWS console) | t3.medium about $0.042 per hour (about $30 per month), gp3 30 GB about $2.4 per month; for the five weeks from Nov 25 to Dec 16 about $40 in total; set an AWS Budget alert first |
 | End of life | after grading: stop the instance, then terminate it and release the Elastic IP; BD does this; costs recorded in the report |
 
 ## The GitHub repository

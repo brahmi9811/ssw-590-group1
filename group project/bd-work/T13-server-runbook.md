@@ -3,7 +3,7 @@
 Status: Nov 20, 2026. Assignment 8 is uploaded, so the server may be created when BD says so. Each step marked **[BD]** is done or explicitly approved by BD; the AI assistant prepares files and reads only. No secret is typed into chat, Git or the report.
 
 ## Step 0: cost guard (before anything else) [BD]
-- [x] AWS Billing, Budgets: monthly cost budget, 50 USD, alerts at 50% and 80% to BD's email (set up by BD, reported Nov 22, 2026; BD decided no screenshot is needed).
+- [x] AWS Billing, Budgets: monthly cost budget `g1-ssw590-monthly`, USD 50, created Dec 6, 2026 (evidence 587). Earlier note: Reported as set on Nov 22, 2026 (50 USD, alerts at 50% and 80%) without a screenshot; BD found on Dec 6 that it did not exist and creates it then (screenshot to keep).
 
 ## Step 1: network and instance [BD]
 Done Nov 30, 2026 by BD with `bd-work/aws/create-project-server.ps1`: instance `i-08cd92f1471cd9579` (t3.medium, AMI ami-0ba6f88277b01a779), security group `sg-0698e324fdbc00154` (2 SSH rules copied), Elastic IP 35.153.84.26 (eipalloc-0a40a178b0ba06390), key `~/.ssh/g1-project.pem`.

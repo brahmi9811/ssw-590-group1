@@ -18,9 +18,14 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 
 ## Checklist
 - [ ] D3, D4, D5, D6, D9 decided (defaults apply) · [ ] instructor questions asked (report format, Dec 7 versus Dec 14)
-- [x] AWS Budget alert (Nov 22) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [x] DNS for both names (Nov 30, 35.153.84.26) · [x] HTTPS for both names (Nov 30, Let's Encrypt, evidence 553)
+- [x] AWS Budget `g1-ssw590-monthly`, USD 50 a month, created Dec 6 (evidence 587; thresholds screenshot pending; the Nov 22 report had no screenshot) · [x] new server created and secured (Nov 30: `i-08cd92f1471cd9579`, t3.medium, 30 GB gp3, `g1-project-sg` sg-0698e324fdbc00154, Elastic IP 35.153.84.26, key `g1-project`) · [x] DNS for both names (Nov 30, 35.153.84.26) · [x] HTTPS for both names (Nov 30, Let's Encrypt, evidence 553)
 - [x] GitHub repository and protection (public; collaborator sakd0507; protection relaxed for the demo, D11) · [x] Jenkins on the new server (Nov 30, 553-561) · [x] webhook with secret, tested (Dec 3: push 7a84e3f started Jenkins build #4 and Actions run #9, both 1.0.8, evidence 567-574)
 - [x] Jenkins demo job with the stages above (builds #1-#4) · [x] artifact archived with the version in its name (`twintrack-1.0.8.zip`, 570)
 - [x] Grafana panels and refresh (Dec 3, 575) · [ ] rehearsed run with a visible load change (first view: build #5, 578) · [ ] screenshot or recording
 - [ ] configuration pages for each file · [ ] SWOT of Jenkins drafted with evidence · [ ] run sheet · [ ] two rehearsals
 - [ ] report sections · [ ] joint PDF build · [ ] stop or teardown after grading, costs recorded
+
+## Reminders (dated)
+- [ ] **Dec 15:** open Billing, Credits and read the estimated remaining balance (Dec 6: $76.76; about $26 expected on Dec 15 after the resize to t3.large, about $9 without it). If it is low, tell the AI assistant before Dec 16 so we plan around real charges.
+- [ ] **After Assignments 8 and 9 are graded:** tell the AI assistant; then deactivate the `ta.reviewer` account in Zammad (if the resize is done, that is all; if not, resize to t3.large).
+- [ ] **Dec 15 at the latest:** the last build of the manual chapter on Gitea Actions (the report is due Dec 16, 11:59 pm).

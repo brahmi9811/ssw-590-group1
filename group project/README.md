@@ -6,8 +6,8 @@ Status: **plan and decisions ready to be committed to the repository (Nov 18, 20
 ## What is graded (from Canvas)
 | Item | When | What |
 |---|---|---|
-| **Final Project Demo** | Canvas due Mon **Dec 7, 2026**, 11:59 pm; the live 20-minute demonstration with Q/A is on **Mon Dec 14** (we plan to Dec 7 as our internal deadline) | 10 rows x 10 points (issue comment, commit, pipeline trigger, build visibility, tests, versioned artifact `major.minor.changelist`, SWOT of two tools, configuration files, demo quality, cloud execution with load changes) plus 5 bonus for reverse architecture documentation |
-| **Final Project Report** | Thu **Dec 17, 2026**, 11:59 pm | a chapter called **Configuring and Running the DevOps Pipeline**: the V-curve steps a) to h) with one tool each, a SWOT chart of two tools, the configuration files documented, update history and links; bonus +5 cloud execution configuration, +5 reverse documentation configuration |
+| **Final Project Demo** | Canvas due Mon **Dec 14, 2026**, 11:59 pm (it showed Dec 7 earlier); the live 20-minute demonstration with Q/A is on **Mon Dec 14** | 10 rows x 10 points (issue comment, commit, pipeline trigger, build visibility, tests, versioned artifact `major.minor.changelist`, SWOT of two tools, configuration files, demo quality, cloud execution with load changes) plus 5 bonus for reverse architecture documentation |
+| **Final Project Report** | Wed **Dec 16, 2026**, 11:59 pm (corrected from Dec 17 on Dec 6) | a chapter called **Configuring and Running the DevOps Pipeline**: the V-curve steps a) to h) with one tool each, a SWOT chart of two tools, the configuration files documented, update history and links; bonus +5 cloud execution configuration, +5 reverse documentation configuration |
 
 The final project is **smaller than the proposal**: one pipeline run live from change to versioned artifact, with two CI/CD tools compared. We follow the Canvas text and say in the report how the delivered project relates to the proposal.
 
@@ -50,12 +50,12 @@ The final project is **smaller than the proposal**: one pipeline run live from c
 - **New AWS server** (`ENVIRONMENT.md`): Docker, Caddy (HTTPS), Jenkins with an agent, Prometheus, Grafana, Node Exporter, a TeX Live image; built after Assignment 8 is submitted; budget alert first; stopped or destroyed after grading.
 
 ## Order of work (revised Nov 30, 2026: no fixed day targets; we work continuously, whenever both of us are available, aiming to finish well before Dec 14)
-- **Done by Nov 30:** repository and code (PR #1), GitHub Actions workflow, versioning, tests and the failing-test branch, reverse documentation, the Jenkinsfile (PR #2), budget alert, project server, DNS.
+- **Done by Nov 30:** repository and code (PR #1), GitHub Actions workflow, versioning, tests and the failing-test branch, reverse documentation, the Jenkinsfile (PR #2), project server, DNS (the budget alert was found missing on Dec 6 and created that day, evidence 587).
 - **Next, in this order:** server software and HTTPS; Jenkins with the build agent and the job; GitHub webhook; first Jenkins run on `main`; branch protection removed (T13, T14, T6).
 - **Then:** Grafana load view and the scrape-interval decision (D9); `deploy/` moved into the project repository; one demo push seen in both tools (T8).
 - **Then:** SWOT of Jenkins and GitHub Actions with measured facts; configuration walkthrough (T10, T9).
 - **Then:** the manual chapter *Configuring and Running the DevOps Pipeline*, built by Gitea Actions; run sheet; timed rehearsals (T12, T11).
-- **Fixed dates (from Canvas):** live demonstration **Dec 14**; report due **Dec 17, 11:59 pm**. The T2 issue is created a few days before the demo.
+- **Fixed dates (from Canvas):** live demonstration **Dec 14**; report due **Dec 16, 11:59 pm**. The T2 issue is created a few days before the demo.
 
 ## Working agreement
 - The new GitHub repository is the source of truth for the project; the planning files in this folder are kept in the assignments repository (GitHub `group project/`). Pull before push; edit only your own files; review each other's changes through pull requests on the new repository.

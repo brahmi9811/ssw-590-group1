@@ -22,6 +22,7 @@ GitHub Actions needed no server: the workflow ran the first time it was pushed (
 6. Zombie processes: after four builds the agent container held 44 finished `sh` and `git` processes that were never cleaned up (Dec 3), because the inbound-agent image runs Java as PID 1 with no init process. Fixed with `init: true` in Compose. GitHub-hosted runners are thrown away after each job, so this class of problem does not exist there.
 7. The agent's secret is passed on the command line (`-secret ...`), so any process listing on the host shows it (found Dec 3 while checking item 6). Jenkins derives the secret from the node name, so rotating it meant a new node (`build-agent-2`), a new `.env` entry and deleting the old node (evidence 579): about 15 minutes of work that has no equivalent with GitHub-hosted runners.
 8. Grafana ran on its default admin password from Dec 1 to Dec 3: Compose mounts a secret file with its host mode, the file was 600 and Grafana runs as uid 472, so it could not read the password (its log: "Permission denied"). Found when BD first logged in on Dec 3; fixed (file 644 in a 700 folder, `setup-env.sh` corrected, password reset). Contained by Caddy: from outside the two team addresses only `/login`, `/public/*` and `/api/health` answer, so a session could not have been used (evidence 576). Grafana's log since its first start (Dec 1) holds no login attempt from any other address: every POST to `/login` came from BD's own address (BD checked Dec 3). Not Jenkins itself, but part of running our own monitoring next to it.
+9. The dashboard's Network panel showed no build and only a flat 2.8 kB/s line (evidence 578): Node Exporter ran in a bridge network and so read its own container's `eth0`, not the host's `ens5` (Prometheus held only `eth0` and `lo`). Found by SD in her review of PR #5 on Dec 5 and confirmed on the server; fix: `network_mode: host` for Node Exporter and a `host.docker.internal` target in Prometheus (in the PR #5 follow-up commit). The CPU, memory and disk panels were not affected (`pid: host` and the mounted `/` are enough for them).
 
 ## Pipeline code size
 | File | Lines | Non-blank, non-comment | Source |
@@ -54,7 +55,9 @@ First comparison for the same commit: GitHub Actions runs took 98 to 116 s, of w
 ## Cost
 | Item | Amount | Source |
 |---|---|---|
-| t3.medium + 30 GB gp3 + Elastic IP | [PENDING: AWS Billing after a few days] | Billing console |
+| t3.medium (project server) | **USD 5.41** for 130 hours (Dec 1 to about Dec 6) at $0.0416; the 30 GB gp3 disk and the public IPv4 address add about $0.4 and $0.65 at list price (not itemised in the bill), so **about $1.20 a day, about $36 a month** | AWS Bills, December, evidence 594 |
+| assignments server t3.xlarge, for scale | USD 21.55 for 129.5 hours at $0.1664, about $4 a day | evidence 594 |
+| Credits | Everything was covered by AWS credits: net charge USD 0.00 in October (gross 12.44), November (gross about 32.78) and December to date (gross 28.19 for EC2); the credits total **$200.00**: estimated used $123.24 and **remaining $76.76** on Dec 6 (evidence 596); at about $5 a day that lasts to about Dec 21, at about $3 a day (assignments server on a t3.large) to about Dec 31; six credits, all expiring **Feb 16, 2027**: AWS Free Tier $100 (used up) and five "Explore AWS" credits of $20; the remaining $76.76 is $16.76 of the EC2 one plus three unused ones (evidence 598, 599) | evidence 589-594 |
 | GitHub Actions | 14 Linux minutes in the billing period starting Dec 1 UTC: $0.08 gross at the list price of $0.006 per minute, **billed $0** (public repository); storage 0.01 GB-hr | SD, evidence 507; GitHub usage page, evidence 558 |
 
 ## Security facts

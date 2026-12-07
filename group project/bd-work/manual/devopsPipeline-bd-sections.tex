@@ -1,0 +1,274 @@
+% Chapter "Configuring and Running the DevOps Pipeline" -- BD's sections (first draft, December 6, 2026).
+% Section 5 (Jenkins subsection), 8, 11, 12 and 13 of report/OUTLINE.md; the Jenkins SWOT (section 10) is in devopsPipeline-bd-jenkins-swot.tex.
+% Still to write: the head and section 1 (overview), the comparison after the two SWOT charts, the Hosts and Passwords rows,
+% the Document History row and the AI Prompt Log record. Evidence files 550-583 are copied to the manual's evidence/ folder with the same names.
+% \StatusPending marks every claim whose evidence does not exist yet; nothing is called PASS without a listing or a figure.
+
+% ===== BD region: section 5, Jenkins part of the CI/CD tools (d) =====
+\subsection{Jenkins}\label{Section:pipelineJenkins}
+\index{Jenkins}\index{webhook}
+\textbf{Owner:} BD. \textbf{Status:} builds \#1 to \#7 green, versions 1.0.7 to 1.0.10; three of them (\#4, \#6, \#7) were started by the GitHub webhook without a click (\ListRef{571}, \ListRef{581}, \FigRef{582}) \StatusPass; the build of the demo push \StatusPending.
+
+\paragraph{What runs where.} Jenkins 2.580.2 (LTS, Java~21) runs as a container on our project server (Section~\ref{Section:pipelineServer}); a second container, the \emph{build agent}, runs the stages. The agent connects to Jenkins over a WebSocket as the node \texttt{build-agent-2} (label \texttt{build}, one executor). Its image holds every tool the stages need, so no stage installs anything except Pylint into a virtual environment: Python~3, Graphviz 2.42.4, \texttt{latexmk} with TeX Live 2025, Git 2.47.3 and the Docker CLI 25.0.5, which talks to the host's Docker through its socket to build and start the image (\ListRef{562}).
+Seven plugins are installed and pinned to the versions that resolved with Jenkins 2.580.2: GitHub, Pipeline, Git, Matrix Authorization, JUnit, Timestamper and Pipeline Graph View (75 plugins including dependencies); Jenkins showed no plugin warning after setup.
+
+\paragraph{The job.} \texttt{twintrack} is a plain Pipeline job (``Pipeline script from SCM'') on the public repository, branch \texttt{*/main}, script \texttt{Jenkinsfile}. It is not a multibranch job on purpose: a multibranch job builds a pull request merged with its target branch, which has one commit more and so a version one too high (the first Actions run showed this, \ListRef{500}). Jenkins builds only \texttt{main}, never pull requests and never forks.
+The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 101 and 83.
+
+\paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3 and \#5.
+GitHub's ping returned 200 (\FigRef{569}). The first real test pushed one commit; the delivery returned 200 in 0.06~s (\FigRef{574}) and Jenkins started build \#4 nine seconds after the push, ``Started by GitHub push by brahmi9811'' (\FigRef{570}, \ListRef{571}). Two push events that arrive close together (for example a merge and the deletion of its branch) are merged into one build, which Jenkins reports as ``(2 times)'' (\FigRef{580}); the cause of the second event was not checked in the delivery list.
+
+\paragraph{Measured.} All seven builds, with the commit they built:
+\begin{center}\small
+\begin{tabular}{@{}rllp{0.36\linewidth}l@{}}
+\toprule
+Build & Commit & Version & Duration & Started by\\ \midrule
+1 & \texttt{9beac87} & 1.0.7 & 79~s (63~s waiting for the executor) & Build Now\\
+2, 3 & \texttt{9beac87} & 1.0.7 & 61~s, 41~s & Build Now\\
+4 & \texttt{7a84e3f} & 1.0.8 & 19~s & webhook\\
+5 & \texttt{7a84e3f} & 1.0.8 & about 21~s & Build Now (load rehearsal)\\
+6 & \texttt{2e40906} & 1.0.9 & 26~s & webhook (merge of pull request \#3)\\
+7 & \texttt{1e7ac6d} & 1.0.10 & 17~s & webhook (merge of pull request \#4)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The stage work itself is steady at 17 to 25~s (\ListRef{562}, \ListRef{571}, \ListRef{581}). The wait of 63~s before the first step of build \#1 was the new agent's executor; it shrank in builds \#2 and \#3 and did not occur in build \#4 (\FigRef{565}, \FigRef{566}). GitHub Actions needed 98 to 116~s for the same commit, because each run installs its tools (Section~\ref{Section:pipelineGitHubActions}). Every build gives the same version as the Actions run of the same commit: 1.0.7, 1.0.8, 1.0.9 and 1.0.10.
+
+% ===== BD region: section 8, monitoring (g) and cloud execution (bonus) =====
+\section{Monitoring (g) and cloud execution (bonus)}\label{Section:pipelineMonitoring}
+\index{Prometheus}\index{Grafana}\index{Node Exporter}
+\textbf{Owner:} BD. \textbf{Status:} dashboard live on the project server, a build visible in it (\FigRef{578}) \StatusPass; the rehearsed run with the repaired Network panel \StatusPending.
+
+\paragraph{The stack.} Three containers on the project server, as in Assignment~5 but sized for one purpose: \emph{Node Exporter} 1.12.1 reads the host's CPU, memory, disk and network; \emph{Prometheus} 3.16.0 scrapes it every 5~s and keeps 7 days; \emph{Grafana} 13.3.1 draws it at \texttt{https://load.ssw590-g1.tech} (team addresses only). Assignment~5 used a 30-second scrape; here a build's stages take only 17 to 25~s, so 30~s would catch one sample at most, and the interval was cut to 5~s (decision D9). The data source and the dashboard \emph{TwinTrack build load} are provisioned from files in \texttt{deploy/}, so they cannot drift by hand.
+
+\paragraph{The dashboard.} Four tiles (CPU busy, memory used, load over one minute, swap used) and four graphs refreshed every 5~s: CPU by mode (user, system, iowait, steal), memory and swap, disk throughput, network throughput. All twelve queries were run against the live Prometheus before use.
+Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the last three hours: about 50\,\% user CPU for about 20~s, with a short burst of disk writes (\FigRef{578}). The earlier peaks at about 8:05~PM are the restarts of the containers, not builds.
+
+\paragraph{Limits, and one defect we found.}
+\begin{itemize}[nosep]
+\item \textbf{Sampling:} at 5~s a build is 3 to 4 points; the graphs use a 20-second rate window, which smooths a short peak, so the dashboard is shown on the last five minutes during the demo.
+\item \textbf{Whole host:} Node Exporter measures the machine, not one container, so a build and Jenkins itself are not separated; \texttt{docker stats} beside the dashboard shows the containers (optional in the demo).
+\item \textbf{Network panel:} the first version showed only a flat 2.8~kB/s and no build, because Node Exporter ran in a bridge network and read its own container's interface (Prometheus held only \texttt{eth0} and \texttt{lo}, not the host's \texttt{ens5}). Sakshi found it in her review of pull request \#5; the fix is \texttt{network\_mode: host} for Node Exporter \StatusPending{} (deployed and shown on the next rehearsal).
+\item \textbf{History:} the graphs are empty before December~3, 7:50~PM, because the earlier 30-second samples are too far apart for the 20-second window.
+\end{itemize}
+
+% ===== BD region: section 11, configuration files (R8) =====
+\section{Configuration files}\label{Section:pipelineConfig}
+\index{configuration}
+\textbf{Owner:} BD. \textbf{Status:} every file listed exists and is in the repository \StatusPass; the \texttt{deploy/} links work once pull request \#5 is merged \StatusPending.
+
+Every file below is in the public repository
+\href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}; the paths are relative to its root, and \texttt{deploy/README.md} explains the server files one by one.
+{\small
+\begin{longtable}{@{}p{0.31\linewidth}p{0.66\linewidth}@{}}
+\toprule
+\textbf{File} & \textbf{What it does for the pipeline, and the settings that matter}\\ \midrule
+\endhead
+\path{.github/workflows/pipeline.yml} & The GitHub Actions workflow (Section~\ref{Section:pipelineGitHubActions}): one job, read-only token, actions pinned by SHA, full-history checkout, 8-minute timeout on the two apt steps.\\
+\texttt{Jenkinsfile} & The Jenkins pipeline (Section~\ref{Section:pipelineJenkins}): same stages, agent label \texttt{build}, full clone, \texttt{githubPush()} trigger, 20-minute timeout.\\
+\texttt{Dockerfile} & The service image: Python 3.13 slim by digest, source only, user 10001, health check; the build argument \texttt{APP\_VERSION} is the pipeline's version.\\
+\texttt{VERSION}, \texttt{scripts/version.sh} & \texttt{major.minor} by hand plus the commit count; the script refuses a shallow clone.\\
+\texttt{scripts/package.sh} & Builds the ZIP and \texttt{SHA256SUMS}; used by both tools.\\
+\texttt{scripts/run\_tests.py} & Runs the 16 tests, prints PASS or FAIL, writes the JUnit report, exits 1 on a failure.\\
+\texttt{scripts/reverse\_doc.sh} & Runs pyreverse and Graphviz for the class and package diagrams.\\
+\texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
+\texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network.\\
+\texttt{deploy/Caddyfile} & HTTPS for both names; team addresses only, except the login pages and \texttt{/github-webhook/}.\\
+\texttt{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
+\texttt{deploy/agent/Dockerfile} & The build agent image (Python, Graphviz, TeX Live, Docker CLI).\\
+\path{deploy/prometheus/prometheus.yml} & Two scrape jobs every 5~s (decision D9).\\
+\texttt{deploy/grafana/provisioning/} & The data source and the dashboard \emph{TwinTrack build load}.\\
+\texttt{deploy/.env.example} & Pinned versions, agent name, host names; the real \texttt{.env} and \texttt{secrets/} exist only on the server.\\
+\texttt{deploy/server/*.sh}, \texttt{deploy/aws/*.ps1} & Installing Compose and buildx with checked checksums; entering secrets at silent prompts; creating the instance; copying the folder to it.\\
+\bottomrule
+\end{longtable}
+}
+
+% ===== BD region: section 12, the project server and costs (R9) =====
+\section{The project server and costs}\label{Section:pipelineServer}
+\index{AWS}\index{cost}
+\textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026 \StatusPass; the cost, and the stop or teardown record after grading \StatusPending.
+
+\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it.
+
+\paragraph{Setup time.} From the launch of the instance to a connected build agent: 4~h~00~min~54~s (\ListRef{559}), which includes three problems fixed on the way (\ListRef{553}). GitHub Actions needed no server: its workflow ran the first time it was pushed.
+
+\paragraph{Problems met, and the fix.}
+\begin{enumerate}[nosep]
+\item Compose~5 needs buildx 0.17 or later and the operating system ships 0.12.2: both plugins are installed by a script that checks their SHA-256 (\ListRef{553}).
+\item Windows \texttt{scp} left world-writable folders on the server: the copy script now sets 755 and 644.
+\item Jenkins' Pipeline plugin has no stage view: Pipeline Graph View was added and every plugin version pinned (\FigRef{563}).
+\item No swap on a 4~GB instance: a 2~GB swap file (\ListRef{560}).
+\item A crawler reached the new HTTPS name within seconds of its certificate: the address rule in Caddy limits what it can see.
+\item Forty-four finished processes piled up in the agent container after four builds: the container now runs with an init process.
+\item The agent's secret appeared in a process listing during a check on December~3: the node was recreated under a new name, which gives a new secret, and the old node was deleted (\FigRef{579}).
+\item Grafana ran on its default admin password for three days, because the mounted password file was readable only by the host user and Grafana runs as another: found at the first login, fixed by the file mode, password reset; Grafana's log held no login attempt from any other address, and Caddy blocks every page after the login for outside addresses (\FigRef{576}).
+\item The dashboard's Network panel read the container's interface instead of the host's (Section~\ref{Section:pipelineMonitoring}).
+\end{enumerate}
+
+\paragraph{Cost.} A monthly AWS Budget, \texttt{g1-ssw590-monthly}, of \$50 was created on December~6, 2026 (\FigRef{587}); it counts the usage before credits, to show how fast the credits are spent, and sends an e-mail at 50, 80 and 100\,\% of the amount; the figures of a new budget appear after about a day. The December bill (130~hours, December~1 to about December~6) lists the project server's t3.medium at \$5.41 (130~h at \$0.0416), against \$21.55 for the t3.xlarge of the assignments server (129.5~h at \$0.1664) (\FigRef{594}); the project server's 30~GB disk and public address add about \$0.40 and \$0.65 at list price, which the bill does not itemise. That is about \$1.20 a day, about \$36 a month. AWS credits covered the whole account: the net charge was \$0 in October (usage \$12.44), November (about \$32.78) and December to date (\$28.19 for EC2) (\FigRef{597}, \FigRef{595}, \FigRef{594}); the credits total \$200.00, of which an estimated \$123.24 was used and \$76.76 remained on December~6 (\FigRef{596}); at about \$5 a day for both servers that lasts to about December~21. The six credits (a \$100 Free Tier credit and five \$20 ``Explore AWS'' credits) all expire on February~16, 2027 (\FigRef{598}, \FigRef{599}), so a late grade does not hit an expiry date, only the remaining balance. GitHub Actions: 14 Linux minutes in the period, \$0.08 at list price, billed \$0 for a public repository (\FigRef{558}).
+\paragraph{Stop and teardown.} After the report is graded (it is due on December~16), the owner stops the instance and later deletes it, its disk, its Elastic IP and the DNS records, and records the date and the final bill here \StatusPending.
+
+% ===== BD region: section 13, limitations and future work (R9) =====
+\section{Limitations and future work}\label{Section:pipelineLimits}
+\index{limitations}
+\textbf{Owner:} BD, with SD. \textbf{Status:} draft; SD adds the limits of the Actions part.
+
+\paragraph{What the proposal planned and we did not do.} The service is a small Python application with a JSON file, not the Node.js service with a PostgreSQL database of the proposal. There is no Terraform, no blue/green deployment and no container registry: the pipeline ends with a versioned ZIP and a container image that is started once and checked, not deployed. This pipeline has no security-scan gate. The planted fault of the proposal was reduced to a branch with one wrong assertion, which the Test stage reports and which stops the later stages (\ListRef{501}). Monitoring is Prometheus and Grafana only; there is no CloudWatch.
+
+\paragraph{Limits of what we measured.} The numbers come from seven Jenkins builds and fourteen Actions runs on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, and one run cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample.
+
+\paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
+
+% ===== BD region: evidence listings and figures (550-583) =====
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/553-stack-up-https-bd-2026-11-30.txt}
+\caption{The project server's stack comes up with HTTPS: the three problems met and the certificates (November~30, 2026).}
+\label{Listing:E553}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/559-jenkins-setup-time-bd-2026-11-30.txt}
+\caption{Setup time of Jenkins: instance launch to a connected agent, 4~h~00~min~54~s.}
+\label{Listing:E559}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/560-swap-2gb-added-bd-2026-11-30.txt}
+\caption{A 2~GB swap file added to the project server.}
+\label{Listing:E560}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/562-jenkins-build1-console-bd-2026-11-30.txt}
+\caption{Jenkins build \#1 (Build Now): 1.0.7 from commit \texttt{9beac87}, the same as GitHub Actions run \#8.}
+\label{Listing:E562}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/571-jenkins-build4-console-webhook-bd-2026-12-03.txt}
+\caption{Jenkins build \#4, started by the GitHub webhook: 1.0.8 from commit \texttt{7a84e3f}.}
+\label{Listing:E571}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/581-jenkins-build6-console-1.0.9-bd-2026-12-03.txt}
+\caption{Jenkins build \#6 on the renamed agent \texttt{build-agent-2}: 1.0.9 after the merge of pull request \#3.}
+\label{Listing:E581}
+\end{longlisting}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/551-actions-run8-main-1.0.7-bd-2026-11-30.png}
+\caption{GitHub Actions run \#8 on \texttt{main}: 1.0.7 from commit \texttt{9beac87}, 16 tests passed.}
+\label{Fig:E551}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/557-jenkins-nodes-build-agent-online-bd-2026-11-30.png}
+\caption{Jenkins Nodes page after the agent connected; Jenkins warns about the missing swap space.}
+\label{Fig:E557}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/558-github-actions-usage-billed-0-bd-2026-11-30.png}
+\caption{GitHub usage page: 14 Linux minutes, \$0.08 at list price, billed \$0.}
+\label{Fig:E558}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/563-jenkins-build1-stages-graph-bd-2026-11-30.png}
+\caption{Pipeline Graph View of Jenkins build \#1: all stages green.}
+\label{Fig:E563}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/565-jenkins-builds-1-3-same-commit-bd-2026-11-30.png}
+\caption{Builds \#1 to \#3 of the job \texttt{twintrack}: all 1.0.7 from commit \texttt{9beac87}.}
+\label{Fig:E565}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/566-jenkins-build-time-trend-1-3-bd-2026-12-01.png}
+\caption{Build Time Trend: builds \#1 to \#3 took 1~min~19~s, 1~min~1~s and 41~s.}
+\label{Fig:E566}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/567-jenkins-credential-webhook-secret-bd-2026-12-03.png}
+\caption{The webhook secret as a Jenkins \emph{Secret text} credential; Jenkins never shows the value.}
+\label{Fig:E567}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/568-jenkins-github-shared-secret-bd-2026-12-03.png}
+\caption{The GitHub plugin's shared secret, signature algorithm SHA-256.}
+\label{Fig:E568}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/569-github-webhook-ping-200-bd-2026-12-03.png}
+\caption{The webhook's ping delivery: response 200.}
+\label{Fig:E569}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/570-jenkins-build4-webhook-1.0.8-bd-2026-12-03.png}
+\caption{Jenkins build \#4: ``Started by GitHub push by brahmi9811'', version 1.0.8, commit \texttt{7a84e3f}.}
+\label{Fig:E570}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/574-github-webhook-push-delivery-200-bd-2026-12-03.png}
+\caption{The push delivery of commit \texttt{7a84e3f}: signed with \texttt{X-Hub-Signature-256}, response 200 in 0.06~s.}
+\label{Fig:E574}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/576-grafana-users-admin-only-bd-2026-12-03.png}
+\caption{Grafana's users after the admin password was set: one user, last active two minutes ago.}
+\label{Fig:E576}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/578-grafana-build5-load-3h-bd-2026-12-03.png}
+\caption{The dashboard \emph{TwinTrack build load}, last three hours: build \#5 is the highest CPU peak (about 8:10~PM).}
+\label{Fig:E578}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/579-jenkins-nodes-build-agent-2-only-bd-2026-12-03.png}
+\caption{Jenkins Nodes after the agent's secret was rotated: only \texttt{build-agent-2} remains.}
+\label{Fig:E579}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/580-jenkins-build6-pr3-merge-1.0.9-bd-2026-12-03.png}
+\caption{Jenkins build \#6: 1.0.9 after the merge of pull request \#3, started by the webhook (two events).}
+\label{Fig:E580}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/597-aws-bill-oct-2026-ec2-by-instance-type-bd-2026-12-06.png}
+\caption{AWS bill for October 2026, EC2 by instance type: 727 hours of t3.micro (\$7.56) and EBS (\$1.24), offset by a credit of \$8.80; total \$0.00.}
+\label{Fig:E597}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/595-aws-bill-nov-2026-ec2-by-instance-type-bd-2026-12-06.png}
+\caption{AWS bill for November 2026, EC2 by instance type (the assignments server growing from t3.micro to t3.xlarge): usage \$29.13 offset by a credit of the same amount; total \$0.00.}
+\label{Fig:E595}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/594-aws-bill-dec-2026-ec2-by-instance-type-bd-2026-12-06.png}
+\caption{AWS bill for December 2026 to date: the t3.medium (project server) 130 hours, \$5.41; the t3.xlarge (assignments server) 129.5 hours, \$21.55; EBS \$1.23; offset by a credit; total \$0.00.}
+\label{Fig:E594}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/596-aws-credits-summary-bd-2026-12-06.png}
+\caption{AWS credits on December~6, 2026: \$200.00 granted, an estimated \$123.24 used, \$76.76 remaining.}
+\label{Fig:E596}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/587-aws-budget-g1-ssw590-monthly-created-bd-2026-12-06.png}
+\caption{The AWS Budget \texttt{g1-ssw590-monthly} (\$50 a month) after its creation on December~6, 2026.}
+\label{Fig:E587}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/598-aws-credits-explore-aws-list-bd-2026-12-06.png}
+\caption{The active AWS credits (1 of 2): five ``Explore AWS'' credits of \$20, all expiring February~16, 2027.}
+\label{Fig:E598}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/599-aws-credits-free-tier-row-bd-2026-12-06.png}
+\caption{The active AWS credits (2 of 2): the \$100 Free Tier credit, estimated fully used.}
+\label{Fig:E599}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/582-jenkins-build7-pr4-1.0.10-bd-2026-12-05.png}
+\caption{Jenkins build \#7: 1.0.10 after the merge of pull request \#4, started by the webhook.}
+\label{Fig:E582}
+\end{figure}

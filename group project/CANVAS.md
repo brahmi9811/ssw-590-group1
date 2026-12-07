@@ -1,8 +1,8 @@
 # Canvas text of the final project (pasted by Brahmi on Nov 17, 2026; instructor text, kept as received)
 
 Two graded items belong to the final project:
-1. **Final Project Demo -- Group**: a 20-minute live demonstration with Q/A. Canvas shows it due **Mon Dec 7, 2026, 11:59 pm** (confirm the actual demo slot or date).
-2. **Final Project Report -- Group**: due **Thu Dec 17, 2026, 11:59 pm**, 100 points.
+1. **Final Project Demo -- Group**: a 20-minute live demonstration with Q/A. Canvas now shows it due **Mon Dec 14, 2026, 11:59 pm** (confirmed in BD's screenshot on Dec 6; it showed Dec 7 earlier).
+2. **Final Project Report -- Group**: due **Wed Dec 16, 2026, 11:59 pm** (confirmed by BD on Dec 6; our files said Dec 17 before), 100 points.
 
 ---
 
@@ -40,7 +40,7 @@ You will demonstrate a system that includes the following components:
 
 ---
 
-## 2. Final Project Report -- Group (due Thu Dec 17, 2026, 11:59 pm, 100 points, unlimited attempts)
+## 2. Final Project Report -- Group (due Wed Dec 16, 2026, 11:59 pm, 100 points, unlimited attempts)
 
 Add a chapter describing your DevOps project documenting the setup of your complete DevOps pipeline. Call it: **Configuring and Running the DevOps Pipeline**
 

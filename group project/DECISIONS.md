@@ -33,9 +33,12 @@
 | 2026-11-18 | D10: preference for a separate report document following the manual; **decision pending the professor's answer** (BD will tell us) | BD | Open question 1 for the instructor. |
 | 2026-11-18 | Demo planning date: Dec 7 (internal deadline); the live demo is Dec 14 | BD | Report due Dec 17. |
 | 2026-11-18 | D3, D4, D5, D6, D9 decided later | BD | Defaults apply. |
-| 2026-11-30 | D10: the report is **a new chapter in our existing manual** (professor's answer) | professor, reported by BD | Built by the manual's Gitea Actions workflow; the assignments server (Gitea) must keep running until Dec 17. |
+| 2026-11-30 | D10: the report is **a new chapter in our existing manual** (professor's answer) | professor, reported by BD | Built by the manual's Gitea Actions workflow; the assignments server (Gitea) must keep running until Dec 16 (the report's due date; corrected from Dec 17 on Dec 6). |
 | 2026-11-30 | D11: branch protection on the project `main` **relaxed after PR #2** (direct pushes allowed, force-push and deletion still blocked), for a one-push demo; merge method: **Rebase and merge only** | BD | PR #1 and #2 were reviewed; the change is recorded in the report. |
-| 2026-11-30 | No fixed day targets: we work **continuously, whenever both are available**, in the order in `README.md`; only Canvas dates (demo Dec 14, report Dec 17) are fixed | BD | Replaces a day-by-day plan drafted the same evening. |
+| 2026-11-30 | No fixed day targets: we work **continuously, whenever both are available**, in the order in `README.md`; only Canvas dates (demo Dec 14, report Dec 16) are fixed | BD | Replaces a day-by-day plan drafted the same evening. |
 | 2026-12-03 | D9: 5-second scrape and a provisioned load dashboard | BD | Evidence 575, 578. |
 | 2026-12-03 | Jenkins agent renamed `build-agent-2` to rotate its secret, which had appeared in a process listing during a check | BD | Old node deleted (579); label `build` unchanged. |
 | 2026-12-03 | From now on **BD commits and pushes all project files**; the AI assistant only prepares changes | BD | |
+| 2026-12-06 | Canvas dates re-read from BD's screenshot: **report due Wed Dec 16, 11:59 pm** (not Dec 17); demo due Dec 14; Final Exam Project (Individual) also Dec 16 | BD | Replaces every "Dec 17" in the plan. |
+| 2026-12-06 | The assignments server stays t3.xlarge until Assignments 8 and 9 are graded (BD tells us); then resize to t3.large, which fits (peak memory 4.9 GiB in 7 days, 8 GiB available) | BD | No instructor email; saves about $2 a day, about $20 until Dec 16. Cost data: evidence 588-591. |
+| 2026-12-06 | **Resized** the assignments server to t3.large the same evening (BD changed her mind: the credits last only to about Dec 21 as it was, and A8 and A9 have no grading date) | BD | Evidence 600; snapshot snap-0a1a2e6c9628bd4c5 kept as the way back; `ta.reviewer` untouched until the grades are in. |
