@@ -26,7 +26,7 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 - [ ] report sections · [ ] joint PDF build · [ ] stop or teardown after grading, costs recorded
 
 ## Reminders (dated)
-- [ ] **Before the first rehearsal:** create Sakshi's account on the project Jenkins (`https://pipeline.ssw590-g1.tech/manage/securityRealm/addUser`, username `sakshi`, a random temporary password from the clipboard, handed over privately, never in chat or Git; she changes it at first sign-in); then tell the AI assistant so it can verify the account read-only and fill her Passwords row.
+- [x] **Done Dec 8:** Sakshi's account `sakshi` on the project Jenkins created and verified on the server (she changes the temporary password at her first sign-in and tests the address). Was: create Sakshi's account on the project Jenkins (`https://pipeline.ssw590-g1.tech/manage/securityRealm/addUser`, username `sakshi`, a random temporary password from the clipboard, handed over privately, never in chat or Git; she changes it at first sign-in); then tell the AI assistant so it can verify the account read-only and fill her Passwords row.
 - [ ] **Each evening until Dec 16:** read Billing, Credits, the two estimated numbers (Dec 6: $76.76 remaining; about $41 expected on Dec 16 if both servers run until then).
 - [ ] **Today (BD's decision, Dec 8, instead of Dec 10):** SD creates **two** issues, A for the rehearsal and B for the demo, and sends both numbers and links; B goes into the deck (slide 3), the commit message and the run sheet.
 - [ ] **Dec 11 to 13:** two rehearsals with SD and a stopwatch (`bd-work/T11-demo-run-sheet.md`); decide who shares the screen; SD tests that she can open Jenkins from her computer.
