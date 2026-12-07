@@ -26,6 +26,6 @@ The repository layout and the code (T1), the tests (T4), the version scheme (T3)
 - [ ] report sections · [ ] joint PDF build · [ ] stop or teardown after grading, costs recorded
 
 ## Reminders (dated)
-- [ ] **Dec 15:** open Billing, Credits and read the estimated remaining balance (Dec 6: $76.76; about $30 expected on Dec 15 after the resize to t3.large at about $3.5 a day; read it also on Dec 7 and 8 to see the daily drop). If it is low, tell the AI assistant before Dec 16 so we plan around real charges.
+- [ ] **Dec 15:** open Billing, Credits and read the estimated remaining balance (Dec 6: $76.76; about $41 expected on Dec 16 (not $30: corrected Dec 7) if both servers run until then, after the resize to t3.large at about $3.5 a day; read it also on Dec 7 and 8 to see the daily drop). If it is low, tell the AI assistant before Dec 16 so we plan around real charges.
 - [ ] **After Assignments 8 and 9 are graded:** tell the AI assistant; then deactivate the `ta.reviewer` account in Zammad (if the resize is done, that is all; if not, resize to t3.large).
 - [ ] **Dec 15 at the latest:** the last build of the manual chapter on Gitea Actions (the report is due Dec 16, 11:59 pm).
