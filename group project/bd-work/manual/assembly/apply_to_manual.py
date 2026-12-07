@@ -62,8 +62,8 @@ edit(M / "devopsITManual.tex", main_file, "devopsITManual.tex: \\include{devopsP
 
 # 3. document history: the newest row goes first
 def history(s):
-    if "/ 1.6 &" in s:
-        return None
+    if "/ 1.6 &" in s:   # already there: only refresh its date
+        return re.sub(r"(?m)^[A-Za-z]+ \d+, \d{4}( / 1\.6 &)", lambda m: a.date + m.group(1), s, count=1)
     marker = "\\endhead \\bottomrule \\endlastfoot\n"
     if marker not in s:
         sys.exit("devopsDocumentHistory.tex: marker line not found")
@@ -72,8 +72,6 @@ edit(M / "devopsDocumentHistory.tex", history, "devopsDocumentHistory.tex: row 1
 
 # 4. hosts and passwords
 def hosts(s):
-    if "pipeline.ssw590-g1.tech" in s and "Changes in this update (" + a.date in s:
-        return None
     s = s.replace("\\texttt{t3.xlarge} with a 60~GB gp3 disk (resized from", "\\texttt{t3.large} with a 60~GB gp3 disk (resized from", 1)
     s = s.replace("on November 28, 2026 for \\ChapterRef{SupportDesk}; same instance and Elastic IP)",
                   "on November 28, 2026 for \\ChapterRef{SupportDesk}, and down to \\texttt{t3.large} on December 6, 2026 after an EBS snapshot, because the stack uses at most 4.9~GiB and the AWS credits last longer (\\ListRef{600}); same instance and Elastic IP)", 1)
@@ -88,6 +86,8 @@ def hosts(s):
     old_head = "\\textbf{Changes in this update (November 30, 2026, version 1.5):}"
     if old_head in s and "version 1.6)" not in s:
         s = s.replace(old_head, snippet("hosts-passwords-note.tex") + old_head.replace("in this update", "in the earlier update"), 1)
+    else:   # already there: only refresh its date
+        s = re.sub(r"(\\textbf\{Changes in this update \()[A-Za-z]+ \d+, \d{4}(, version 1\.6\))", lambda m: m.group(1) + a.date + m.group(2), s, count=1)
     s = re.sub(r"Last updated: [A-Za-z]+ \d+, \d{4}\.", "Last updated: " + a.date + ".", s, count=1)
     return s
 edit(M / "devopsHostsPasswords.tex", hosts, "devopsHostsPasswords.tex: Gitea instance type, two Hosts rows, eight Passwords rows, change note")

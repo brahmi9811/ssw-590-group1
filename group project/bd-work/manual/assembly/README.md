@@ -22,14 +22,13 @@ The script also copies the evidence files the chapter shows (51 so far) into the
    python assemble_pipeline_chapter.py
    ```
    It must end with no "LABELS referenced but not defined" and no "EVIDENCE files ... missing" lines. Expect some `PENDING marks` (the demo run, the demo issue); the `TODO marks` must be **0** before the final build.
-2. **Choose the base branch of the manual.** The manual clone is on `a9-support-desk`, which is 6 commits ahead of `main` and holds version 1.5 (Assignment 9). Unless that branch has been merged into `main` already, base the new branch on it, so the history keeps 1.5:
+2. **Branch from the latest `main`.** Assignment 9 (version 1.5) was merged into `main` on Dec 7, 2026 (pull request #4, merge commit `2f216a2`), so `main` is the base:
    ```powershell
    cd E:\git-repos\ssw590\group1-manual
    git status                      # must be clean
-   git switch a9-support-desk; git pull
+   git switch main; git pull
    git switch -c final-project-pipeline
    ```
-   (If Assignment 9 is merged: `git switch main; git pull; git switch -c final-project-pipeline`.)
 3. **Dry run, then apply** (use the date of the final build; the Document History row and the Hosts and Passwords "Last updated" use it):
    ```powershell
    cd "E:\git-repos\ssw590\ssw-590-group1\group project\bd-work\manual\assembly"
