@@ -5,7 +5,7 @@
 **Screenshots** are in `group project/evidence/` (file names below); use the files as they are.
 
 ## Before you upload (checklist)
-- [ ] Replace `#n` on slide 3 with the real demo issue number as soon as SD has created the issue (BD asked for it on Dec 8), and add a screenshot of the issue and the posted comment after the first rehearsal.
+- [ ] Slide 3 has the demo issue #7 (SD, Dec 7); add a screenshot of the issue and the posted comment after the first rehearsal.
 - [ ] Update the version numbers on slides 4 to 6 and 11 if new commits were merged (check `git rev-list --count HEAD`).
 - [ ] Every rubric row 1 to 10 and the bonus is visible in the deck (the table at the end of this file).
 - [ ] Speaker notes filled in (the text below); the file opens in PowerPoint and in Google Slides.
@@ -29,7 +29,7 @@
 ## Slide 3. Steps 1 and 2: the issue and the commit (rubric rows 1 and 2)
 - **Title:** Steps 1 and 2: the issue and the commit
 - **Left card, "Issue tracking":** the existing GitHub issue: "The task summary should show how many high-priority tasks are still open". The comment posted live: "Starting this now: adding open_high to the summary and the API, a unit test, and one line in the architecture document. The pipeline will build, test and package it as the next version."
-- **Right card, "Source change":** three edits (board.py: one line in summary(); test_board.py: one unit test; architecture.tex: one sentence). Commit message in a dark code box: `Show open high-priority tasks in the summary (closes #n)`. Last line: "Then: git push to main".
+- **Right card, "Source change":** three edits (board.py: one line in summary(); test_board.py: one unit test; architecture.tex: one sentence). Commit message in a dark code box: `Show open high-priority tasks in the summary (closes #7)`. Last line: "Then: git push to main".
 - **Visual to add later:** a screenshot of the posted comment (after the rehearsal), small, in the issue card.
 - **Notes (1:00 to 5:00, SD, live):** Open the existing issue, paste the prepared comment (`sd-work/T2-demo-issue-and-commit.md`), make the three edits, commit with the message above and push to main. If the push is refused because the clone is stale: `git pull --rebase`, push again; never force-push.
 
@@ -43,7 +43,7 @@
 - **Title:** Steps 4 and 5: the stages and the tests
 - **Left, large screenshot:** `563-jenkins-build1-stages-graph-bd-2026-11-30.png` (the Jenkins stage graph).
 - **Right:** big number "16 of 16" with the label "tests passed in every run, in both tools"; bullets: Jenkins: one box per stage, live. Actions: the step list and a test table on the run page. Compile LaTeX, Build and Package are visible stages. A failing test stops the run: no Package step.
-- **Notes (6:00 to 9:30, BD for Jenkins, SD for Actions):** Walk the stages: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive. Point at the test line (PASS, 17 run after the demo change) and the version in the build name. If Actions is slow (GitHub can start a run late: 3 minutes after a push in run 9, 9 min 24 s after a pull request opened in run 10; or a hung package mirror), finish on Jenkins, show Actions run 16 as the same result, and return to the live run in Q/A. Failing case for Q/A: branch `sd/t4-failing-test` (Actions run 7): Test = FAIL, later stages skipped.
+- **Notes (6:00 to 9:30, BD for Jenkins, SD for Actions):** Walk the stages: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive. Point at the test line (PASS, 18 run after the demo change (17 after the rehearsal of issue #6)) and the version in the build name. If Actions is slow (GitHub can start a run late: 3 minutes after a push in run 9, 9 min 24 s after a pull request opened in run 10; or a hung package mirror), finish on Jenkins, show Actions run 16 as the same result, and return to the live run in Q/A. Failing case for Q/A: branch `sd/t4-failing-test` (Actions run 7): Test = FAIL, later stages skipped.
 
 ## Slide 6. Step 6: a versioned artifact (row 6)
 - **Title:** Step 6: a versioned artifact

@@ -55,3 +55,4 @@ The script also copies the evidence files the chapter shows (51 so far) into the
 - The `\Todo` items above; the `\StatusPending` items that become real (the demo push's Jenkins build, the demo run, the issue).
 - The Document History row cites "evidence 500--603": update the range if more evidence is added.
 - Read the built PDF once, start to end, for the chapter's pages.
+- **After the rehearsal (issue #6) and the demo (issue #7):** the tests go from 16 to 17 to 18 and `main` gets two more versions. Update in BD's regions: the Jenkins build table (section 5: the rehearsal and demo builds), "16 tests" in the overview, the comparison and section 11 (`run_tests.py`), "versions 1.0.7 to 1.0.12" in the overview, the Jenkins section and the comparison, and the evidence range in the Document History row; SD updates hers (sections 2, 3, 6, 7 and the demo items still marked PENDING).

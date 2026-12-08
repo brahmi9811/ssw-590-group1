@@ -395,7 +395,7 @@ Every file below is in the public repository
 \index{AWS}\index{cost}
 \textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026, and its cost read from the AWS bills \StatusPass; the stop or teardown record after grading \StatusPending.
 
-\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it; on December~6 it was resized from t3.xlarge to t3.large after an EBS snapshot, because its stack used at most 4.9~GiB in seven days and the AWS credits last longer on the smaller type (\ListRef{600}).
+\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it; on December~6 it was resized from t3.xlarge to t3.large after an EBS snapshot, because its stack used at most 4.9~GiB in seven days and the AWS credits last longer on the smaller type (\ListRef{600}); the December bill shows the t3.xlarge hours stopping at 146.8 and t3.large hours starting (\FigRef{606}).
 
 \paragraph{Setup time.} From the launch of the instance to a connected build agent: 4~h~00~min~54~s (\ListRef{559}), which includes three problems fixed on the way (\ListRef{553}). GitHub Actions needed no server: its workflow ran the first time it was pushed.
 
@@ -653,6 +653,11 @@ Every file below is in the public repository
 \includegraphics[width=0.9\linewidth]{evidence/587-aws-budget-g1-ssw590-monthly-created-bd-2026-12-06.png}
 \caption{The AWS Budget \texttt{g1-ssw590-monthly} (\$50 a month) after its creation on December~6, 2026.}
 \label{Fig:E587}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/606-aws-bill-dec-2026-after-resize-bd-2026-12-08.png}
+\caption{AWS bill for December 2026, two days after the resize: the t3.xlarge hours stop at 146.8 and the t3.large hours begin.}
+\label{Fig:E606}
 \end{figure}
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{evidence/598-aws-credits-explore-aws-list-bd-2026-12-06.png}
