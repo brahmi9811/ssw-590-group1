@@ -82,7 +82,7 @@
 ## Slide 10. Step 7: SWOT of Jenkins (row 7)
 - **Title:** Step 7: SWOT of Jenkins
 - **A 2 x 2 grid:**
-  - **Strengths:** Builds take 17 to 26 s: the tools are in the agent image. Starts 9 to 10 s after the push. The build's load is visible in Grafana.
+  - **Strengths:** Builds take a median of 19 s (17 to 50 s, builds #4 to #10): the tools are in the agent image. Starts 5 to 10 s after the push. The build's load is visible in Grafana.
   - **Weaknesses:** Setup took 4 h 01 min. Nine problems met and fixed by us. 142 lines of Jenkinsfile plus 415 of server files.
   - **Opportunities:** Build pull requests too (multibranch). Throw-away agents, alerts in Grafana (not tried).
   - **Threats:** Exposed to the internet from the first minute. Grafana ran on its default password for 3 days (found, fixed). Updates and the Docker socket are our risk.
@@ -90,7 +90,7 @@
 
 ## Slide 11. The two tools, measured on the same commits
 - **Title:** The two tools, measured on the same commits
-- **A three-column table** (Measure, GitHub Actions, Jenkins): Setup: none / 4 h 01 min. Run starts after a push: 4 s to 3 min (once 9 min 24 s after a pull request opened) / 9 to 10 s. Run time: 1 min 6 s to 1 min 56 s / 17 to 26 s. Cost: billed $0 (public repository) / about $1.20 a day, paid by credits. Upkeep: GitHub's job / ours: nine problems fixed. Result: 1.0.7 to 1.0.12, 16 tests / the same versions, the same tests.
+- **A three-column table** (Measure, GitHub Actions, Jenkins): Setup: none / 4 h 01 min. Run starts after a push: a few seconds to 2 min 51 s (once 9 min 24 s after a pull request opened) / 5 to 10 s. Run time: 1 min 6 s to 1 min 56 s / median 19 s (17 to 50 s). Cost: billed $0 (public repository) / about $1.20 a day, paid by credits. Upkeep: GitHub's job / ours: nine problems fixed. Result: 1.0.7 to 1.0.12, 16 tests / the same versions, the same tests.
 - **Note under the table:** Jenkins is faster per build because its agent image already holds the tools; that is a design choice, not a property of the tool.
 - **Notes (17:00 to 17:30, both):** The comparison table of the manual chapter. Message: Actions needs no setup or upkeep and costs nothing at our size; Jenkins needs a server but is faster and shows the load; one set of scripts made the second tool cheap to add.
 
