@@ -29,6 +29,7 @@ pres.defineSlideMaster({
 const T = (s, text, o) => s.addText(text, Object.assign({ isTextBox: true, fontFace: "Calibri", fontSize: 14, color: COL.ink, valign: "top", margin: 0.05 }, o));
 const card = (s, x, y, w, h, fill) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill || COL.grey }, line: { color: fill || COL.grey } });
 const pic = (s, f, x, y, w, pw, ph, alt) => { const h = w * ph / pw; s.addImage({ path: img(f), x, y, w, h, altText: alt }); s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { type: "none" }, line: { color: "C9D3D8", width: 0.75 } }); return h; };
+const picAt = (s, file, x, y, w, pw, ph, alt) => { const h = w * ph / pw; s.addImage({ path: file, x, y, w, h, altText: alt }); s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { type: "none" }, line: { color: "C9D3D8", width: 0.75 } }); return h; };
 const bullets = (items) => items.map((t, i) => ({ text: t, options: { bullet: { indent: 14 }, breakLine: i < items.length - 1, paraSpaceAfter: 6 } }));
 const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, fontFace: "Cambria", fontSize: 30, bold: true, color: color || COL.teal }); T(s, label, { x, y: y + 0.55, w, h: 0.5, fontSize: 14, color: COL.ink }); };
 
@@ -54,7 +55,7 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   s.addText("What we built", { placeholder: "title" });
   stat(s, 0.5, 1.15, 3.6, "2 tools", "GitHub Actions and Jenkins on one repository");
   stat(s, 0.5, 2.35, 3.6, "8 stages", "the same names and scripts in both tools");
-  stat(s, 0.5, 3.55, 3.6, "1.0.12", "the same version in both tools for commit 101cd06");
+  stat(s, 0.5, 3.55, 3.6, "1.0.13", "the same version in both tools for commit 1431038");
   // diagram
   const bx = (x, y, w, h, t, fill, fc) => { s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill }, line: { color: fill } }); T(s, t, { x, y, w, h, fontSize: 14, bold: true, color: fc || COL.white, align: "center", valign: "middle" }); };
   bx(5.4, 1.1, 3.2, 0.55, "Push to main (GitHub)", COL.charcoal);
@@ -77,7 +78,7 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   T(s, "“The task summary should show how many high-priority tasks are still open”", { x: 0.7, y: 1.6, w: 4.0, h: 0.8, fontSize: 14, italic: true });
   T(s, "Comment posted live:", { x: 0.7, y: 2.45, w: 4.0, h: 0.3, fontSize: 14, bold: true });
   T(s, "Starting this now: adding open_high to the summary and the API, a unit test, and one line in the architecture document. The pipeline will build, test and package it as the next version.", { x: 0.7, y: 2.75, w: 4.0, h: 1.4, fontSize: 14 });
-  T(s, "[screenshot of the posted comment: after the rehearsal]", { x: 0.7, y: 4.4, w: 4.0, h: 0.5, fontSize: 12, color: COL.muted, italic: true });
+  T(s, "[screenshot of the comment on #7: taken live on demo day]", { x: 0.7, y: 4.4, w: 4.0, h: 0.5, fontSize: 12, color: COL.muted, italic: true });
   card(s, 5.15, 1.1, 4.35, 3.95);
   T(s, "Source change", { x: 5.35, y: 1.2, w: 4.0, h: 0.4, fontSize: 16, bold: true, color: COL.blue });
   T(s, bullets(["board.py: one line in summary()", "test_board.py: one unit test", "architecture.tex: one sentence"]), { x: 5.35, y: 1.65, w: 4.0, h: 1.2, fontSize: 14 });
@@ -91,10 +92,10 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Step 3: one push starts both tools", { placeholder: "title" });
-  const h1 = pic(s, "584-jenkins-build8-pr5-1.0.12-bd-2026-12-07.png", 0.5, 1.1, 4.4, 1917, 877, "Jenkins build 8, started by GitHub push, version 1.0.12");
-  T(s, "Jenkins: “Started by GitHub push”, 5 to 10 s after the push; build #8 took 18 s", { x: 0.5, y: 1.15 + h1, w: 4.4, h: 0.55, fontSize: 14 });
-  const h2 = pic(s, "585-actions-run16-main-1.0.12-bd-2026-12-07.png", 5.1, 1.1, 4.4, 1917, 876, "GitHub Actions run 16, version 1.0.12");
-  T(s, "GitHub Actions: the same commit, version 1.0.12, run #16 took 1 min 52 s", { x: 5.1, y: 1.15 + h2, w: 4.4, h: 0.55, fontSize: 14 });
+  const h1 = picAt(s, path.join(__dirname, "deck-crops", "584-crop.png"), 0.5, 1.1, 4.4, 490, 163, "Jenkins build 8, version 1.0.12: started by GitHub push, took 18 s (cropped from evidence 584)");
+  T(s, "Jenkins (evidence 584): “Started by GitHub push”, 5 to 10 s after the push; build #8 took 18 s", { x: 0.5, y: 1.2 + h1, w: 4.4, h: 0.8, fontSize: 14 });
+  const h2 = picAt(s, path.join(__dirname, "deck-crops", "585-crop.png"), 5.6, 1.1, 3.4, 338, 138, "GitHub Actions run 16: triggered via push of 101cd06, Success, 1m 52s (cropped from evidence 585)");
+  T(s, "GitHub Actions (evidence 585): the same commit 101cd06, version 1.0.12; run #16: “Success, 1m 52s”", { x: 5.1, y: 1.2 + 1.45, w: 4.4, h: 0.8, fontSize: 14 });
   card(s, 0.5, 4.15, 9.0, 0.85);
   T(s, [{ text: "Automatic: ", options: { bold: true } }, { text: "GitHub sends a signed webhook (push events only).   " }, { text: "Manual path: ", options: { bold: true } }, { text: "Build Now in Jenkins, Run workflow in Actions." }], { x: 0.7, y: 4.2, w: 8.6, h: 0.75, valign: "middle" });
   s.addNotes("5:00 to 6:00, BD and SD. Show both tools starting from the same push. If Jenkins did not start, press Build Now (same pipeline) and show the webhook's last green delivery (evidence 574); if Actions did not start, Run workflow.");
@@ -117,15 +118,16 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   s.addText("Step 6: a versioned artifact", { placeholder: "title" });
   const hd = (t) => ({ text: t, options: { bold: true, color: COL.white, fill: { color: COL.blue } } });
   const rows = [[hd("Version"), hd("Commit"), hd("Jenkins build"), hd("Actions run")],
-    ["1.0.7", "9beac87", "#1 to #3", "#8"], ["1.0.8", "7a84e3f", "#4 and #5", "#9"], ["1.0.9", "2e40906", "#6", "#11"], ["1.0.10", "1e7ac6d", "#7", "#13"], ["1.0.12", "101cd06", "#8 to #10", "#16"]];
+    ["1.0.7", "9beac87", "#1 to #3", "#8"], ["1.0.8", "7a84e3f", "#4 and #5", "#9"], ["1.0.9", "2e40906", "#6", "#11"], ["1.0.10", "1e7ac6d", "#7", "#13"], ["1.0.12*", "101cd06", "#8 to #10", "#16"], ["1.0.13", "1431038", "#11", "#18"]];
   s.addTable(rows, { x: 0.5, y: 1.1, w: 4.9, colW: [1.0, 1.2, 1.4, 1.3], fontFace: "Calibri", fontSize: 14, color: COL.ink, border: { type: "solid", color: "C9D3D8", pt: 0.75 }, rowH: 0.36, valign: "middle" });
-  T(s, "Every commit on main gets a new number, and both tools agree on it.", { x: 0.5, y: 3.4, w: 4.9, h: 0.6, fontSize: 14, italic: true });
+  T(s, "Every commit on main gets a new number, and both tools agree on it.", { x: 0.5, y: 3.75, w: 4.9, h: 0.5, fontSize: 14, italic: true });
+  T(s, "* No 1.0.11: pull request #5 added two commits (11 and 12) in one push, and both tools build the newest commit of a push.", { x: 0.5, y: 4.3, w: 4.9, h: 0.7, fontSize: 12, color: COL.muted });
   card(s, 5.7, 1.1, 3.8, 1.75);
   T(s, "major.minor.changelist", { x: 5.85, y: 1.18, w: 3.5, h: 0.4, fontFace: "Courier New", fontSize: 15, bold: true, color: COL.blue });
   T(s, "major.minor is the file VERSION (1.0); the changelist is the number of commits in the history.", { x: 5.85, y: 1.6, w: 3.5, h: 1.2 });
   card(s, 5.7, 3.05, 3.8, 1.95);
-  T(s, "twintrack-1.0.12.zip", { x: 5.85, y: 3.13, w: 3.5, h: 0.4, fontFace: "Courier New", fontSize: 15, bold: true, color: COL.blue });
-  T(s, "Source, PDF, diagrams, test report and SHA256SUMS; the image twintrack:1.0.12, whose health check must report 1.0.12.", { x: 5.85, y: 3.55, w: 3.5, h: 1.4 });
+  T(s, "twintrack-1.0.13.zip", { x: 5.85, y: 3.13, w: 3.5, h: 0.4, fontFace: "Courier New", fontSize: 15, bold: true, color: COL.blue });
+  T(s, "Source, PDF, diagrams, test report and SHA256SUMS; the image twintrack:1.0.13, whose health check must report 1.0.13.", { x: 5.85, y: 3.55, w: 3.5, h: 1.4 });
   s.addNotes("9:30 on, SD. Show the version in the run summary and in the Jenkins build name, then the ZIP and the image tag. The demo push becomes version 1.0.(commit count + 1): check git rev-list --count HEAD before the demo. Rebase and merge keeps main linear, so the count is the same in both tools; a merge commit would add one, a squash would lower it.");
 }
 
@@ -139,28 +141,10 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
   stat(s, 6.85, 2.05, 2.7, "5 MB/s", "disk writes at the peak");
   stat(s, 6.85, 3.1, 2.7, "19 kB/s", "network out (12 kB/s in)");
   stat(s, 6.85, 4.15, 2.7, "5 s", "Prometheus scrape interval");
-  s.addNotes("9:30 to 11:30, BD, live. Open Grafana (dashboard TwinTrack build load), set Last 5 minutes and refresh 5 s, press Build Now once or twice and point at the CPU, disk and network peaks. The scrape interval was cut from 30 s to 5 s because a build takes only 17 to 26 s. If the peak is small, press Build Now again. Optional: docker stats beside it. Fallback: evidence 578 and 602.");
+  s.addNotes("9:30 to 11:30, BD, live. Open Grafana (dashboard TwinTrack build load), set Last 5 minutes and refresh 5 s, press Build Now once or twice and point at the CPU, disk and network peaks. Say aloud: this panel shows Jenkins' server only; GitHub Actions runs on GitHub's machines, so its load is not here. The scrape interval was cut from 30 s to 5 s because a build takes only about 19 s (median of builds #4 to #10). If the peak is small, press Build Now again. Optional: docker stats beside it. Fallback: evidence 578 and 602.");
 }
 
-// 8. Configuration files
-{
-  const s = pres.addSlide({ masterName: "CONTENT" });
-  s.addText("Step 8: the configuration files", { placeholder: "title" });
-  const f = (t) => ({ text: t, options: { fontFace: "Courier New", fontSize: 13, color: COL.blue, bold: true } });
-  const rows = [
-    [f(".github/workflows/pipeline.yml"), "GitHub Actions: one job, eight steps, read-only token"],
-    [f("Jenkinsfile"), "Jenkins: the same stages, agent label build, webhook trigger"],
-    [f("Dockerfile"), "The service image, with a health check"],
-    [f("scripts/*.sh, run_tests.py"), "The real work: version, tests, diagrams, package"],
-    [f("deploy/docker-compose.yml"), "The six services on the server"],
-    [f("deploy/Caddyfile"), "HTTPS; team-only access; the public webhook path"],
-    [f("deploy/prometheus/prometheus.yml"), "Scrapes the server every 5 s"],
-    [f("deploy/grafana/provisioning/"), "The data source and the dashboard, from files"]];
-  s.addTable(rows, { x: 0.5, y: 1.1, w: 9.0, colW: [3.8, 5.2], fontFace: "Calibri", fontSize: 14, color: COL.ink, rowH: 0.47, valign: "middle", fill: { color: COL.white }, border: { type: "solid", color: "D5DEE2", pt: 0.75 } });
-  s.addNotes("13:00 to 15:30, BD and SD, live. Open each file in the repository and say one sentence. If time is short, show only the first three and say where the rest are listed (deploy/README.md and section 11 of the manual chapter). The two pipeline files define the stages, the scripts do the work, the deploy files build the server that Jenkins and the load view run on.");
-}
-
-// 9 and 10. SWOT grids
+// 8 and 9. SWOT grids
 const swot = (title, q, notes) => {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText(title, { placeholder: "title" });
@@ -177,13 +161,31 @@ swot("Step 7: SWOT of GitHub Actions", [
   ["1 min 6 s to 1 min 56 s per run (3 min 23 s on a slow day)", "About 82 s of a run installs tools", "Its load is not visible in our Grafana"],
   ["A prepared image or a cache could cut the installs", "8-minute step timeout on the installs (added, PR #4)"],
   ["A package mirror hung: 18 min 35 s, then cancelled at the 20-min limit", "GitHub once took 9 min 24 s to start a run"]],
-  "15:30 to 16:15, SD. One strength, one weakness, one threat, each with its number (evidence 506, 507, 509, 510, 511). Full chart: the manual, Modified SWOT: GitHub Actions.");
+  "13:00 to 13:45, SD. One strength, one weakness, one threat, each with its number (evidence 506, 507, 509, 510, 511). Full chart: the manual, Modified SWOT: GitHub Actions.");
 swot("Step 7: SWOT of Jenkins", [
-  ["Builds take 17 to 26 s: the tools are in the agent image", "Starts 9 to 10 s after the push", "The build's load is visible in Grafana"],
+  ["Builds take about 19 s (median of #4 to #10; 17 to 50 s): the tools are in the agent image", "Starts 5 to 10 s after the push", "The build's load is visible in Grafana"],
   ["Setup took 4 h 01 min", "Nine problems met and fixed by us", "142 lines of Jenkinsfile plus 415 of server files"],
   ["Build pull requests too (multibranch)", "Throw-away agents, alerts in Grafana (not tried)"],
-  ["Exposed to the internet from the first minute", "Grafana ran on its default password for 3 days (found, fixed)", "Updates and the Docker socket are our risk"]],
-  "16:15 to 17:00, BD. Strength: 17 to 26 s and the load view. Weakness: 4 h 01 min setup and the nine problems (evidence 559, manual section 12). Threat: Grafana's default password for three days because the mounted secret file was unreadable to it; the address rule in Caddy contained it and Grafana's log showed no login from any other address (evidence 576). Full chart: the manual, Modified SWOT: Jenkins.");
+  ["Exposed to the internet from the first minute", "Grafana ran on its default password for about 2 days, Dec 1 to 3 (found, fixed)", "Updates and the Docker socket are our risk"]],
+  "13:45 to 14:30, BD. Strength: builds of about 19 s (median of #4 to #10; #5 took 50 s, the first three 41 s to 1 min 19 s, evidence 603) and the load view. Weakness: 4 h 01 min setup and the nine problems (evidence 559, manual section 12). Threat: Grafana's default password for about 2 days (Dec 1 to Dec 3) because the mounted secret file was unreadable to it; the address rule in Caddy contained it and Grafana's log showed no login from any other address (evidence 576). Full chart: the manual, Modified SWOT: Jenkins.");
+
+// 10. Configuration files (after the SWOT slides, step 8 after step 7)
+{
+  const s = pres.addSlide({ masterName: "CONTENT" });
+  s.addText("Step 8: the configuration files", { placeholder: "title" });
+  const f = (t) => ({ text: t, options: { fontFace: "Courier New", fontSize: 13, color: COL.blue, bold: true } });
+  const rows = [
+    [f(".github/workflows/pipeline.yml"), "GitHub Actions: one job, eight steps, read-only token"],
+    [f("Jenkinsfile"), "Jenkins: the same stages, agent label build, webhook trigger"],
+    [f("Dockerfile"), "The service image, with a health check"],
+    [f("scripts/*.sh, run_tests.py"), "The real work: version, tests, diagrams, package"],
+    [f("deploy/docker-compose.yml"), "The six services on the server"],
+    [f("deploy/Caddyfile"), "HTTPS; team-only access; the public webhook path"],
+    [f("deploy/prometheus/prometheus.yml"), "Scrapes the server every 5 s"],
+    [f("deploy/grafana/provisioning/"), "The data source and the dashboard, from files"]];
+  s.addTable(rows, { x: 0.5, y: 1.1, w: 9.0, colW: [3.8, 5.2], fontFace: "Calibri", fontSize: 14, color: COL.ink, rowH: 0.47, valign: "middle", fill: { color: COL.white }, border: { type: "solid", color: "D5DEE2", pt: 0.75 } });
+  s.addNotes("14:30 to 17:00, BD and SD, live. Open each file in the repository and say one sentence. If time is short, show only the first three and say where the rest are listed (deploy/README.md and section 11 of the manual chapter). The two pipeline files define the stages, the scripts do the work, the deploy files build the server that Jenkins and the load view run on.");
+}
 
 // 11. Comparison
 {
@@ -193,11 +195,11 @@ swot("Step 7: SWOT of Jenkins", [
   const b = (t) => ({ text: t, options: { bold: true } });
   const rows = [[hd("Measure"), hd("GitHub Actions"), hd("Jenkins")],
     [b("Setup"), "none", "4 h 01 min"],
-    [b("Start after a push"), "seconds; once 9 min 24 s", "9 to 10 s"],
-    [b("Run time"), "1 min 6 s to 1 min 56 s", "17 to 26 s"],
+    [b("Start after a push"), "a few seconds to 2 min 51 s; once 9 min 24 s", "5 to 10 s"],
+    [b("Run time"), "1 min 6 s to 1 min 56 s", "median 19 s (17 to 50 s, builds #4 to #10)"],
     [b("Cost"), "billed $0 (public repository)", "about $1.20 a day, paid by credits"],
     [b("Upkeep"), "GitHub's job", "ours: nine problems fixed"],
-    [b("Result"), "1.0.7 to 1.0.12, 16 tests", "the same versions, the same tests"]];
+    [b("Result"), "1.0.7 to 1.0.13, 16 tests", "the same versions, the same tests"]];
   s.addTable(rows, { x: 0.5, y: 1.05, w: 9.0, colW: [2.2, 3.4, 3.4], fontFace: "Calibri", fontSize: 14, color: COL.ink, rowH: 0.42, valign: "middle", border: { type: "solid", color: "D5DEE2", pt: 0.75 } });
   T(s, "Jenkins is faster per build because its agent image already holds the tools: a design choice, not a property of the tool.", { x: 0.5, y: 4.25, w: 9.0, h: 0.6, fontSize: 14, italic: true, color: COL.blue });
   s.addNotes("17:00 to 17:30, both. The comparison table of the manual chapter. Message: Actions needs no setup or upkeep and costs nothing at our size; Jenkins needs a server but is faster and shows the load; one set of scripts made the second tool cheap to add.");
@@ -222,7 +224,7 @@ swot("Step 7: SWOT of Jenkins", [
   const rows = [
     ["A package mirror hung for 18 min 35 s", "An 8-minute timeout on the install steps; output kept in the log"],
     ["The Network panel read the container's interface, not the server's", "Node Exporter on the host network; the panel now moves with a build"],
-    ["Grafana ran on its default password for 3 days", "Unreadable secret file fixed; password reset; no outside login in the log"],
+    ["Grafana ran on its default password for about 2 days (Dec 1 to 3)", "Unreadable secret file fixed; password reset; no outside login in the log"],
     ["The agent's secret showed in a process listing", "New node and secret; the old node deleted"]];
   rows.forEach(([p, f], i) => {
     const y = 1.05 + i * 1.0;
