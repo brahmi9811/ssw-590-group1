@@ -105,10 +105,11 @@ const stat = (s, x, y, w, num, label, color) => { T(s, num, { x, y, w, h: 0.55, 
 {
   const s = pres.addSlide({ masterName: "CONTENT" });
   s.addText("Steps 4 and 5: the stages and the tests", { placeholder: "title" });
-  pic(s, "563-jenkins-build1-stages-graph-bd-2026-11-30.png", 0.5, 1.05, 3.85, 865, 907, "Jenkins stage graph of build 1");
-  T(s, "16 of 16", { x: 4.8, y: 1.05, w: 4.7, h: 0.75, fontFace: "Cambria", fontSize: 44, bold: true, color: COL.teal });
-  T(s, "tests passed in every run on main, in both tools", { x: 4.8, y: 1.8, w: 4.7, h: 0.4, fontSize: 16 });
-  T(s, bullets(["Jenkins: one box per stage, live", "Actions: the step list and a test table on the run page", "Compile LaTeX, Build and Package are visible stages", "A failing test stops the run: no Package step (branch sd/t4-failing-test)"]), { x: 4.8, y: 2.4, w: 4.7, h: 2.6, fontSize: 14 });
+  const hs = pic(s, "521-jenkins-build11-stages-build-agent-2-1.0.13-sd-2026-12-12.png", 0.5, 1.05, 4.1, 778, 530, "Jenkins build 11, version 1.0.13: all eight stages passed on build-agent-2");
+  T(s, "Jenkins build #11 (1.0.13): eight stages on build-agent-2, 19 s (evidence 521)", { x: 0.5, y: 1.1 + hs, w: 4.1, h: 0.5, fontSize: 12, color: COL.muted });
+  T(s, "16 of 16", { x: 4.9, y: 1.05, w: 4.6, h: 0.75, fontFace: "Cambria", fontSize: 44, bold: true, color: COL.teal });
+  T(s, "tests passed in every run on main, in both tools", { x: 4.9, y: 1.8, w: 4.6, h: 0.4, fontSize: 16 });
+  T(s, bullets(["Jenkins: one box per stage, live", "Actions: the step list and a test table on the run page", "Compile LaTeX, Build and Package are visible stages", "A failing test stops the run: no Package step (branch sd/t4-failing-test)"]), { x: 4.9, y: 2.4, w: 4.6, h: 2.6, fontSize: 14 });
   s.addNotes("6:00 to 9:30, BD for Jenkins, SD for Actions. Walk the stages: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive. Point at the test line (PASS, 17 run after the demo change) and the version in the build name. If Actions is slow (minutes on a busy day, or a hung package mirror), finish on Jenkins, show Actions run 16 as the same result, and return to the live run in Q/A. Failing case for Q/A: branch sd/t4-failing-test (Actions run 7): Test = FAIL, later stages skipped.");
 }
 
