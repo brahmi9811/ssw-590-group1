@@ -45,8 +45,8 @@ Speaker letters are a proposal: **SD** = issue, commit, tests, versioning, Actio
 - [ ] **Webhook:** GitHub, Settings, Webhooks: the last delivery is green.
 - [ ] **Repository:** local clone up to date (`git pull`), clean; `git rev-list --count HEAD` noted: the demo push becomes version `1.0.(count+1)`.
 - [ ] **The demo issue** exists and is open; the comment and the commit message are in a text file ready to paste.
-- [ ] **Credits and cost:** Billing, Credits, estimated remaining is positive (about $41 expected on Dec 16 if both servers run until then).
-- [ ] **Assignments server** answers (the manual is built there until the report is submitted).
+- [ ] **Credits and cost:** Billing, Credits, estimated remaining is positive (the assignments server was torn down on Dec 12-13, so only the project server runs; stop it after the demo).
+- [ ] **The manual PDF** for the last tab: the CI build #26 is in `E:\g1-backup\it-manual-pdf` (the Gitea server no longer exists; the final PDF is built locally).
 - [ ] **Screens:** browser zoom set so the dashboard fits; notifications off; tabs in order: issue, repo, Actions, Jenkins job, Grafana, manual PDF.
 - [ ] **The ZIP download:** the artifact of the latest successful Actions run is downloaded and open in a file-manager tab (SD), for the reverse-documentation step.
 - [ ] **A backup:** screenshots of every step (the evidence folder) on a USB stick or in a folder that opens offline.
