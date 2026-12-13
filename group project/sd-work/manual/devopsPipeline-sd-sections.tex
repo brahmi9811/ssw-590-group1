@@ -1,4 +1,4 @@
-% Chapter "Configuring and Running the DevOps Pipeline" -- SD's sections (first draft, November 30, 2026).
+% Chapter "Configuring and Running the DevOps Pipeline" -- SD's sections (first draft November 30; final before the demo December 12, 2026).
 % Sections 2, 3, 4, 6, 7 and 9 of report/OUTLINE.md, plus SD's GitHub Actions part of section 5.
 % BD assembles the chapter (head, sections 1, 5 Jenkins, 8, 10 to 13) around these regions.
 % Evidence files (SD 500-549) are in "group project/evidence/" and are copied to the manual's evidence/ folder with the same names.
@@ -8,13 +8,15 @@
 % ===== SD region: section 2, issue tracking (a) =====
 \section{Issue tracking (a)}\label{Section:pipelineIssues}
 \index{GitHub Issues}\index{issue tracking}
-\textbf{Owner:} SD. \textbf{Status:} the demo issue is drafted and is created on GitHub a few days before the demo, so that it is an existing issue on December~14 \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} the demo issue~\#7 and the rehearsal issue~\#6 were opened on GitHub on December~7, 2026, a week before the demo, so both are existing issues (\FigRef{515}, \FigRef{514}) \StatusPass; the comment, the push and the closing of~\#7 happen live on December~14 \StatusPending.
 
 \paragraph{Tool.} The project's issues live in GitHub Issues of the public repository \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}, next to the code they describe, so a commit message can close an issue with \texttt{closes \#<n>} and the issue page lists the commit.
 The earlier assignments track infrastructure work in Gitea issues (\ChapterRef{Gitea}); the project uses GitHub because the demo repository and both pipelines start from GitHub (decision D2).
 
 \paragraph{The demo issue.} Title: \emph{The task summary should show how many high-priority tasks are still open}. Body: the \texttt{/tasks} summary counts tasks by status only, and the team wants to see at a glance how many \texttt{HIGH} tasks are not done yet.
-Acceptance: \texttt{/tasks} returns \texttt{summary.open\_high}, a unit test covers it, and the architecture document mentions it. Issue number and link: \StatusPending.
+Acceptance: \texttt{/tasks} returns \texttt{summary.open\_high}, a unit test covers it, and the architecture document mentions it. The issue is \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/7}{issue~\#7}, opened by SD (\FigRef{515}).
+
+\paragraph{The rehearsal issue.} The full sequence was rehearsed on the real servers with a second, smaller issue, \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/6}{issue~\#6} (\FigRef{514}): \emph{A done task's reopen rule has no unit test}. Its change is one test in \texttt{tests/test\_models.py} (a done task can be reopened to \emph{todo} but not moved to \emph{in progress}, and the reopen is recorded in its history) and one sentence in \texttt{docs/architecture.tex}, with the commit \texttt{Test the reopen rule of a done task (closes \#6)}. It adds the 17th test, so the demo change adds the 18th; the rehearsal push \StatusPending.
 
 \paragraph{The comment posted live (demo step 1).} ``Starting this now: I'm adding \texttt{open\_high} (HIGH tasks not done) to \texttt{TaskBoard.summary()} and the API, a unit test for it, and one line in the architecture document. The pipeline will build, test and package it as the next version.''
 Evidence of the posted comment with its time: \StatusPending.
@@ -32,7 +34,7 @@ While they were open, \texttt{main} required one approving review and the GitHub
 The branch \texttt{sd/t4-failing-test} is never merged (Section~\ref{Section:pipelineTesting}).
 
 \paragraph{The demo commit (demo step 2).} The change touches three files: one line in \texttt{TaskBoard.summary()} (\texttt{src/twintrack/board.py}), one test in \texttt{tests/test\_board.py} and one sentence under ``Workflow rules'' in \texttt{docs/architecture.tex}.
-Commit message: \texttt{Show open high-priority tasks in the summary (closes \#<issue>)}. The commit, its push and the closed issue: \StatusPending.
+Commit message: \texttt{Show open high-priority tasks in the summary (closes \#7)}. The commit, its push and the closed issue: \StatusPending.
 
 % ===== SD region: section 4, forward documentation (c) =====
 \section{Architecture forward documentation (c)}\label{Section:pipelineForwardDoc}
@@ -66,7 +68,7 @@ Its steps carry the Jenkins stage names in the same order: Checkout, Version, Bu
 \item \textbf{Visibility:} the Version step writes the version and the commit to the run page, and \emph{Test report} (which runs even when Test fails) adds a table with one row per test.
 \item \textbf{Output:} the ZIP is uploaded as the run's artifact \texttt{twintrack-<version>} and kept 30~days.
 \end{itemize}
-\paragraph{Measured.} The first eight runs (November~30, 2026) are listed in \ListRef{507}: the six complete runs took 98 to 116~s (mean 105.5~s), the deliberate failure stopped after 12~s, and the billable time of every run is zero, because GitHub-hosted runners are free for public repositories.
+\paragraph{Measured.} The first eight runs (November~30, 2026) are listed in \ListRef{507}: the six complete runs took 98 to 116~s (mean 105.5~s), the deliberate failure stopped after 12~s, and the billable time of every run is zero, because GitHub-hosted runners are free for public repositories. The later complete runs \#11 to \#16 took 66 to 112~s (\ListRef{604}); the re-run of run~\#10 took 203~s after its first attempt hung (\ListRef{509}).
 In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and TeX Live on a fresh runner; Build, Test, Package and Archive together took about 14~s (\ListRef{506}). The workflow has 103 lines (85 without comments and blank lines; 101 and 83 before pull request~\#4), the Jenkinsfile 142 (118); both call the same four scripts.
 
 % ===== SD region: section 6, testing (e) =====
@@ -74,7 +76,7 @@ In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and T
 \index{unit test}\index{unittest}\index{JUnit report}
 \textbf{Owner:} SD. \textbf{Status:} 16 tests pass on \texttt{main}; the failing branch fails the Test stage and stops the pipeline (\ListRef{501}, \ListRef{502}) \StatusPass.
 
-\paragraph{Tests.} Sixteen \texttt{unittest} tests in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
+\paragraph{Tests.} Sixteen \texttt{unittest} tests (up to version 1.0.13; the rehearsal of issue~\#6 adds a 17th and the demo of issue~\#7 an 18th, Section~\ref{Section:pipelineIssues}) in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
 The runner \texttt{scripts/run\_tests.py} prints each test, a final line \texttt{TEST RESULT: PASS} or \texttt{FAIL} with the counts, writes a JUnit XML report to \texttt{build/test-results.xml} and exits with status~1 on any failure, which fails the stage in both tools.
 Jenkins shows the report with its \texttt{junit} step; GitHub Actions turns it into the table on the run page.
 
@@ -131,7 +133,7 @@ Nobody draws or updates these figures: a change to the code changes them in the 
 % ===== SD region: section 10, SWOT of GitHub Actions (BD writes the Jenkins chart and the comparison) =====
 \subsection{Modified SWOT: GitHub Actions}\label{Section:pipelineSwotActions}
 \index{SWOT}\index{GitHub Actions}
-\textbf{Owner:} SD (draft, December~1, 2026). \textbf{Status:} measured on the first eight runs (\ListRef{506}, \ListRef{507}); the demo push and the cross-tool timing \StatusPending.
+\textbf{Owner:} SD (December~1, revised December~12, 2026). \textbf{Status:} measured on runs \#1 to \#16, with the start delays of \ListRef{604} (\ListRef{506}, \ListRef{507}, \ListRef{509}) \StatusPass; the demo push \StatusPending.
 
 The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the Assignment~1 proposal) with what was measured. As in the proposal, each quadrant is seen from a two-person team, and the last row gives the evidence behind it. A claim that was not tested here is marked as such and not counted.
 {\small
@@ -183,7 +185,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \end{tabularx}
 }
 
-% ===== SD region: evidence listings (500-513) =====
+% ===== SD region: evidence listings (500-515) =====
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
 \caption{GitHub Actions runs \#1 and \#3 on pull request \#1: the merge-commit version and its fix (copied from the run pages, November~30, 2026).}
@@ -255,3 +257,15 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \caption{Pull request~\#4 and its run~\#12: an 8-minute timeout and visible output on both package-install steps, compared with the hung install of run~\#10.}
 \label{Listing:E513}
 \end{longlisting}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/514-github-issue6-rehearsal-reopen-rule-sd-2026-12-07.png}
+\caption{Issue~\#6, opened by SD on December~7, 2026 for the rehearsal: a done task's reopen rule has no unit test.}
+\label{Fig:E514}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/515-github-issue7-demo-open-high-sd-2026-12-07.png}
+\caption{Issue~\#7, opened by SD on December~7, 2026 for the live demo: the task summary should show how many high-priority tasks are still open.}
+\label{Fig:E515}
+\end{figure}
