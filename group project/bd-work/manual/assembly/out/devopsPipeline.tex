@@ -341,7 +341,7 @@ The two SWOT charts (Tables~\ref{Table:PipelineSwotActions} and~\ref{Table:Pipel
 \textbf{Measure} & \textbf{GitHub Actions} & \textbf{Jenkins}\\ \midrule
 \endhead
 Setup & None: the workflow ran at its first push (\ListRef{500}). & 4~h~00~min~54~s from the instance to a connected agent, then the webhook (\ListRef{559}, \FigRef{567}, \FigRef{569}).\\
-Start after a push & GitHub created the run 4~s to 2~min~51~s after a push, and once 9~min~24~s after a pull request was opened; no run waited for a runner (3~s at most) (\ListRef{604}, \ListRef{509}). & 9 to 10~s after the push (\ListRef{571}, \ListRef{581}).\\
+Start after a push & GitHub created the run a few seconds to 2~min~51~s after a push, and once 9~min~24~s after a pull request was opened; no run waited for a runner (3~s at most) (\ListRef{604}, \ListRef{509}). & 9 to 10~s after the push (\ListRef{571}, \ListRef{581}).\\
 Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers, 3~min~23~s on a slow-mirror day (the re-run of run~\#10); one attempt was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#10 (build \#5 took 50~s); the first build 79~s (\FigRef{603}).\\
 Why & Each run installs Graphviz, Pylint and TeX Live on a fresh runner, about 82 of 104~s in run \#8 (\ListRef{506}). & The agent image already holds the tools, so no stage installs anything but Pylint in a virtual environment.\\
 Cost & 14 Linux minutes used, \$0.08 at list price, billed \$0 (public repository) (\FigRef{558}). & The project server's t3.medium cost \$5.41 for 130 hours, about \$1.20 a day with its disk and address; covered by AWS credits (\FigRef{594}, \FigRef{596}).\\
@@ -380,10 +380,10 @@ Every file below is in the public repository
 \texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
 \texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network, so its port 9100 is open on the host but the security group blocks it.\\
 \texttt{deploy/Caddyfile} & HTTPS for both names; team addresses only, except the login pages and \texttt{/github-webhook/}.\\
-\texttt{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
+\path{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
 \texttt{deploy/agent/Dockerfile} & The build agent image (Python, Graphviz, TeX Live, Docker CLI).\\
 \path{deploy/prometheus/prometheus.yml} & Two scrape jobs every 5~s (decision D9).\\
-\texttt{deploy/grafana/provisioning/} & The data source and the dashboard \emph{TwinTrack build load}.\\
+\path{deploy/grafana/provisioning/} & The data source and the dashboard \emph{TwinTrack build load}.\\
 \texttt{deploy/.env.example} & Pinned versions, agent name, host names; the real \texttt{.env} and \texttt{secrets/} exist only on the server.\\
 \texttt{deploy/server/*.sh}, \texttt{deploy/aws/*.ps1} & Installing Compose and buildx with checked checksums; entering secrets at silent prompts; creating the instance; copying the folder to it.\\
 \bottomrule

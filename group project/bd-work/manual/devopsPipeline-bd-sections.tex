@@ -76,10 +76,10 @@ Every file below is in the public repository
 \texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
 \texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network, so its port 9100 is open on the host but the security group blocks it.\\
 \texttt{deploy/Caddyfile} & HTTPS for both names; team addresses only, except the login pages and \texttt{/github-webhook/}.\\
-\texttt{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
+\path{deploy/jenkins/Dockerfile}, \texttt{plugins.txt} & Jenkins 2.580.2 with the seven pinned plugins.\\
 \texttt{deploy/agent/Dockerfile} & The build agent image (Python, Graphviz, TeX Live, Docker CLI).\\
 \path{deploy/prometheus/prometheus.yml} & Two scrape jobs every 5~s (decision D9).\\
-\texttt{deploy/grafana/provisioning/} & The data source and the dashboard \emph{TwinTrack build load}.\\
+\path{deploy/grafana/provisioning/} & The data source and the dashboard \emph{TwinTrack build load}.\\
 \texttt{deploy/.env.example} & Pinned versions, agent name, host names; the real \texttt{.env} and \texttt{secrets/} exist only on the server.\\
 \texttt{deploy/server/*.sh}, \texttt{deploy/aws/*.ps1} & Installing Compose and buildx with checked checksums; entering secrets at silent prompts; creating the instance; copying the folder to it.\\
 \bottomrule
