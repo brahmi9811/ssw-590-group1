@@ -128,3 +128,18 @@ Close the deck. **→ BD shares the browser.**
 | **What happens when a test fails?** | "The Test stage fails and the later stages, including Package, don't run. Our branch `sd/t4-failing-test` shows that." |
 | **Is the webhook safe?** | "GitHub signs each delivery with a shared secret, and Jenkins rejects anything not signed with it." |
 | **What does it cost?** | "Our server is about $1.20 a day, covered by AWS credits. GitHub Actions is free for a public repository." |
+
+---
+
+## If time permits: architecture diagrams (deck, slide 12) · SD · about 1 minute
+**Pointing at the slide:**
+> "These two diagrams were not drawn by hand. In every pipeline run, a tool called pyreverse reads our Python source code and Graphviz draws the diagrams, so they always match the code of that version."
+
+**Pointing at the class diagram (left):**
+> "This is the class diagram. **Task** is the core: it has a title, a priority, a status, an assignee and a history, and its `move_to` method enforces the workflow rules. **Priority** and **Status** are the enums it uses. **Member** is a person a task is assigned to. **TaskBoard** manages the tasks: it adds, assigns and moves them, and its `summary` method is the one we changed today for issue #7. **JsonStore** saves and loads the board, and **TransitionError** is raised when a move breaks a rule."
+
+**Pointing at the package diagram (right):**
+> "This is the package diagram: how the modules depend on each other. Everything depends on **models**, the domain objects. **board** builds on models. **api**, the HTTP interface, and **store**, saving to a file, both build on board. So the dependencies point one way, with no cycles."
+
+**To close:**
+> "This slide is from an earlier build. The diagrams in today's ZIP were drawn from today's commit, and they're also inside the architecture PDF."
