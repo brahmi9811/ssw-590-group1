@@ -11,7 +11,7 @@ Today's numbers: the push makes version **1.0.14**, with **17 tests**.
 
 **SD, terminal, already open in the folder:**
 ```bash
-cd ~/Downloads/g1-devops-pipeline
+cd ~/Documents/"SSW Final Project"/twintrack-code
 ```
 The #7 change is already in this folder; it is not committed yet.
 
