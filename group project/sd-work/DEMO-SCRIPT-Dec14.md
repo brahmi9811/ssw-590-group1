@@ -18,7 +18,7 @@ git checkout main && git pull --rebase
 git status -s
 git rev-list --count HEAD
 ```
-`git status -s` must print nothing, and the count must be 13.
+The count must be 13. `git status -s` must list exactly the four changed files of #7: `board.py`, `test_board.py`, `test_api.py` and `architecture.tex`.
 
 **SD, browser tabs, in this order:**
 1. Issue #7: https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/7 (signed in as sakd0507)
@@ -59,9 +59,8 @@ git rev-list --count HEAD
   > "The comment is posted with its time. Now the change."
 
 ### 3:00–5:00 · Step 2: version control · SD · [LIVE] terminal
-The change is prepared and tested in a patch. Apply it so the audience sees a real diff, commit and push.
+The change is **already applied** in SD's clone (uncommitted, 17 tests pass; applied Dec 14 from `demo-issue7.patch`). Don't run `git apply` again. Show the diff, then commit and push.
 ```bash
-git apply "$HOME/Downloads/ssw-590-group1/group project/sd-work/demo-issue7.patch"
 git diff --stat
 git diff src/twintrack/board.py
 ```
