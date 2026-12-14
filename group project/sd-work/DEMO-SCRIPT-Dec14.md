@@ -43,15 +43,7 @@ Starting this now: I'm adding open_high (HIGH tasks not done) to TaskBoard.summa
 > "The comment is posted with its time."
 
 ## 3. Version control (2:30–4:30) · SD · terminal
-```bash
-git diff --stat
-```
-> "The change touches four files: the board code, two test files and the architecture document."
 
-```bash
-git diff src/twintrack/board.py
-```
-> "The feature is these two lines: count the high-priority tasks that are not done, and add that number to the summary."
 
 ```bash
 git commit -am "Show open high-priority tasks in the summary (closes #7)"
@@ -96,11 +88,7 @@ Tab: issue #7, refresh.
 > "And the issue closed itself from the commit."
 
 ## 7. Reverse documentation (10:00–11:30) · SD · Finder
-Open Downloads, then the ZIP, then `diagrams/classes_twintrack.png`.
-> "These diagrams are generated from the source code in every run by pyreverse and Graphviz. Nobody draws them."
 
-Open the architecture PDF from the ZIP.
-> "The architecture document is compiled from LaTeX in the pipeline. The title page shows version 1.0.14, and here is the new sentence about open_high."
 
 **→ BD shares.**
 
