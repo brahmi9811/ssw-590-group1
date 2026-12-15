@@ -1,0 +1,24 @@
+Demo run, December 14, 2026 (New York time, EST = UTC-5). Read by BD's assistant from the GitHub REST API
+(public repo brahmi9811/ssw590-g1-devops-pipeline) and from the Jenkins build pages (evidence 613 to 615).
+
+Issue #7 comment (sakd0507)          2026-12-15T00:07:47Z = Dec 14, 7:07:47 PM   (API: issues/7/comments)
+Commit 04dbd3b created               2026-12-15T00:09:35Z = Dec 14, 7:09:35 PM   (API: commits/04dbd3b, author = committer)
+Issue #7 closed by the push          2026-12-15T00:09:43Z = Dec 14, 7:09:43 PM   (API: issues/7/events, event closed, commit_id 04dbd3b; the issue's closed_at field says 00:09:42Z, one second earlier)
+Actions run #19 created and started  2026-12-15T00:09:44Z = Dec 14, 7:09:44 PM   (API: actions/runs, event push, head_sha 04dbd3b)
+Jenkins build #12 started            Dec 14, 7:09:48 PM  (build page, 614: "Started by GitHub push by sakd0507", took 19 sec)
+Actions run #19 finished             2026-12-15T00:10:53Z = Dec 14, 7:10:53 PM   (conclusion success, 1 min 9 s; 613)
+Jenkins build #13 started            Dec 14, 7:13:20 PM  (build page, 615: "Started by user Brahmi Dalvi" = Build Now, took 17 sec, "No changes")
+
+Start delays counted from the push (the closed event of issue #7 at 7:09:43 PM, as in evidence 519):
+  GitHub Actions run #19 : 1 s
+  Jenkins build #12      : about 5 s (webhook, no click)
+
+Counts: commit count on main 14 (version 1.0.14), 17 tests (PASS, 17 run, 0 failed, 0 errors in both tools).
+Previous run for comparison: Actions run #18 and Jenkins build #11 on 1431038 (version 1.0.13, 16 tests), evidence 611, 612.
+Artifact: twintrack-1.0.14.zip, 276.03 KiB (Jenkins #12), 276.07 KiB (Jenkins #13, same commit).
+
+Commit 04dbd3b, "Show open high-priority tasks in the summary (closes #7)" (API: commits/04dbd3b): 4 files, 14 additions, 3 deletions
+  docs/architecture.tex  +1 -0
+  src/twintrack/board.py +3 -1
+  tests/test_api.py      +1 -1
+  tests/test_board.py    +9 -1

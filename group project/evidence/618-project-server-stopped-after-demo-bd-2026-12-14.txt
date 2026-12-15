@@ -1,0 +1,8 @@
+Project server i-08cd92f1471cd9579 stopped by BD after the live demo, December 14, 2026 (output pasted by BD; PowerShell, AWS CLI):
+
+aws ec2 stop-instances --region us-east-1 --instance-ids i-08cd92f1471cd9579
+  CurrentState: stopping (code 64); PreviousState: running (code 16)
+aws ec2 wait instance-stopped ...            (returned)
+aws ec2 describe-instances ... --query "Reservations[].Instances[].[State.Name,StateTransitionReason]"
+  stopped    User initiated (2026-12-15 00:46:17 GMT)      = December 14, 2026, 7:46:17 PM New York time
+Get-Date on BD's PC after the wait: December 14, 2026 7:46:49 PM

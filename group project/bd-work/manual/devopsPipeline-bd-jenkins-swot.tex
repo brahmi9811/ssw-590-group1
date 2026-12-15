@@ -5,7 +5,7 @@
 % ===== BD region: section 10, SWOT of Jenkins =====
 \subsection{Modified SWOT: Jenkins}\label{Section:pipelineSwotJenkins}
 \index{SWOT}\index{Jenkins}
-\textbf{Owner:} BD (December~7, 2026). \textbf{Status:} measured on builds \#1 to \#10, four of them (\#4, \#6, \#7, \#8) started by the GitHub webhook (\ListRef{571}, \ListRef{581}, \FigRef{584}); the server's cost from the AWS bills (Section~\ref{Section:pipelineServer}) \StatusPass.
+\textbf{Owner:} BD (December~7, 2026). \textbf{Status:} measured on builds \#1 to \#13, six of them (\#4, \#6, \#7, \#8, \#11, \#12) started by the GitHub webhook (\ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{611}, \FigRef{614}); the server's cost from the AWS bills (Section~\ref{Section:pipelineServer}) \StatusPass.
 
 The chart revises the preliminary Jenkins chart of the proposal with what we met while setting up and running our own Jenkins on AWS (Section~\ref{Section:pipelineSwotActions} has the GitHub Actions chart). As there, each quadrant is seen from a two-person team, the last row gives the evidence, and a claim that was not tested is marked as such.
 {\small
@@ -20,11 +20,11 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \textbf{Strengths}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Fast once running: the stages take 17 to 25~s because the agent image already holds Python, Graphviz, TeX Live and the Docker CLI (\ListRef{562}, \ListRef{571}, \ListRef{581}); builds \#4 and \#6 took 19 and 26~s, against 1~min~48~s to 1~min~50~s for GitHub Actions on the same pushes (\FigRef{572}).
-\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}).
+\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}), and build \#12 of the demo push about 5~s after it (\FigRef{614}, \ListRef{617}).
 \item No package download at build time: the tools were installed once, when the agent image was built, so a slow package mirror cannot stall a build (compare run~\#10 in Section~\ref{Section:pipelineSwotActions}).
 \item The load is ours to see: the builds run on our server, so the Grafana dashboard shows them (build~\#5: about 50\,\% user CPU for about 20~s, \FigRef{578}).
 \item Everything is pinned and versioned: Jenkins 2.580.2, seven plugins, the agent image and the server configuration are files in \texttt{deploy/}.
-\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}), because both tools call the same scripts.
+\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10, 1.0.12, 1.0.13 and 1.0.14 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}, \FigRef{611}, \FigRef{612}, \FigRef{613}, \FigRef{614}), because both tools call the same scripts.
 \end{itemize}
 &
 \textbf{Weaknesses}\par
@@ -54,6 +54,6 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \item One server is a single point of failure: if it stops, Jenkins builds nothing, while GitHub Actions keeps working as the fallback.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); builds \#4 to \#10: 19, 50, 26, 17, 18, 18 and 19~s, mean 23.9~s, median 19~s (\FigRef{603}). Push to first step: 9--10~s. Same version as GitHub Actions on every commit built in both (1.0.7 to 1.0.12). Problems met and fixed: nine (Section~\ref{Section:pipelineServer}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \$5.41 for 130 hours of the server, covered by credits (\FigRef{594}, \FigRef{596}). Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); builds \#4 to \#13: 19, 50, 26, 17, 18, 18, 19, 19, 19 and 17~s, mean 22.2~s, median 19~s (\FigRef{603}, \FigRef{521}, \FigRef{614}, \FigRef{615}). Push to first step: 9--10~s, and about 5~s in the demo (\ListRef{617}). Same version as GitHub Actions on every commit built in both (1.0.7 to 1.0.14). Problems met and fixed: nine (Section~\ref{Section:pipelineServer}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \$5.41 for 130 hours of the server, covered by credits (\FigRef{594}, \FigRef{596}). Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
 \end{tabularx}
 }

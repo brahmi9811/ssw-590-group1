@@ -10,9 +10,9 @@
 % ===== BD region: section 1, overview =====
 \section{Overview}\label{Section:pipelineOverview}
 \index{pipeline}\index{V-curve}
-\textbf{Owner:} BD and SD. \textbf{Status:} the pipeline has run in both tools on every push to \texttt{main} since November~30, 2026, versions 1.0.7 to 1.0.12 \StatusPass; the live demo of December~14 \StatusPending.
+\textbf{Owner:} BD and SD. \textbf{Status:} the pipeline has run in both tools on every push to \texttt{main} since November~30, 2026, versions 1.0.7 to 1.0.14 \StatusPass; on December~14 the demo commit ran through both tools and gave 1.0.14 and 17 passing tests in each (\FigRef{613}, \FigRef{614}) \StatusPass.
 
-\paragraph{The project.} We built one small DevOps pipeline and ran it with two CI/CD tools on the same code, so that the comparison is of the tools and not of two different projects. The service is TwinTrack, a small team task tracker in Python (standard library only) with a JSON interface and 16 unit tests; the repository is public at \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}. Every push to \texttt{main} starts the same eight stages in \emph{GitHub Actions} (hosted by GitHub) and in \emph{Jenkins} (on our own AWS server, started by a webhook): Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package and Archive. Both call the same repository scripts, so the same commit gives the same version in both tools, and a ZIP \texttt{twintrack-<major.minor.changelist>.zip} with the same file list.
+\paragraph{The project.} We built one small DevOps pipeline and ran it with two CI/CD tools on the same code, so that the comparison is of the tools and not of two different projects. The service is TwinTrack, a small team task tracker in Python (standard library only) with a JSON interface and 17 unit tests (16 before the demo commit); the repository is public at \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}. Every push to \texttt{main} starts the same eight stages in \emph{GitHub Actions} (hosted by GitHub) and in \emph{Jenkins} (on our own AWS server, started by a webhook): Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package and Archive. Both call the same repository scripts, so the same commit gives the same version in both tools, and a ZIP \texttt{twintrack-<major.minor.changelist>.zip} with the same file list.
 
 \paragraph{The V-curve steps and their tools.} The assignment names eight steps; each has one tool and one section of this chapter:
 \begin{center}\small
@@ -39,7 +39,7 @@ The SWOT charts of the two tools are in Sections~\ref{Section:pipelineSwotAction
 % ===== SD region: section 2 =====
 \section{Issue tracking (a)}\label{Section:pipelineIssues}
 \index{GitHub Issues}\index{issue tracking}
-\textbf{Owner:} SD. \textbf{Status:} the demo issue~\#7 and the rehearsal issue~\#6 were opened on GitHub on December~7, 2026, a week before the demo, so both are existing issues (\FigRef{515}, \FigRef{514}) \StatusPass; the comment, the push and the closing of~\#7 happen live on December~14 \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} the demo issue~\#7 and the rehearsal issue~\#6 were opened on GitHub on December~7, 2026, a week before the demo, so both are existing issues (\FigRef{515}, \FigRef{514}) \StatusPass. In the live demo on December~14, SD commented on~\#7 at 7:07:47~PM and the push of the demo commit closed it at 7:09:43~PM (\FigRef{516}, \ListRef{519}) \StatusPass.
 
 \paragraph{Tool.} The project's issues live in GitHub Issues of the public repository \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline}{\texttt{brahmi9811/}\allowbreak\texttt{ssw590-g1-devops-pipeline}}, next to the code they describe, so a commit message can close an issue with \texttt{closes \#<n>} and the issue page lists the commit.
 The earlier assignments track infrastructure work in Gitea issues (\ChapterRef{Gitea}); the project uses GitHub because the demo repository and both pipelines start from GitHub (decision D2).
@@ -47,15 +47,15 @@ The earlier assignments track infrastructure work in Gitea issues (\ChapterRef{G
 \paragraph{The demo issue.} Title: \emph{The task summary should show how many high-priority tasks are still open}. Body: the \texttt{/tasks} summary counts tasks by status only, and the team wants to see at a glance how many \texttt{HIGH} tasks are not done yet.
 Acceptance: \texttt{/tasks} returns \texttt{summary.open\_high}, a unit test covers it, and the architecture document mentions it. The issue is \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/7}{issue~\#7}, opened by SD (\FigRef{515}).
 
-\paragraph{The rehearsal issue.} The full sequence was rehearsed on the real servers with a second, smaller issue, \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/6}{issue~\#6} (\FigRef{514}): \emph{A done task's reopen rule has no unit test}. Its change is one test in \texttt{tests/test\_models.py} (a done task can be reopened to \emph{todo} but not moved to \emph{in progress}, and the reopen is recorded in its history) and one sentence in \texttt{docs/architecture.tex}, with the commit \texttt{Test the reopen rule of a done task (closes \#6)}. It adds the 17th test, so the demo change adds the 18th; the rehearsal push \StatusPending.
+\paragraph{The rehearsal issue.} A second, smaller issue was opened for a rehearsal on the real servers: \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/issues/6}{issue~\#6} (\FigRef{514}), \emph{A done task's reopen rule has no unit test}. Its change (one test in \texttt{tests/test\_models.py} and one sentence in \texttt{docs/architecture.tex}) was prepared and tested locally, but it was not pushed before the demo, so issue~\#6 is still open and the demo commit was the first change after version 1.0.13.
 
 \paragraph{The comment posted live (demo step 1).} ``Starting this now: I'm adding \texttt{open\_high} (HIGH tasks not done) to \texttt{TaskBoard.summary()} and the API, a unit test for it, and one line in the architecture document. The pipeline will build, test and package it as the next version.''
-Evidence of the posted comment with its time: \StatusPending.
+The comment was posted at 7:07:47~PM, about two minutes before the push (\FigRef{516}, \ListRef{519}) \StatusPass.
 
 % ===== SD region: section 3 =====
 \section{Source control (b)}\label{Section:pipelineSourceControl}
 \index{Git}\index{GitHub}\index{pull request}
-\textbf{Owner:} SD. \textbf{Status:} development through two reviewed pull requests, both merged November~30, 2026 (\ListRef{500}, \ListRef{506}) \StatusPass; the demo commit \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} development through two reviewed pull requests, both merged November~30, 2026 (\ListRef{500}, \ListRef{506}) \StatusPass; the demo commit \texttt{04dbd3b} was pushed directly to \texttt{main} on December~14 (\FigRef{517}, \ListRef{519}) \StatusPass.
 
 \paragraph{Repository and branches.} Git, hosted on GitHub. BD created the repository and added SD as a collaborator with write access. Each piece of work was a branch and a pull request reviewed by the other member and merged with \emph{Rebase and merge}, so \texttt{main} keeps a straight history:
 \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/1}{pull request \#1} (SD, \texttt{sd/t1-layout}: the service, the tests, the scripts and the workflow) and \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/pull/2}{pull request \#2} (BD, \texttt{bd/t6-jenkinsfile}: the Jenkins pipeline).
@@ -65,7 +65,8 @@ While they were open, \texttt{main} required one approving review and the GitHub
 The branch \texttt{sd/t4-failing-test} is never merged (Section~\ref{Section:pipelineTesting}).
 
 \paragraph{The demo commit (demo step 2).} The change touches three files: one line in \texttt{TaskBoard.summary()} (\texttt{src/twintrack/board.py}), one test in \texttt{tests/test\_board.py} and one sentence under ``Workflow rules'' in \texttt{docs/architecture.tex}.
-Commit message: \texttt{Show open high-priority tasks in the summary (closes \#7)}. The commit, its push and the closed issue: \StatusPending.
+Commit message: \texttt{Show open high-priority tasks in the summary (closes \#7)}. Because the two existing tests that compare the whole summary (in \texttt{tests/test\_board.py} and \texttt{tests/test\_api.py}) would otherwise fail, each expectation gained \texttt{"open\_high": 1}; with the new test the change has 14 added and 3 removed lines in four files.
+The commit \texttt{04dbd3b} was made at 7:09:35~PM, \texttt{git rev-list -{}-count HEAD} printed 14, and the push to \texttt{main} closed issue~\#7 at 7:09:43~PM (\FigRef{516}, \FigRef{517}, \ListRef{519}) \StatusPass.
 
 % ===== SD region: section 4 =====
 \section{Architecture forward documentation (c)}\label{Section:pipelineForwardDoc}
@@ -93,7 +94,7 @@ Two tools run the same pipeline: GitHub Actions and Jenkins. Both start on a pus
 % ===== SD region: section 5, GitHub Actions =====
 \subsection{GitHub Actions}\label{Section:pipelineGitHubActions}
 \index{GitHub Actions}
-\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main}, version 1.0.7 in run~\#8 (\ListRef{500}, \ListRef{506}, \FigRef{551}) \StatusPass; the run of the demo push \StatusPending.
+\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main}, version 1.0.7 in run~\#8 (\ListRef{500}, \ListRef{506}, \FigRef{551}) \StatusPass; the demo push built version 1.0.14 in run~\#19, created 1~s after the push and finished in 1~min~9~s with ``Tests: PASS, 17 run, 0 failed'' (\FigRef{518}, \FigRef{520}, \FigRef{522}, \ListRef{519}) \StatusPass.
 
 The workflow \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/.github/workflows/pipeline.yml}{\texttt{.github/workflows/pipeline.yml}} has one job, \texttt{pipeline}, on a GitHub-hosted \texttt{ubuntu-24.04} runner. It starts on a push to \texttt{main}, on every pull request and by hand (\emph{Run workflow}).
 Its steps carry the Jenkins stage names in the same order: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; the steps \emph{Set up Python} and \emph{Test report} are GitHub-specific helpers. Each step calls the same repository script as the Jenkins stage of the same name, so the two tools differ only in where they run.
@@ -109,7 +110,7 @@ In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and T
 % ===== BD region: section 5, Jenkins =====
 \subsection{Jenkins}\label{Section:pipelineJenkins}
 \index{Jenkins}\index{webhook}
-\textbf{Owner:} BD. \textbf{Status:} builds \#1 to \#10 green, versions 1.0.7 to 1.0.12; four of them (\#4, \#6, \#7, \#8) were started by the GitHub webhook without a click (\ListRef{571}, \ListRef{581}, \FigRef{582}) \StatusPass; the build of the demo push \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} builds \#1 to \#13 green, versions 1.0.7 to 1.0.14; six of them (\#4, \#6, \#7, \#8, \#11, \#12) were started by the GitHub webhook without a click (\ListRef{571}, \ListRef{581}, \FigRef{582}, \FigRef{611}, \FigRef{614}); build \#12 is the build of the demo push of December~14 (\FigRef{614}, \ListRef{617}) \StatusPass.
 
 \paragraph{What runs where.} Jenkins 2.580.2 (LTS, Java~21) runs as a container on our project server (Section~\ref{Section:pipelineServer}); a second container, the \emph{build agent}, runs the stages. The agent connects to Jenkins over a WebSocket as the node \texttt{build-agent-2} (label \texttt{build}, one executor). Its image holds every tool the stages need, so no stage installs anything except Pylint into a virtual environment: Python~3, Graphviz 2.42.4, \texttt{latexmk} with TeX Live 2025, Git 2.47.3 and the Docker CLI 25.0.5, which talks to the host's Docker through its socket to build and start the image (\ListRef{562}).
 Seven plugins are installed and pinned to the versions that resolved with Jenkins 2.580.2: GitHub, Pipeline, Git, Matrix Authorization, JUnit, Timestamper and Pipeline Graph View (75 plugins including dependencies); Jenkins showed no plugin warning after setup.
@@ -117,10 +118,12 @@ Seven plugins are installed and pinned to the versions that resolved with Jenkin
 \paragraph{The job.} \texttt{twintrack} is a plain Pipeline job (``Pipeline script from SCM'') on the public repository, branch \texttt{*/main}, script \texttt{Jenkinsfile}. It is not a multibranch job on purpose: a multibranch job builds a pull request merged with its target branch, which has one commit more and so a version one too high (the first Actions run showed this, \ListRef{500}). Jenkins builds only \texttt{main}, never pull requests and never forks.
 The \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/Jenkinsfile}{\texttt{Jenkinsfile}} is declarative and has the stage names and order of the workflow: Checkout (a full clone, clean workspace), Version (\texttt{scripts/version.sh}), Build, Test (JUnit report), Reverse documentation, Compile LaTeX, Package (ZIP, then a start of the image that must report the pipeline's version) and Archive (ZIP kept with a fingerprint, checksum printed). Options: timestamps, a 20-minute timeout, no concurrent builds, the last 30 builds kept. It has 142 lines, 118 without comments and blank lines; the workflow of GitHub Actions has 103 and 85.
 
-\paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3 and \#5.
+\paragraph{The trigger.} A push to \texttt{main} sends a GitHub webhook to \url{https://pipeline.ssw590-g1.tech/github-webhook/} (content type \texttt{application/json}, push events only, SSL verification on). The delivery is signed (\texttt{X-Hub-Signature-256}) with a 64-character secret that exists in three places only: GitHub's webhook settings, a Jenkins \emph{Secret text} credential and the GitHub plugin's shared-secret setting (\FigRef{567}, \FigRef{568}); it is never written in Git, in this report or in a screenshot. Caddy lets the public reach this one path and the login pages; everything else answers only the two team addresses (Section~\ref{Section:pipelineServer}). The button \emph{Build Now} stays as the fallback and was used for builds \#1 to \#3, \#5, \#9, \#10 and, during the demo, \#13.
 GitHub's ping returned 200 (\FigRef{569}). The first real test pushed one commit; the delivery returned 200 in 0.06~s (\FigRef{574}) and Jenkins started build \#4 nine seconds after the push, ``Started by GitHub push by brahmi9811'' (\FigRef{570}, \ListRef{571}). Two push events that arrive close together (for example a merge and the deletion of its branch) are merged into one build, which Jenkins reports as ``(2 times)'' (\FigRef{580}); the cause of the second event was not checked in the delivery list.
 
-\paragraph{Measured.} All ten builds (\FigRef{603}), with the commit they built:
+\paragraph{The demo push.} On December~14, 2026 Sakshi pushed the commit for issue~\#7 (\texttt{04dbd3b}, ``Show open high-priority tasks in the summary (closes \#7)'', 17 tests, version 1.0.14). GitHub closed the issue at 7:09:43~PM (\ListRef{519}); Jenkins started build \#12 at 7:09:48~PM, about 5~s after the push and without a click (``Started by GitHub push by sakd0507''), and it finished in 19~s with no test failure and \texttt{twintrack-1.0.14.zip} of 276.03~KiB as its artifact (\FigRef{614}, \ListRef{617}). Actions run \#19 for the same push was created 1~s after it (\FigRef{613}). Build \#13 was started by hand with \emph{Build Now} at 7:13:20~PM on the same commit, took 17~s, and gave the second peak of the load view (\FigRef{615}, \FigRef{616}).
+
+\paragraph{Measured.} All thirteen builds (\FigRef{603} for \#1 to \#10), with the commit they built:
 \begin{center}\small
 \begin{tabular}{@{}rllp{0.30\linewidth}p{0.30\linewidth}@{}}
 \toprule
@@ -133,17 +136,20 @@ Build & Commit & Version & Duration & Started by\\ \midrule
 7 & \texttt{1e7ac6d} & 1.0.10 & 17~s & webhook (merge of pull request \#4)\\
 8 & \texttt{101cd06} & 1.0.12 & 18~s & webhook (merge of pull request \#5)\\
 9, 10 & \texttt{101cd06} & 1.0.12 & 18~s, 19~s & Build Now twice in a row (load rehearsal)\\
+11 & \texttt{1431038} & 1.0.13 & 19~s & webhook (merge of pull request \#8)\\
+12 & \texttt{04dbd3b} & 1.0.14 & 19~s & webhook (the demo push, issue \#7)\\
+13 & \texttt{04dbd3b} & 1.0.14 & 17~s & Build Now (during the demo)\\
 \bottomrule
 \end{tabular}
 \end{center}
-After the first three builds the duration is 17 to 26~s, except build \#5 with 50~s (cause not checked): the seven builds \#4 to \#10 have a mean of 23.9~s and a median of 19~s (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{603}). The wait of 63~s before the first step of build \#1 was the new agent's executor; it shrank in builds \#2 and \#3 and did not occur in build \#4 (\FigRef{565}, \FigRef{566}). GitHub Actions needed 98 to 116~s for the same commit, because each run installs its tools (Section~\ref{Section:pipelineGitHubActions}). Every build gives the same version as the Actions run of the same commit: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12.
+After the first three builds the duration is 17 to 26~s, except build \#5 with 50~s (cause not checked): the ten builds \#4 to \#13 have a mean of 22.2~s and a median of 19~s (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{603}, \FigRef{521}, \FigRef{614}, \FigRef{615}). The wait of 63~s before the first step of build \#1 was the new agent's executor; it shrank in builds \#2 and \#3 and did not occur in build \#4 (\FigRef{565}, \FigRef{566}). GitHub Actions needed 98 to 116~s for the same commit, because each run installs its tools (Section~\ref{Section:pipelineGitHubActions}). Every build gives the same version as the Actions run of the same commit: 1.0.7, 1.0.8, 1.0.9, 1.0.10, 1.0.12, 1.0.13 and 1.0.14.
 
 % ===== SD region: section 6 =====
 \section{Testing (e)}\label{Section:pipelineTesting}
 \index{unit test}\index{unittest}\index{JUnit report}
 \textbf{Owner:} SD. \textbf{Status:} 16 tests pass on \texttt{main}; the failing branch fails the Test stage and stops the pipeline (\ListRef{501}, \ListRef{502}) \StatusPass.
 
-\paragraph{Tests.} Sixteen \texttt{unittest} tests (up to version 1.0.13; the rehearsal of issue~\#6 adds a 17th and the demo of issue~\#7 an 18th, Section~\ref{Section:pipelineIssues}) in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
+\paragraph{Tests.} Sixteen \texttt{unittest} tests (up to version 1.0.13; the demo change of issue~\#7 added a 17th, \texttt{test\_summary\_counts\_open\_high\_priority\_tasks}, Section~\ref{Section:pipelineSourceControl}) in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
 The runner \texttt{scripts/run\_tests.py} prints each test, a final line \texttt{TEST RESULT: PASS} or \texttt{FAIL} with the counts, writes a JUnit XML report to \texttt{build/test-results.xml} and exits with status~1 on any failure, which fails the stage in both tools.
 Jenkins shows the report with its \texttt{junit} step; GitHub Actions turns it into the table on the run page.
 
@@ -177,12 +183,13 @@ Jenkins built the same commit three times, each as 1.0.7 with the health check p
 % ===== BD region: section 8 =====
 \section{Monitoring (g) and cloud execution (bonus)}\label{Section:pipelineMonitoring}
 \index{Prometheus}\index{Grafana}\index{Node Exporter}
-\textbf{Owner:} BD. \textbf{Status:} dashboard live on the project server, a build visible in it (\FigRef{578}), and two builds in a row visible in the CPU, disk and network panels after the repair (\FigRef{602}) \StatusPass; the demo run itself \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} dashboard live on the project server, a build visible in it (\FigRef{578}), and two builds in a row visible in the CPU, disk and network panels after the repair (\FigRef{602}), and the two builds of the demo run of December~14 as two separate peaks (\FigRef{616}) \StatusPass.
 
 \paragraph{The stack.} Three containers on the project server, as in Assignment~5 but sized for one purpose: \emph{Node Exporter} 1.12.1 reads the host's CPU, memory, disk and network; \emph{Prometheus} 3.16.0 scrapes it every 5~s and keeps 7 days; \emph{Grafana} 13.3.1 draws it at \texttt{https://load.ssw590-g1.tech} (team addresses only). Assignment~5 used a 30-second scrape; here a build's stages take only 17 to 25~s, so 30~s would catch one sample at most, and the interval was cut to 5~s (decision D9). The data source and the dashboard \emph{TwinTrack build load} are provisioned from files in \texttt{deploy/}, so they cannot drift by hand.
 
 \paragraph{The dashboard.} Four tiles (CPU busy, memory used, load over one minute, swap used) and four graphs refreshed every 5~s: CPU by mode (user, system, iowait, steal), memory and swap, disk throughput, network throughput. All twelve queries were run against the live Prometheus before use.
 Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the last three hours: about 50\,\% user CPU for about 20~s, with a short burst of disk writes (\FigRef{578}). The earlier peaks at about 8:05~PM are the restarts of the containers, not builds. After the Network repair, builds \#9 and \#10 (12:35~AM on December~7, 18 and 19~s, one right after the other) show as one broad peak of about 55 to 60\,\% user CPU, a disk-write peak of about 5~MB/s and a network peak of about 19~kB/s out and 12~kB/s in (\FigRef{602}); two tiles show two values for a few minutes after the restart, the old and the new Node Exporter series.
+In the demo of December~14 the last 30~minutes show two separate peaks: build \#12 (the webhook build, about 7:10~PM) and build \#13 (\emph{Build Now}, about 7:13~PM). Each shows about 50\,\% user CPU, and the disk writes peak at about 3.7 and 3.9~MB/s; the network panel shows a peak of about 17~kB/s in at the first build and smaller bursts around the second. A later outbound peak of about 22~kB/s at about 7:17~PM is not a build (cause not checked). At the time of the capture the CPU was back to 2.8\,\%, memory 47.6\,\% and load 0.3 (\FigRef{616}).
 
 \paragraph{Limits, and one defect we found.}
 \begin{itemize}[nosep]
@@ -202,7 +209,7 @@ Build \#5, started by hand at 8:09:33~PM, appears as the highest CPU peak of the
 The stage runs before Compile LaTeX because the PDF includes the diagrams.
 
 \paragraph{Result.} On commit \texttt{f3f9a7c}, pyreverse analysed the five modules and drew seven classes (\ListRef{503}). The class diagram (\FigRef{504}) shows that \texttt{Task} uses \texttt{Priority} and \texttt{Status}, which the code declares only through type annotations; the package diagram (\FigRef{505}) shows that \texttt{api} depends on \texttt{board} and \texttt{models} and that nothing depends on \texttt{api}.
-Nobody draws or updates these figures: a change to the code changes them in the next run, as the demo commit will show \StatusPending.
+Nobody draws or updates these figures: every run draws them again from the code of its commit. Run~\#19 of the demo commit put them, with the architecture PDF titled ``version 1.0.14 \ldots{} Built from commit \texttt{04dbd3b} by GitHub Actions run 19'' and its new sentence about \texttt{open\_high}, into \texttt{twintrack-1.0.14.zip}; Jenkins build~\#12 of the same push packed the same files (\FigRef{524}, \FigRef{523}) \StatusPass. The demo change altered only the body of \texttt{summary()}, so the classes and their attributes in the diagrams stayed the same.
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{evidence/504-pyreverse-class-diagram-f3f9a7c-sd-2026-11-30.png}
@@ -223,7 +230,7 @@ The two tools of step d), GitHub Actions and Jenkins, are compared with one SWOT
 % ===== SD region: SWOT of GitHub Actions =====
 \subsection{Modified SWOT: GitHub Actions}\label{Section:pipelineSwotActions}
 \index{SWOT}\index{GitHub Actions}
-\textbf{Owner:} SD (December~1, revised December~12, 2026). \textbf{Status:} measured on runs \#1 to \#16, with the start delays of \ListRef{604} (\ListRef{506}, \ListRef{507}, \ListRef{509}) \StatusPass; the demo push \StatusPending.
+\textbf{Owner:} SD (December~1, revised December~14, 2026). \textbf{Status:} measured on runs \#1 to \#19, with the start delays of \ListRef{604} (\ListRef{506}, \ListRef{507}, \ListRef{509}); the demo push of December~14 started run~\#19 1~s after it reached GitHub, and the run took 1~min~9~s (\ListRef{519}) \StatusPass.
 
 The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the Assignment~1 proposal) with what was measured. As in the proposal, each quadrant is seen from a two-person team, and the last row gives the evidence behind it. A claim that was not tested here is marked as such and not counted.
 {\small
@@ -278,7 +285,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 % ===== BD region: SWOT of Jenkins =====
 \subsection{Modified SWOT: Jenkins}\label{Section:pipelineSwotJenkins}
 \index{SWOT}\index{Jenkins}
-\textbf{Owner:} BD (December~7, 2026). \textbf{Status:} measured on builds \#1 to \#10, four of them (\#4, \#6, \#7, \#8) started by the GitHub webhook (\ListRef{571}, \ListRef{581}, \FigRef{584}); the server's cost from the AWS bills (Section~\ref{Section:pipelineServer}) \StatusPass.
+\textbf{Owner:} BD (December~7, 2026). \textbf{Status:} measured on builds \#1 to \#13, six of them (\#4, \#6, \#7, \#8, \#11, \#12) started by the GitHub webhook (\ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{611}, \FigRef{614}); the server's cost from the AWS bills (Section~\ref{Section:pipelineServer}) \StatusPass.
 
 The chart revises the preliminary Jenkins chart of the proposal with what we met while setting up and running our own Jenkins on AWS (Section~\ref{Section:pipelineSwotActions} has the GitHub Actions chart). As there, each quadrant is seen from a two-person team, the last row gives the evidence, and a claim that was not tested is marked as such.
 {\small
@@ -293,11 +300,11 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \textbf{Strengths}\par
 \begin{itemize}[nosep,leftmargin=*]
 \item Fast once running: the stages take 17 to 25~s because the agent image already holds Python, Graphviz, TeX Live and the Docker CLI (\ListRef{562}, \ListRef{571}, \ListRef{581}); builds \#4 and \#6 took 19 and 26~s, against 1~min~48~s to 1~min~50~s for GitHub Actions on the same pushes (\FigRef{572}).
-\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}).
+\item Starts at once: builds \#4 and \#6 began 9 and 10~s after the push (\FigRef{570}, \FigRef{580}), and build \#12 of the demo push about 5~s after it (\FigRef{614}, \ListRef{617}).
 \item No package download at build time: the tools were installed once, when the agent image was built, so a slow package mirror cannot stall a build (compare run~\#10 in Section~\ref{Section:pipelineSwotActions}).
 \item The load is ours to see: the builds run on our server, so the Grafana dashboard shows them (build~\#5: about 50\,\% user CPU for about 20~s, \FigRef{578}).
 \item Everything is pinned and versioned: Jenkins 2.580.2, seven plugins, the agent image and the server configuration are files in \texttt{deploy/}.
-\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}), because both tools call the same scripts.
+\item The same result as GitHub Actions: 1.0.7, 1.0.8, 1.0.9, 1.0.10, 1.0.12, 1.0.13 and 1.0.14 for the same commits (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{584}, \FigRef{585}, \FigRef{611}, \FigRef{612}, \FigRef{613}, \FigRef{614}), because both tools call the same scripts.
 \end{itemize}
 &
 \textbf{Weaknesses}\par
@@ -327,14 +334,14 @@ The chart revises the preliminary Jenkins chart of the proposal with what we met
 \item One server is a single point of failure: if it stops, Jenkins builds nothing, while GitHub Actions keeps working as the fallback.
 \end{itemize}
 \\ \midrule
-\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); builds \#4 to \#10: 19, 50, 26, 17, 18, 18 and 19~s, mean 23.9~s, median 19~s (\FigRef{603}). Push to first step: 9--10~s. Same version as GitHub Actions on every commit built in both (1.0.7 to 1.0.12). Problems met and fixed: nine (Section~\ref{Section:pipelineServer}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \$5.41 for 130 hours of the server, covered by credits (\FigRef{594}, \FigRef{596}). Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
+\multicolumn{2}{@{}p{\linewidth}@{}}{\textbf{Evidence, as measured.} Setup: 4~h~00~min~54~s to a connected agent (\ListRef{559}). Build duration: 79, 61, 41~s on commit \texttt{9beac87} (mean 60.3~s, including the first-build wait, \FigRef{566}); builds \#4 to \#13: 19, 50, 26, 17, 18, 18, 19, 19, 19 and 17~s, mean 22.2~s, median 19~s (\FigRef{603}, \FigRef{521}, \FigRef{614}, \FigRef{615}). Push to first step: 9--10~s, and about 5~s in the demo (\ListRef{617}). Same version as GitHub Actions on every commit built in both (1.0.7 to 1.0.14). Problems met and fixed: nine (Section~\ref{Section:pipelineServer}). Plugin warnings: none. Lines: 142 (\texttt{Jenkinsfile}) + 415 (\texttt{deploy/}). Cost: \$5.41 for 130 hours of the server, covered by credits (\FigRef{594}, \FigRef{596}). Not tested: pull-request builds, throw-away agents, Jenkins alerts.}\\
 \end{tabularx}
 }
 
 % ===== BD region: comparison of the two tools =====
 \subsection{Comparison of the two tools}\label{Section:pipelineComparison}
 \index{GitHub Actions}\index{Jenkins}\index{comparison}
-\textbf{Owner:} BD and SD. \textbf{Status:} measured on the same commits in both tools (evidence 500 to 603); the demo push \StatusPending.
+\textbf{Owner:} BD and SD. \textbf{Status:} measured on the same commits in both tools (evidence 500 to 618); the demo push of December~14 was measured in both tools (\ListRef{617}) \StatusPass.
 
 The two SWOT charts (Tables~\ref{Table:PipelineSwotActions} and~\ref{Table:PipelineSwotJenkins}) each list one tool's facts. The table below puts the measured values side by side for the same pushes; where a value depends on something outside our control, the range is shown and not one number.
 {\small
@@ -343,8 +350,8 @@ The two SWOT charts (Tables~\ref{Table:PipelineSwotActions} and~\ref{Table:Pipel
 \textbf{Measure} & \textbf{GitHub Actions} & \textbf{Jenkins}\\ \midrule
 \endhead
 Setup & None: the workflow ran at its first push (\ListRef{500}). & 4~h~00~min~54~s from the instance to a connected agent, then the webhook (\ListRef{559}, \FigRef{567}, \FigRef{569}).\\
-Start after a push & GitHub created the run a few seconds to 2~min~51~s after a push, and once 9~min~24~s after a pull request was opened; no run waited for a runner (3~s at most) (\ListRef{604}, \ListRef{509}). & 9 to 10~s after the push (\ListRef{571}, \ListRef{581}).\\
-Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers, 3~min~23~s on a slow-mirror day (the re-run of run~\#10); one attempt was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#10 (build \#5 took 50~s); the first build 79~s (\FigRef{603}).\\
+Start after a push & GitHub created the run 1~s (demo push, \ListRef{617}) to 2~min~51~s after a push, and once 9~min~24~s after a pull request was opened; no run waited for a runner (3~s at most) (\ListRef{604}, \ListRef{509}). & 9 to 10~s after the push (\ListRef{571}, \ListRef{581}), about 5~s in the demo push (\ListRef{617}).\\
+Duration of a run & 1~min~6~s to 1~min~56~s when the package mirror answers, 3~min~23~s on a slow-mirror day (the re-run of run~\#10); one attempt was cancelled at its 20-minute limit while \texttt{apt-get} hung (\ListRef{507}, \ListRef{509}, \FigRef{583}). & 17 to 26~s in builds \#4 and \#6 to \#13 (build \#5 took 50~s); the first build 79~s (\FigRef{603}, \FigRef{614}, \FigRef{615}).\\
 Why & Each run installs Graphviz, Pylint and TeX Live on a fresh runner, about 82 of 104~s in run \#8 (\ListRef{506}). & The agent image already holds the tools, so no stage installs anything but Pylint in a virtual environment.\\
 Cost & 14 Linux minutes used, \$0.08 at list price, billed \$0 (public repository) (\FigRef{558}). & The project server's t3.medium cost \$5.41 for 130 hours, about \$1.20 a day with its disk and address; covered by AWS credits (\FigRef{594}, \FigRef{596}).\\
 Maintenance & GitHub's job. & Ours: nine problems met and fixed in the first week (Section~\ref{Section:pipelineServer}), 75 plugins and dependencies to keep current, Jenkins 2.580.3 already out.\\
@@ -352,13 +359,13 @@ Configuration & 103 lines (85 without comments), one file. & 142 lines for the \
 Security model & A read-only token, three actions pinned by commit SHA, no secret. & Team addresses only, except the login pages and the webhook path, which accepts only deliveries signed with a shared secret; the agent mounts the Docker socket.\\
 What it shows & The version and a test table on each run page. & A stage graph, the build time trend, and, on our server, the load of every build in Grafana (\FigRef{602}).\\
 \midrule
-\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{Same result in both tools:} versions 1.0.7, 1.0.8, 1.0.9, 1.0.10 and 1.0.12 for the same commits, 16 tests passed each time, and the same file list in the ZIP (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{570}, \FigRef{572}, \FigRef{584}, \FigRef{585}).}\\
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{Same result in both tools:} versions 1.0.7, 1.0.8, 1.0.9, 1.0.10, 1.0.12, 1.0.13 and 1.0.14 for the same commits, 16 tests passed each time (17 on the demo commit, \FigRef{613}), and, for 1.0.7 to 1.0.12, the same file list in the ZIP (\ListRef{562}, \ListRef{571}, \ListRef{581}, \FigRef{570}, \FigRef{572}, \FigRef{584}, \FigRef{585}); the versions of 1.0.13 and 1.0.14 match in \FigRef{611}, \FigRef{612}, \FigRef{613} and \FigRef{614}.}\\
 \bottomrule
 \end{longtable}
 }
 
 \paragraph{What the numbers support.} For a project of this size GitHub Actions needs no setup and no upkeep and costs nothing, and Jenkins needs a server and its upkeep and costs about \$36 a month at list prices (the instance is measured, its disk and address estimated); against that, Jenkins finishes a build in under half a minute, starts at once, and lets the load of the build be seen on our own server, which a hosted runner cannot show. The speed of Jenkins comes from an agent that already holds the tools, which is a design choice and not a property of the tool: a prepared container image on Actions could cut most of the 82~s of installation (not tried). We did not measure larger projects, many parallel builds or pull-request builds in Jenkins, so the comparison says nothing about them.
-\paragraph{Why switching was cheap.} All the work of the pipeline is in four repository scripts that also run on a laptop (\texttt{version.sh}, \texttt{run\_tests.py}, \texttt{reverse\_doc.sh}, \texttt{package.sh}); each tool only calls them in the same order. That is why one commit gave the same version, the same ZIP file list and the same 16 tests in both tools, and why adding the second tool took a \texttt{Jenkinsfile} of 142 lines and a server, not a second pipeline.
+\paragraph{Why switching was cheap.} All the work of the pipeline is in four repository scripts that also run on a laptop (\texttt{version.sh}, \texttt{run\_tests.py}, \texttt{reverse\_doc.sh}, \texttt{package.sh}); each tool only calls them in the same order. That is why one commit gave the same version, the same ZIP file list (compared up to 1.0.12) and the same tests (16, then 17 on the demo commit) in both tools, and why adding the second tool took a \texttt{Jenkinsfile} of 142 lines and a server, not a second pipeline.
 
 % ===== BD region: section 11 =====
 \section{Configuration files}\label{Section:pipelineConfig}
@@ -377,7 +384,7 @@ Every file below is in the public repository
 \texttt{Dockerfile} & The service image: Python 3.13 slim by digest, source only, user 10001, health check; the build argument \texttt{APP\_VERSION} is the pipeline's version.\\
 \texttt{VERSION}, \texttt{scripts/version.sh} & \texttt{major.minor} by hand plus the commit count; the script refuses a shallow clone.\\
 \texttt{scripts/package.sh} & Builds the ZIP and \texttt{SHA256SUMS}; used by both tools.\\
-\texttt{scripts/run\_tests.py} & Runs the 16 tests, prints PASS or FAIL, writes the JUnit report, exits 1 on a failure.\\
+\texttt{scripts/run\_tests.py} & Runs the 17 tests, prints PASS or FAIL, writes the JUnit report, exits 1 on a failure.\\
 \texttt{scripts/reverse\_doc.sh} & Runs pyreverse and Graphviz for the class and package diagrams.\\
 \texttt{docs/architecture.tex} & The forward-documentation document compiled in Compile LaTeX.\\
 \texttt{deploy/docker-compose.yml} & The six services; only Caddy publishes ports; the agent mounts the Docker socket; Node Exporter on the host network, so its port 9100 is open on the host but the security group blocks it.\\
@@ -395,9 +402,9 @@ Every file below is in the public repository
 % ===== BD region: section 12 =====
 \section{The project server and costs}\label{Section:pipelineServer}
 \index{AWS}\index{cost}
-\textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026, and its cost read from the AWS bills \StatusPass; the stop or teardown record after grading \StatusPending.
+\textbf{Owner:} BD. \textbf{Status:} running since November~30, 2026, and its cost read from the AWS bills \StatusPass; the teardown of the assignments server on December~12 to 13 (below) \StatusPass; the stop of the project server after the demo (\ListRef{618}) \StatusPass.
 
-\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters stays up until the report is graded, because the manual is built on it; on December~6 it was resized from t3.xlarge to t3.large after an EBS snapshot, because its stack used at most 4.9~GiB in seven days and the AWS credits last longer on the smaller type (\ListRef{600}); the December bill shows the t3.xlarge hours stopping at 146.8 and t3.large hours starting (\FigRef{606}).
+\paragraph{The server.} One AWS instance in \texttt{us-east-1}: t3.medium (2 vCPU, 3.8~GiB), Amazon Linux 2023, 30~GB encrypted gp3, IMDSv2 required, an Elastic IP, and a 2~GB swap file (Jenkins warned about the missing swap, \FigRef{557}; fixed in \ListRef{560}). Its security group opens ports 80 and 443 to the world and SSH to the two team addresses only. The names \texttt{pipeline.ssw590-g1.tech} and \texttt{load.ssw590-g1.tech} point to the Elastic IP; Caddy obtained a Let's Encrypt certificate for each (\ListRef{553}). Every AWS resource carries the tag \texttt{project=ssw590-final}, and only the account owner starts, stops or deletes anything. The assignments server of the earlier chapters hosted the manual's Git server and its build, and was torn down after the grading (below); on December~6 it was resized from t3.xlarge to t3.large after an EBS snapshot, because its stack used at most 4.9~GiB in seven days and the AWS credits last longer on the smaller type (\ListRef{600}); the December bill shows the t3.xlarge hours stopping at 146.8 and t3.large hours starting (\FigRef{606}).
 
 \paragraph{Setup time.} From the launch of the instance to a connected build agent: 4~h~00~min~54~s (\ListRef{559}), which includes three problems fixed on the way (\ListRef{553}). GitHub Actions needed no server: its workflow ran the first time it was pushed.
 
@@ -414,8 +421,8 @@ Every file below is in the public repository
 \item The dashboard's Network panel read the container's interface instead of the host's (Section~\ref{Section:pipelineMonitoring}).
 \end{enumerate}
 
-\paragraph{Cost.} A monthly AWS Budget, \texttt{g1-ssw590-monthly}, of \$50 was created on December~6, 2026 (\FigRef{587}); it counts the usage before credits, to show how fast the credits are spent, and sends an e-mail at 50, 80 and 100\,\% of the amount; the figures of a new budget appear after about a day. The December bill (130~hours, December~1 to about December~6) lists the project server's t3.medium at \$5.41 (130~h at \$0.0416), against \$21.55 for the t3.xlarge of the assignments server (129.5~h at \$0.1664) (\FigRef{594}); the project server's 30~GB disk and public address add about \$0.40 and \$0.65 at list price, which the bill does not itemise. That is about \$1.20 a day, about \$36 a month. AWS credits covered the whole account: the net charge was \$0 in October (usage \$12.44), November (about \$32.78) and December to date (\$28.19 for EC2) (\FigRef{597}, \FigRef{595}, \FigRef{594}); the credits total \$200.00, of which an estimated \$123.24 was used and \$76.76 remained on December~6 (\FigRef{596}); at about \$5 a day for both servers that lasts to about December~21. The six credits (a \$100 Free Tier credit and five \$20 ``Explore AWS'' credits) all expire on February~16, 2027 (\FigRef{598}, \FigRef{599}), so a late grade does not hit an expiry date, only the remaining balance. GitHub Actions: 14 Linux minutes in the period, \$0.08 at list price, billed \$0 for a public repository (\FigRef{558}).
-\paragraph{Stop and teardown.} After the report is graded (it is due on December~16), the owner stops the instance and later deletes it, its disk, its Elastic IP and the DNS records, and records the date and the final bill here \StatusPending.
+\paragraph{Cost.} A monthly AWS Budget, \texttt{g1-ssw590-monthly}, of \$50 was created on December~6, 2026 (\FigRef{587}); it counts the usage before credits, to show how fast the credits are spent, and sends an e-mail at 50, 80 and 100\,\% of the amount; the figures of a new budget appear after about a day. The December bill (130~hours, December~1 to about December~6) lists the project server's t3.medium at \$5.41 (130~h at \$0.0416), against \$21.55 for the t3.xlarge of the assignments server (129.5~h at \$0.1664) (\FigRef{594}); the project server's 30~GB disk and public address add about \$0.40 and \$0.65 at list price, which the bill does not itemise. That is about \$1.20 a day, about \$36 a month. AWS credits covered the whole account: the net charge was \$0 in October (usage \$12.44), November (about \$32.78) and December to date (\$28.19 for EC2) (\FigRef{597}, \FigRef{595}, \FigRef{594}); the credits total \$200.00, of which an estimated \$123.24 was used and \$76.76 remained on December~6 (\FigRef{596}); at about \$5 a day for both servers that would have lasted to about December~21. The six credits (a \$100 Free Tier credit and five \$20 ``Explore AWS'' credits) all expire on February~16, 2027 (\FigRef{598}, \FigRef{599}), so a late grade does not hit an expiry date, only the remaining balance. On December~13, after the assignments server was gone, BD read \$64.93 remaining, which includes a new \$10 ``Student rewards launch'' credit (from December~1, 2026, expiring November~30, 2027); December to date was \$49.09 before credits (t3.medium 273~h \$11.36, t3.large 126.4~h \$10.52, t3.xlarge 146.8~h \$24.43, EBS \$2.79) and \$0.00 billed before tax; these readings are BD's, and the pages were not saved as evidence. With only the project server left the use is about \$1.25 a day, and about \$0.30 a day while it is stopped. GitHub Actions: 14 Linux minutes in the period, \$0.08 at list price, billed \$0 for a public repository (\FigRef{558}).
+\paragraph{Stop and teardown.} \textbf{Assignments server.} The teaching assistant graded Assignments~7, 8 and 9 on December~12 (100 of 100 each), and this chapter's pull request~\#5 on the manual's Git server was approved by Sakshi and merged. Before the teardown BD copied to a local drive a dump of the Git server (218,634,574 bytes, size and hash checked on both ends), a mirror clone of the manual's repository and the PDF of the last CI build (build~26, 386 pages). The instance was then stopped and terminated, its Elastic IP released and its six DNS records (\texttt{git}, \texttt{ci}, \texttt{metrics}, \texttt{staging}, \texttt{app} and \texttt{support}) deleted, on the night of December~12 to 13; a check of the account then listed one instance, one address, one volume and one snapshot (the snapshot of December~6, kept until this report is submitted). This is BD's report; the terminal output was not saved as evidence. \textbf{Project server.} It ran until the demo was over and was stopped by BD at 7:46:17~PM on December~14, 2026, about half an hour after the last build (\ListRef{618}); it is kept stopped, not deleted, and a stopped instance costs only its disk and its address (about \$0.30 a day, estimated).
 
 % ===== BD region: section 13 =====
 \section{Limitations and future work}\label{Section:pipelineLimits}
@@ -424,7 +431,7 @@ Every file below is in the public repository
 
 \paragraph{What the proposal planned and we did not do.} The service is a small Python application with a JSON file, not the Node.js service with a PostgreSQL database of the proposal. There is no Terraform, no blue/green deployment and no container registry: the pipeline ends with a versioned ZIP and a container image that is started once and checked, not deployed. This pipeline has no security-scan gate. The planted fault of the proposal was reduced to a branch with one wrong assertion, which the Test stage reports and which stops the later stages (\ListRef{501}). Monitoring is Prometheus and Grafana only; there is no CloudWatch.
 
-\paragraph{Limits of what we measured.} The numbers come from ten Jenkins builds (\#1 to \#10) and sixteen Actions runs (\#1 to \#16; two failed, one of them on purpose) on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, 3~min~23~s on a slow-mirror day, and one attempt cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample. For GitHub Actions: the runner's package versions are not pinned (Graphviz 2.42 on the runner, 14.1 on a laptop); billing was measured only for a public repository; caching, a prepared image, OIDC, CodeQL and Dependabot were not tried.
+\paragraph{Limits of what we measured.} The numbers come from thirteen Jenkins builds (\#1 to \#13) and nineteen Actions runs (\#1 to \#19; two failed, one of them on purpose) on a small project, one commit at a time; the hosted runner's time depends on the package mirror (1~min~6~s to 1~min~56~s, 3~min~23~s on a slow-mirror day, and one attempt cancelled after 20~minutes), so a mean of a few runs is not a benchmark. Pull-request builds in Jenkins, throw-away agents and alerts were not tried. The load view measures the whole host, with a 5-second sample. For GitHub Actions: the runner's package versions are not pinned (Graphviz 2.42 on the runner, 14.1 on a laptop); billing was measured only for a public repository; caching, a prepared image, OIDC, CodeQL and Dependabot were not tried.
 
 \paragraph{What we would change.} Pin the agent's Debian packages, as the base image already is; add buildx to the agent image so the legacy-builder warning goes; read the agent secret from a file instead of the command line; give each member only the permissions needed with the matrix-authorization plugin that is already installed (the project Jenkins lets every logged-in user do anything, read from its configuration on December~7); build pull requests in Jenkins with a multibranch job set to the pull request's own revision; run the agents as one container per build; alert on the build server in Grafana; and move the Docker socket mount to a daemon that the agent cannot control.
 
@@ -511,6 +518,54 @@ Every file below is in the public repository
 \includegraphics[width=\linewidth]{evidence/515-github-issue7-demo-open-high-sd-2026-12-07.png}
 \caption{Issue~\#7, opened by SD on December~7, 2026 for the live demo: the task summary should show how many high-priority tasks are still open.}
 \label{Fig:E515}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/516-github-issue7-comment-and-closed-by-04dbd3b-sd-2026-12-14.png}
+\caption{Issue~\#7 after the live demo of December~14, 2026: SD's comment (7:07:47~PM) and the issue closed as completed by commit \texttt{04dbd3b} (7:09:43~PM); the page shows relative times, the exact ones are in \ListRef{519}.}
+\label{Fig:E516}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/517-github-commit-04dbd3b-closes7-4-files-sd-2026-12-14.png}
+\caption{The demo commit \texttt{04dbd3b} on \texttt{main}, ``Show open high-priority tasks in the summary (closes \#7)'': four files, 14 lines added and 3 removed, parent \texttt{1431038} (version 1.0.13).}
+\label{Fig:E517}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/518-actions-run19-push-1.0.14-success-artifact-sd-2026-12-14.png}
+\caption{GitHub Actions run~\#19, triggered by the push of \texttt{04dbd3b}: success in 1~min~9~s, artifact \texttt{twintrack-1.0.14}.}
+\label{Fig:E518}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/519-demo-issue7-push-1.0.14-run19-numbers-sd-2026-12-14.txt}
+\caption{The live demo of December~14, 2026 in numbers: comment, commit, push, run~\#19 and its steps, the version and the tests, from the GitHub API and the clone.}
+\label{Listing:E519}
+\end{longlisting}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/520-actions-run19-summary-1.0.14-tests-pass-17-sd-2026-12-14.png}
+\caption{Run~\#19 signed in: the job summary ``TwinTrack 1.0.14 (commit \texttt{04dbd3b})'', ``Tests: PASS, 17 run, 0 failed, 0 errors'', with the new test \texttt{test\_summary\_counts\_open\_high\_priority\_tasks} in the table.}
+\label{Fig:E520}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/522-actions-run19-step-list-times-sd-2026-12-14.png}
+\caption{The steps of run~\#19 with their times: Build 6~s, Reverse documentation 15~s, Compile LaTeX 37~s, Package and Archive 2~s each; the job took 1~min~7~s.}
+\label{Fig:E522}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/523-jenkins-build12-zip-1.0.14-contents-version-diagrams-sd-2026-12-14.png}
+\caption{\texttt{twintrack-1.0.14.zip} of Jenkins build~\#12 (the push of \texttt{04dbd3b}), read in the browser: the file list, \texttt{VERSION.txt} (version 1.0.14, builder \texttt{jenkins-build-12}) and the two generated diagrams.}
+\label{Fig:E523}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/524-actions-run19-artifact-architecture-pdf-1.0.14-sd-2026-12-14.png}
+\caption{The architecture PDF inside the GitHub Actions artifact \texttt{twintrack-1.0.14} of run~\#19: ``version 1.0.14 \ldots{} Built from commit \texttt{04dbd3b} by GitHub Actions run 19'', the new sentence about \texttt{open\_high} under Workflow rules, and the diagrams drawn in that run.}
+\label{Fig:E524}
 \end{figure}
 
 % ===== BD region: evidence listings and figures =====
@@ -718,3 +773,52 @@ Every file below is in the public repository
 \caption{Jenkins build \#7: 1.0.10 after the merge of pull request \#4, started by the webhook.}
 \label{Fig:E582}
 \end{figure}
+
+% (figures and listing of the demo run, December 14, 2026: 521, 611-617; part of the evidence region above)
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/521-jenkins-build11-stages-build-agent-2-1.0.13-sd-2026-12-12.png}
+\caption{Jenkins build \#11: 1.0.13 after the merge of pull request \#8, started by the webhook; the eight stages ran on \texttt{build-agent-2} and the build took 19~s (the header's ``on built-in'' is the Pipeline's own light executor).}
+\label{Fig:E521}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/611-jenkins-build11-pr8-1.0.13-bd-2026-12-08.png}
+\caption{Jenkins build \#11: ``Started by GitHub push by brahmi9811'', version 1.0.13, commit \texttt{1431038}.}
+\label{Fig:E611}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/612-actions-run18-main-1.0.13-bd-2026-12-08.png}
+\caption{GitHub Actions run \#18 on \texttt{main}: 1.0.13, the same commit \texttt{1431038}, 1~min~43~s, 16 tests passed.}
+\label{Fig:E612}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/613-actions-run19-main-1.0.14-bd-2026-12-14.png}
+\caption{GitHub Actions run \#19, the demo push: ``Show open high-priority tasks in the summary (closes \#7)'', commit \texttt{04dbd3b}, triggered via push, 1~min~9~s, TwinTrack 1.0.14, 17 tests passed.}
+\label{Fig:E613}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/614-jenkins-build12-webhook-1.0.14-bd-2026-12-14.png}
+\caption{Jenkins build \#12 of the same push: ``Started by GitHub push by sakd0507'', 1.0.14, 19~s, no test failure, \texttt{twintrack-1.0.14.zip}.}
+\label{Fig:E614}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.9\linewidth]{evidence/615-jenkins-build13-build-now-1.0.14-bd-2026-12-14.png}
+\caption{Jenkins build \#13 on the same commit, started by hand with \emph{Build Now} at 7:13:20~PM: 1.0.14, 17~s.}
+\label{Fig:E615}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=\linewidth]{evidence/616-grafana-build-load-builds-12-13-bd-2026-12-14.png}
+\caption{The dashboard \emph{TwinTrack build load}, last 30 minutes of the demo (EST): builds \#12 (about 7:10~PM) and \#13 (about 7:13~PM) as two separate peaks in CPU, disk and network.}
+\label{Fig:E616}
+\end{figure}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/617-demo-run-timeline-github-api-jenkins-bd-2026-12-14.txt}
+\caption{The demo run of December~14, 2026: the times of the comment, the commit, the push, Actions run \#19 and Jenkins builds \#12 and \#13 (GitHub API and Jenkins pages).}
+\label{Listing:E617}
+\end{longlisting}
+
+\begin{longlisting}
+\inputminted[fontsize=\scriptsize]{text}{evidence/618-project-server-stopped-after-demo-bd-2026-12-14.txt}
+\caption{The project server stopped after the demo (December~14, 2026, 7:46:17~PM): the stop command and the state \texttt{stopped}.}
+\label{Listing:E618}
+\end{longlisting}
