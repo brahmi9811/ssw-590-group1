@@ -87,7 +87,7 @@ Click the artifact **twintrack-1.0.14** to download it.
 Tab: issue #7, refresh.
 > "And the issue closed itself from the commit."
 
-## 7. Reverse documentation (10:00–11:30) · SD · Finder
+
 
 
 **→ BD shares.**
