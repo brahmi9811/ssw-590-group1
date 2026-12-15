@@ -1,0 +1,47 @@
+Evidence 519 (SD), December 14, 2026: the live demo push of issue #7, with the exact numbers. Times New York (EST, UTC-5).
+Sources: the GitHub REST API (issues/7, issues/7/comments, issues/7/events, actions/runs, actions/runs/49426426536/jobs and /artifacts), read without a token on Dec 14 after the demo,
+and git in SD's clone. The terminal of the demo itself was not saved; the git output below was produced again from the same clone after the demo (same commit, nothing changed). No secrets.
+
+Timeline
+  7:07:47 PM  comment on issue #7 posted by sakd0507
+  7:09:35 PM  commit 04dbd3b9bab769cb7f8d3488e9e9375ddca8ed93 made (author date), "Show open high-priority tasks in the summary (closes #7)"
+  7:09:43 PM  issue #7 closed by commit 04dbd3b (issues/7/events: closed, commit_id 04dbd3b); GitHub closes the issue when the push reaches main, so the push arrived by 7:09:43 PM
+  7:09:44 PM  GitHub Actions run #19 (event push, head 04dbd3b) created and started (created_at = run_started_at: no wait for a runner)
+  7:09:46 PM  job 'pipeline' started on runner 'GitHub Actions 1000000019'
+  7:10:50 PM  artifact twintrack-1.0.14 uploaded (281,769 bytes)
+  7:10:53 PM  run #19 completed: success; total duration 1 min 9 s (run page), job 1 min 7 s
+
+Start delay: run #19 was created 1 s after the issue was closed by the push, and 9 s after the commit was made (the push followed the commit).
+
+Steps of run #19 (start to end, local time; from actions/runs/49426426536/jobs)
+  Set up job               success  7:09:47 PM to 7:09:48 PM  (1 s)
+  Checkout                 success  7:09:48 PM to 7:09:49 PM  (1 s)
+  Version                  success  7:09:49 PM to 7:09:49 PM  (0 s)
+  Set up Python            success  7:09:49 PM to 7:09:49 PM  (0 s)
+  Build                    success  7:09:49 PM to 7:09:55 PM  (6 s)
+  Test                     success  7:09:55 PM to 7:09:55 PM  (0 s)
+  Test report              success  7:09:55 PM to 7:09:55 PM  (0 s)
+  Reverse documentation    success  7:09:55 PM to 7:10:10 PM  (15 s)
+  Compile LaTeX            success  7:10:10 PM to 7:10:47 PM  (37 s)
+  Package                  success  7:10:47 PM to 7:10:49 PM  (2 s)
+  Archive                  success  7:10:49 PM to 7:10:51 PM  (2 s)
+  Post Set up Python       success  7:10:51 PM to 7:10:51 PM  (0 s)
+  Post Checkout            success  7:10:51 PM to 7:10:51 PM  (0 s)
+  Complete job             success  7:10:51 PM to 7:10:51 PM  (0 s)
+
+Version and tests
+  version: 1.0.14 (VERSION 1.0, changelist = commit count 14); the artifact is named twintrack-1.0.14
+  tests: 17, all pass. Re-run locally on commit 04dbd3b after the demo: 'Ran 17 tests ... OK' (16 before, plus test_summary_counts_open_high_priority_tasks)
+
+$ git rev-list --count HEAD
+14
+$ git log -1 --format='%h %s' 04dbd3b
+04dbd3b Show open high-priority tasks in the summary (closes #7)
+$ git show --stat --format= 04dbd3b    (the same four files as 'git diff --stat' before the commit)
+ docs/architecture.tex  |  1 +
+ src/twintrack/board.py |  4 +++-
+ tests/test_api.py      |  2 +-
+ tests/test_board.py    | 10 +++++++++-
+ 4 files changed, 14 insertions(+), 3 deletions(-)
+
+Jenkins build of the same push: BD's evidence (613 and later).
