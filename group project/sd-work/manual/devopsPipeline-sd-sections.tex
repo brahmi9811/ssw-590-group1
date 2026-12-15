@@ -59,7 +59,7 @@ TeX Live is the distribution Overleaf runs, so a file that compiles here also co
 % BD: place this subsection inside section 5 (CI/CD tools), next to the Jenkins subsection; in this file it follows section 4 only for the test build.
 \subsection{GitHub Actions}\label{Section:pipelineGitHubActions}
 \index{GitHub Actions}
-\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main}, version 1.0.7 in run~\#8 (\ListRef{500}, \ListRef{506}, \FigRef{551}) \StatusPass; the demo push built version 1.0.14 in run~\#19, created 1~s after the push and finished in 1~min~9~s with 17 tests passed (\FigRef{518}, \ListRef{519}) \StatusPass.
+\textbf{Owner:} SD. \textbf{Status:} green on pull requests \#1 and \#2 and on \texttt{main}, version 1.0.7 in run~\#8 (\ListRef{500}, \ListRef{506}, \FigRef{551}) \StatusPass; the demo push built version 1.0.14 in run~\#19, created 1~s after the push and finished in 1~min~9~s with ``Tests: PASS, 17 run, 0 failed'' (\FigRef{518}, \FigRef{520}, \FigRef{522}, \ListRef{519}) \StatusPass.
 
 The workflow \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/.github/workflows/pipeline.yml}{\texttt{.github/workflows/pipeline.yml}} has one job, \texttt{pipeline}, on a GitHub-hosted \texttt{ubuntu-24.04} runner. It starts on a push to \texttt{main}, on every pull request and by hand (\emph{Run workflow}).
 Its steps carry the Jenkins stage names in the same order: Checkout, Version, Build, Test, Reverse documentation, Compile LaTeX, Package, Archive; the steps \emph{Set up Python} and \emph{Test report} are GitHub-specific helpers. Each step calls the same repository script as the Jenkins stage of the same name, so the two tools differ only in where they run.
@@ -118,7 +118,7 @@ Jenkins built the same commit three times, each as 1.0.7 with the health check p
 The stage runs before Compile LaTeX because the PDF includes the diagrams.
 
 \paragraph{Result.} On commit \texttt{f3f9a7c}, pyreverse analysed the five modules and drew seven classes (\ListRef{503}). The class diagram (\FigRef{504}) shows that \texttt{Task} uses \texttt{Priority} and \texttt{Status}, which the code declares only through type annotations; the package diagram (\FigRef{505}) shows that \texttt{api} depends on \texttt{board} and \texttt{models} and that nothing depends on \texttt{api}.
-Nobody draws or updates these figures: a change to the code changes them in the next run, as the demo commit will show \StatusPending.
+Nobody draws or updates these figures: every run draws them again from the code of its commit. Run~\#19 of the demo commit put them, with the architecture PDF titled ``version 1.0.14 \ldots{} Built from commit \texttt{04dbd3b} by GitHub Actions run 19'' and its new sentence about \texttt{open\_high}, into \texttt{twintrack-1.0.14.zip}; Jenkins build~\#12 of the same push packed the same files (\FigRef{524}, \FigRef{523}) \StatusPass. The demo change altered only the body of \texttt{summary()}, so the classes and their attributes in the diagrams stayed the same.
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{evidence/504-pyreverse-class-diagram-f3f9a7c-sd-2026-11-30.png}
@@ -186,7 +186,7 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \end{tabularx}
 }
 
-% ===== SD region: evidence listings (500-519) =====
+% ===== SD region: evidence listings (500-524) =====
 \begin{longlisting}
 \inputminted[fontsize=\scriptsize]{text}{evidence/500-actions-pr1-version-merge-commit-fix-sd-2026-11-30.txt}
 \caption{GitHub Actions runs \#1 and \#3 on pull request \#1: the merge-commit version and its fix (copied from the run pages, November~30, 2026).}
@@ -294,3 +294,27 @@ The chart revises the preliminary one of the proposal (\emph{Table~5.4} of the A
 \caption{The live demo of December~14, 2026 in numbers: comment, commit, push, run~\#19 and its steps, the version and the tests, from the GitHub API and the clone.}
 \label{Listing:E519}
 \end{longlisting}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/520-actions-run19-summary-1.0.14-tests-pass-17-sd-2026-12-14.png}
+\caption{Run~\#19 signed in: the job summary ``TwinTrack 1.0.14 (commit \texttt{04dbd3b})'', ``Tests: PASS, 17 run, 0 failed, 0 errors'', with the new test \texttt{test\_summary\_counts\_open\_high\_priority\_tasks} in the table.}
+\label{Fig:E520}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/522-actions-run19-step-list-times-sd-2026-12-14.png}
+\caption{The steps of run~\#19 with their times: Build 6~s, Reverse documentation 15~s, Compile LaTeX 37~s, Package and Archive 2~s each; the job took 1~min~7~s.}
+\label{Fig:E522}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/523-jenkins-build12-zip-1.0.14-contents-version-diagrams-sd-2026-12-14.png}
+\caption{\texttt{twintrack-1.0.14.zip} of Jenkins build~\#12 (the push of \texttt{04dbd3b}), read in the browser: the file list, \texttt{VERSION.txt} (version 1.0.14, builder \texttt{jenkins-build-12}) and the two generated diagrams.}
+\label{Fig:E523}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{evidence/524-actions-run19-artifact-architecture-pdf-1.0.14-sd-2026-12-14.png}
+\caption{The architecture PDF inside the GitHub Actions artifact \texttt{twintrack-1.0.14} of run~\#19: ``version 1.0.14 \ldots{} Built from commit \texttt{04dbd3b} by GitHub Actions run 19'', the new sentence about \texttt{open\_high} under Workflow rules, and the diagrams drawn in that run.}
+\label{Fig:E524}
+\end{figure}
