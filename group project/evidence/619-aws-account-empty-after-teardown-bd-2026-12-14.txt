@@ -1,0 +1,13 @@
+AWS account after the teardown of the project server, December 14, 2026 (read-only checks run by BD's assistant at 8:01:05 PM New York time,
+AWS CLI, region us-east-1, after BD ran: delete-snapshot, terminate-instances + wait instance-terminated, release-address, delete-security-group, delete-key-pair).
+
+instances        i-08cd92f1471cd9579  terminated   (the project server; its StateTransitionReason still shows the earlier stop, "User initiated (2026-12-15 00:46:17 GMT)")
+addresses        (none)               the Elastic IP 35.153.84.26 is released
+volumes          (none)               the 30 GB disk went with the instance
+snapshots        (none)               snap-0a1a2e6c9628bd4c5 (60 GB, the assignments server) deleted
+security groups  sg-091068bcd87de4682 default only (g1-project-sg and the two groups of the earlier servers deleted)
+key pairs        (none)
+
+DNS, same time (nslookup): pipeline.ssw590-g1.tech and load.ssw590-g1.tech no longer return 35.153.84.26; both answer 91.195.240.94,
+an address that is not ours and not AWS (BD deleted both A records at Name.com; what answers now was not checked).
+The exact time of the terminate command was not recorded; it ran after the stop of 7:46 PM and before this check at 8:01 PM.
