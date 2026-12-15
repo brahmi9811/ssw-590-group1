@@ -33,14 +33,14 @@ While they were open, \texttt{main} required one approving review and the GitHub
 \paragraph{Rules for the demo (decision D11).} After pull request \#2 was merged, BD removed the review and check requirement, so the live demo is one direct push to \texttt{main} that starts GitHub Actions and, through the webhook, Jenkins. Force-pushes and deleting \texttt{main} stay blocked: a rewritten history would change the commit count and with it every version number (Section~\ref{Section:pipelineDeployment}).
 The branch \texttt{sd/t4-failing-test} is never merged (Section~\ref{Section:pipelineTesting}).
 
-\paragraph{The demo commit (demo step 2).} The change touches three files: one line in \texttt{TaskBoard.summary()} (\texttt{src/twintrack/board.py}), one test in \texttt{tests/test\_board.py} and one sentence under ``Workflow rules'' in \texttt{docs/architecture.tex}.
+\paragraph{The demo commit (demo step 2).} The change has three parts: a new count, \texttt{open\_high}, in \texttt{TaskBoard.summary()} of \texttt{src/twintrack/board.py}, one new test in \texttt{tests/test\_board.py} and, in \texttt{docs/architecture.tex}, one sentence under ``Workflow rules''.
 Commit message: \texttt{Show open high-priority tasks in the summary (closes \#7)}. Because the two existing tests that compare the whole summary (in \texttt{tests/test\_board.py} and \texttt{tests/test\_api.py}) would otherwise fail, each expectation gained \texttt{"open\_high": 1}; with the new test the change has 14 added and 3 removed lines in four files.
 The commit \texttt{04dbd3b} was made at 7:09:35~PM, \texttt{git rev-list -{}-count HEAD} printed 14, and the push to \texttt{main} closed issue~\#7 at 7:09:43~PM (\FigRef{516}, \FigRef{517}, \ListRef{519}) \StatusPass.
 
 % ===== SD region: section 4, forward documentation (c) =====
 \section{Architecture forward documentation (c)}\label{Section:pipelineForwardDoc}
 \index{LaTeX}\index{forward documentation}
-\textbf{Owner:} SD. \textbf{Status:} the document compiles in every GitHub Actions run (\ListRef{500}) \StatusPass; on Jenkins it is BD's evidence in the CI/CD section.
+\textbf{Owner:} SD. \textbf{Status:} the document compiles in every GitHub Actions run (\ListRef{500}); the demo commit's new sentence about \texttt{open\_high} appeared in \texttt{architecture-1.0.14.pdf} of run~\#19 (\FigRef{524}) \StatusPass; on Jenkins it is BD's evidence in the CI/CD section.
 
 \paragraph{What is compiled live.} The pipelines compile a short architecture document, \href{https://github.com/brahmi9811/ssw590-g1-devops-pipeline/blob/main/docs/architecture.tex}{\texttt{docs/architecture.tex}}, not this manual: it takes seconds instead of minutes, so the stage fits into a live run (decision D3).
 It describes the purpose, the four modules (\texttt{models}, \texttt{board}, \texttt{store}, \texttt{api}), the workflow rules and the HTTP interface, and it includes the two diagrams of Section~\ref{Section:pipelineReverseDoc}, which the pipeline draws just before.
@@ -75,7 +75,7 @@ In run~\#8 about 82 of the job's 104~s went to installing Graphviz, Pylint and T
 % ===== SD region: section 6, testing (e) =====
 \section{Testing (e)}\label{Section:pipelineTesting}
 \index{unit test}\index{unittest}\index{JUnit report}
-\textbf{Owner:} SD. \textbf{Status:} 16 tests pass on \texttt{main}; the failing branch fails the Test stage and stops the pipeline (\ListRef{501}, \ListRef{502}) \StatusPass.
+\textbf{Owner:} SD. \textbf{Status:} 17 tests pass on \texttt{main} since the demo commit \texttt{04dbd3b} (16 up to 1.0.13; \FigRef{520}); the failing branch fails the Test stage and stops the pipeline (\ListRef{501}, \ListRef{502}) \StatusPass.
 
 \paragraph{Tests.} Sixteen \texttt{unittest} tests (up to version 1.0.13; the demo change of issue~\#7 added a 17th, \texttt{test\_summary\_counts\_open\_high\_priority\_tasks}, Section~\ref{Section:pipelineSourceControl}) in \texttt{tests/} cover the workflow rules (a task needs an assignee before it starts; \emph{todo} cannot jump to \emph{done}), the board (sequential identifiers, ordering by priority, the summary), the JSON store (a round trip) and the HTTP interface (\texttt{/health} reports the version; bad input gives 400; an unknown task 404).
 The runner \texttt{scripts/run\_tests.py} prints each test, a final line \texttt{TEST RESULT: PASS} or \texttt{FAIL} with the counts, writes a JUnit XML report to \texttt{build/test-results.xml} and exits with status~1 on any failure, which fails the stage in both tools.
@@ -87,7 +87,7 @@ Started by hand in GitHub Actions (run~\#7, November~30, 2026, 7:56~PM), the Tes
 % ===== SD region: section 7, deployment and artifact (f) =====
 \section{Deployment and artifact (f)}\label{Section:pipelineDeployment}
 \index{versioning}\index{artifact}\index{Docker image}
-\textbf{Owner:} SD. \textbf{Status:} version 1.0.7 on \texttt{main} built, packaged, started and archived by GitHub Actions run~\#8 (\ListRef{506}, \FigRef{551}) and by Jenkins builds \#1 to \#3 from the same commit (\ListRef{562}, \FigRef{565}) \StatusPass.
+\textbf{Owner:} SD. \textbf{Status:} version 1.0.7 on \texttt{main} built, packaged, started and archived by GitHub Actions run~\#8 (\ListRef{506}, \FigRef{551}) and by Jenkins builds \#1 to \#3 from the same commit (\ListRef{562}, \FigRef{565}) \StatusPass; the demo commit \texttt{04dbd3b} became \texttt{twintrack-1.0.14.zip} in run~\#19 and in Jenkins build~\#12, with the same file list (\FigRef{524}, \FigRef{523}) \StatusPass.
 
 \paragraph{The version \texttt{major.minor.changelist}.} \texttt{major.minor} is the file \texttt{VERSION} (\texttt{1.0}), changed only by hand in a reviewed commit. The changelist is the number of commits reachable from the built commit, \texttt{git rev-list -{}-count HEAD} (decision D4).
 \texttt{scripts/version.sh} prints the result and refuses a shallow clone, where the count would be wrong. The same commit therefore has the same version in GitHub Actions, in Jenkins and on a laptop, and every new commit on \texttt{main} raises the changelist by one.
