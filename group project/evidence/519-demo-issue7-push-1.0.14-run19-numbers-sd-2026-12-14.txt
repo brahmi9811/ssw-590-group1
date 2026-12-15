@@ -44,4 +44,6 @@ $ git show --stat --format= 04dbd3b    (the same four files as 'git diff --stat'
  tests/test_board.py    | 10 +++++++++-
  4 files changed, 14 insertions(+), 3 deletions(-)
 
+Differences from the demo script (sd-work/DEMO-SCRIPT-Dec14.md): none; the demo ran as planned (reported by SD).
+
 Jenkins build of the same push: BD's evidence (613 and later).
